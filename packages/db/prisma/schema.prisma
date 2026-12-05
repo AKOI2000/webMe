@@ -1,6 +1,7 @@
 // Prisma schema for the analytics platform.
 // Phase 1: auth (Better Auth core tables) + workspaces, websites, environments, site keys.
-// Phase 4 will add events and rollup tables.
+// Phase 2: raw events + daily salts for cookieless visitor IDs.
+// Phase 4 will add rollup tables.
 
 generator client {
   provider = "prisma-client"
@@ -139,6 +140,7 @@ model Website {
   createdAt        DateTime      @default(now())
   updatedAt        DateTime      @updatedAt
   environments     Environment[]
+  events           Event[]
 
   // One entry per domain per workspace.
   @@unique([workspaceId, domain])
@@ -174,4 +176,78 @@ model SiteKey {
 
   @@index([environmentId])
   @@map("site_key")
+}
+
+// ───────────────────────── Events (written by apps/ingest) ─────────────────────────
+// Definitions: docs/how-we-count.md. One row per accepted event, already
+// normalised and enriched at ingestion. Never stored: IP address, raw
+// user-agent, full referrer URL, query strings (except allow-listed params).
+
+enum EventType {
+  pageview
+  custom
+}
+
+enum DeviceType {
+  mobile
+  tablet
+  desktop
+  unknown
+}
+
+model Event {
+  id             BigInt          @id @default(autoincrement())
+  websiteId      String
+  website        Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  environment    EnvironmentKind
+  /// Server receive time (the truth for reports).
+  receivedAt     DateTime        @default(now()) @db.Timestamptz(3)
+  /// Client clock, kept only when within 24h of server time (orders a batch).
+  clientAt       DateTime?       @db.Timestamptz(3)
+  type           EventType
+  /// Custom event name (null for page views).
+  name           String?
+  hostname       String
+  /// Normalised path: no fragment, no trailing slash (except "/").
+  path           String
+  /// Allow-listed query params only, e.g. "page=2". Null when none kept.
+  query          String?
+  title          String?
+  /// Referrer hostname (www. removed) when it's a different site. Null = direct or internal.
+  referrerHost   String?
+  utmSource      String?
+  utmMedium      String?
+  utmCampaign    String?
+  utmContent     String?
+  utmTerm        String?
+  /// `ref` or `source` query param.
+  ref            String?
+  /// Cookieless: truncated sha256(daily salt + website + ip + user agent).
+  /// Identified mode: truncated sha256(website + SDK-provided id).
+  visitorId      String
+  /// ISO 3166-1 alpha-2 from Cloudflare; null = unknown.
+  country        String?         @db.Char(2)
+  browser        String?
+  browserVersion String?
+  os             String?
+  osVersion      String?
+  deviceType     DeviceType      @default(unknown)
+  screenWidth    Int?
+  props          Json?
+  /// Debug events: live debug view only, excluded from reports.
+  debug          Boolean         @default(false)
+
+  @@index([websiteId, environment, receivedAt])
+  @@index([receivedAt])
+  @@map("event")
+}
+
+/// Random secret per UTC day for cookieless visitor IDs. Deleted after 48h,
+/// after which IDs can't be linked back to anything.
+model DailySalt {
+  day       DateTime @id @db.Date
+  salt      String
+  createdAt DateTime @default(now())
+
+  @@map("daily_salt")
 }
