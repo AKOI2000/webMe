@@ -1,0 +1,73 @@
+# Build Steps Checklist
+
+Every step of the build, in order. A box is checked only when the step is finished **and verified**.
+Details and reasoning for each step live in [PROGRESS.md](./PROGRESS.md).
+
+Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
+
+---
+
+## Phase 0: Foundations
+- [x] Read the spec and create PROGRESS.md
+- [x] Decide on language: **plain JavaScript** + Zod runtime validation (+ JSDoc where helpful)
+- [x] Restructure into an npm-workspaces monorepo (`apps/web`, `packages/schema`)
+- [x] Fix `.gitignore` for nested `node_modules` / `.next` and add `.wrangler/`
+- [x] Draft the v1 event wire schema (`packages/schema`) with 10 passing tests
+- [x] Verify the dashboard still builds and lints from the new location
+- [ ] ⏸ Rename git branch `master` → `main` (needs your OK)
+- [ ] ⏸ First commit of the restructure (needs your OK)
+- [ ] ⏸ Create a Neon project and share the connection string via a local `.env` (never committed)
+- [ ] Set up Prisma in `packages/db` and connect it to Neon
+- [ ] Write the "How we count" definitions doc (visitor, session, bounce)
+
+## Phase 1: Accounts, workspaces & projects
+- [ ] Choose an auth approach (e.g. Auth.js / Better Auth) and add sign-up/sign-in
+- [ ] DB models: User, Workspace, Membership, Website, Environment, SiteKey
+- [ ] Create workspace → create website → production + development environments
+- [ ] Generate a public site key per environment
+- [ ] Website settings page (domain allow-list, identified mode, retention)
+
+## Phase 2: Ingestion
+- [ ] Scaffold `apps/ingest` Cloudflare Worker (wrangler)
+- [ ] `POST /e` endpoint: CORS, size limit, validate with `@repo/schema`
+- [ ] Site key lookup + domain allow-list check (cached)
+- [ ] Enrichment: country (CF headers), browser/OS/device (UA parse), referrer source
+- [ ] Cookieless visitor ID (daily salt hash; IP never stored)
+- [ ] Bot filtering
+- [ ] Cloudflare Queue → batched insert into Neon
+- [ ] Clear error responses for debugging
+
+## Phase 3: Tracking SDK
+- [ ] `packages/sdk`: tiny script (< 2 KB gzipped target)
+- [ ] Auto page views + SPA route changes (history API)
+- [ ] `track(name, props)` custom events
+- [ ] `sendBeacon`/`fetch keepalive` delivery with batching
+- [ ] Debug mode (console logging + debug flag)
+- [ ] Respect Do Not Track / consent option
+- [ ] Script tag + npm install paths
+
+## Phase 4: Storage & aggregation
+- [ ] `events` table, partitioned by month
+- [ ] Session derivation (30-min inactivity)
+- [ ] Rollup tables (hourly by site/env/dimension)
+- [ ] Rollup job + backfill/recompute command
+- [ ] Consistency tests: rollups == raw counts
+
+## Phase 5: Reports (dashboard)
+- [ ] Overview: visitors, sessions, page views, bounce rate, avg duration
+- [ ] Top pages, sources/referrers, countries, devices/browsers/OS
+- [ ] Date range + environment filters
+- [ ] Real-time activity (last 30 min)
+
+## Phase 6: Developer tools
+- [ ] Installation guide + "setup status" (first event received?)
+- [ ] Live debug view for incoming events
+- [ ] Event explorer with property breakdowns
+- [ ] Ingestion error log per site
+
+## Phase 7: Hardening
+- [ ] 30-day retention job (drop old partitions)
+- [ ] Rate limiting + abuse protection
+- [ ] Usage limits (5 sites, 100k events/month) + warnings
+- [ ] Data deletion (site/workspace)
+- [ ] Load test ingestion; validate infra costs against free limits
