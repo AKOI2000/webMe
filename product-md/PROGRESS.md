@@ -18,7 +18,7 @@ Newest entries go at the top of the log section.
 | Repo layout | ✅ npm workspaces monorepo (`apps/web`, `packages/schema`, `packages/db`) |
 | Architecture decisions | ✅ Accepted; every metric defined in [`docs/how-we-count.md`](../docs/how-we-count.md) |
 | Event schema | ✅ v1 approved (limits accepted by Alausa); 10 tests passing |
-| Ingestion endpoint (Worker) | ⬜ Not started |
+| Ingestion endpoint (Worker) | 🟡 Built and tested locally against Neon (9 unit tests, 10 end-to-end cases). Not deployed yet |
 | Tracking SDK | ⬜ Not started |
 | Styling | ✅ SCSS modules + shared `styles/` (globals, breakpoints, `respond`/`lgrespond` mixins) |
 | Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`); auth + workspace models migrated |
@@ -30,7 +30,7 @@ Newest entries go at the top of the log section.
 ## Roadmap (follows spec §10 build priority)
 
 - **Phase 0: Foundations ✅.** Lock open decisions, set up repo layout, DB, shared event schema, metric definitions.
-- **Phase 1: Project creation.** Auth, workspaces, websites, environments, and per-environment site keys.
+- **Phase 1: Project creation ✅.** Auth, workspaces, websites, environments, and per-environment site keys.
 - **Phase 2: Ingestion.** Cloudflare Worker endpoint: validate, enrich (geo/UA), write events.
 - **Phase 3: SDK.** Tiny script: auto page views, SPA route changes, `track()` custom events, debug mode.
 - **Phase 4: Storage & aggregation.** Raw events table plus rollup tables for dashboard queries.
@@ -45,6 +45,31 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: Phase 2 ingestion Worker built and tested locally
+
+**Done**
+- `apps/ingest` Cloudflare Worker (`analytics-ingest`):
+  - `POST /e` takes one event or a batch (max 64 KB; `text/plain` accepted so `sendBeacon` skips the CORS preflight). Also `GET /health` and the `OPTIONS` preflight.
+  - Validates with `parseIncoming` from `@repo/schema`.
+  - Site key lookup joins `site_key` → `environment` → `website`, cached 60s per isolate (unknown keys 30s).
+  - Hostname check: production keys accept the domain, its subdomains and the extra domains, and the `Origin` header must match too when sent. Development keys accept any host.
+  - Enrichment: country from `request.cf.country`, browser/OS (major version only) from the user agent, device type from screen width, external referrer host, UTM tags and `ref`/`source`, allow-listed query params only.
+  - Visitor ID: `sha256(daily salt | website | IP | UA)` → 32 hex. Identified mode: `"i"` + hash of the site's own ID. IP and raw UA are never stored.
+  - Bots (user-agent match) get a normal 202 and nothing is stored.
+  - Events go to the `analytics-events` queue; the consumer writes them in one multi-row INSERT (up to 1,000 rows per statement). 5 retries, then a dead-letter queue.
+  - Daily cron at 00:15 UTC deletes salts older than 48h.
+  - Errors carry a code and a plain message: `invalid_json`, `invalid_payload` (with field details), `unknown_key`, `revoked_key`, `domain_not_allowed`, `payload_too_large`. Partial batches return 202 with `accepted` plus the rejected events.
+- `npm run dev -w ingest` copies `DATABASE_URL` from the root `.env` into the gitignored `apps/ingest/.dev.vars`, then starts `wrangler dev`.
+- Tests: 9 unit tests (`npm test -w ingest`). End-to-end against Neon via `wrangler dev`: 10 request cases plus the cron handler behaved as designed; the 4 accepted test events landed with the right fields and were deleted afterwards.
+
+**Decided**
+- OS and browser versions are stored as major versions only (less fingerprintable, enough for reports).
+- The `event` table is not partitioned; with 30-day retention a plain indexed table is enough for v1.
+
+**Next**
+- Deploy needs a Cloudflare login: `npx wrangler login`, create the `analytics-events` and `analytics-events-dlq` queues, `npx wrangler secret put DATABASE_URL`, `npm run deploy -w ingest`.
+- Phase 3: the tracking script (`packages/sdk`), which can be built and tested against the local Worker before deploying.
 
 ### 2026-12-05: Website settings; Phase 1 complete (except OAuth prod setup)
 

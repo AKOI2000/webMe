@@ -37,14 +37,15 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Website settings page (`/dashboard/websites/[id]/settings`): name, domain, timezone, extra domains, kept query params, identified mode, retention (read-only), delete (owner only, type domain to confirm), tested end-to-end
 
 ## Phase 2: Ingestion
-- [ ] Scaffold `apps/ingest` Cloudflare Worker (wrangler) (started: workspace + deps; `event` and `daily_salt` tables migrated)
-- [ ] `POST /e` endpoint: CORS, size limit, validate with `@repo/schema`
-- [ ] Site key lookup + domain allow-list check (cached)
-- [ ] Enrichment: country (CF headers), browser/OS/device (UA parse), referrer source
-- [ ] Cookieless visitor ID (daily salt hash; IP never stored)
-- [ ] Bot filtering
-- [ ] Cloudflare Queue → batched insert into Neon
-- [ ] Clear error responses for debugging
+- [x] Scaffold `apps/ingest` Cloudflare Worker (wrangler)
+- [x] `POST /e` endpoint: CORS, size limit, validate with `@repo/schema`
+- [x] Site key lookup + domain allow-list check (cached)
+- [x] Enrichment: country (CF headers), browser/OS/device (UA parse), referrer source
+- [x] Cookieless visitor ID (daily salt hash; IP never stored)
+- [x] Bot filtering
+- [x] Cloudflare Queue → batched insert into Neon
+- [x] Clear error responses for debugging
+- [ ] Deploy: create queues, set `DATABASE_URL` secret, `wrangler deploy` (needs Cloudflare login)
 
 ## Phase 3: Tracking SDK
 - [ ] `packages/sdk`: tiny script (< 2 KB gzipped target)
@@ -56,7 +57,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [ ] Script tag + npm install paths
 
 ## Phase 4: Storage & aggregation
-- [ ] `events` table, partitioned by month
+- [x] `event` table (not partitioned: 30-day retention keeps it small; revisit at scale)
 - [ ] Session derivation (30-min inactivity)
 - [ ] Rollup tables (hourly by site/env/dimension)
 - [ ] Rollup job + backfill/recompute command

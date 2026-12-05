@@ -13,6 +13,7 @@
     "@repo/schema": "*"
   },
   "devDependencies": {
+    "dotenv": "^18.0.10",
     "wrangler": "^4.171.0"
   }
 }
