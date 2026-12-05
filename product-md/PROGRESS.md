@@ -19,7 +19,7 @@ Newest entries go at the top of the log section.
 | Architecture decisions | ✅ Accepted; every metric defined in [`docs/how-we-count.md`](../docs/how-we-count.md) |
 | Event schema | ✅ v1 approved (limits accepted by Alausa); 10 tests passing |
 | Ingestion endpoint (Worker) | 🟡 Built and tested locally against Neon (9 unit tests, 10 end-to-end cases). Not deployed yet |
-| Tracking SDK | ⬜ Not started |
+| Tracking SDK | ✅ Script tag + npm, 1.85 KB gzipped, tested end-to-end locally (served by the Worker at /t.js) |
 | Styling | ✅ SCSS modules + shared `styles/` (globals, breakpoints, `respond`/`lgrespond` mixins) |
 | Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`); auth + workspace models migrated |
 | Auth & workspaces | 🟡 Email/password, GitHub and Google sign-in all tested locally; personal workspace on sign-up. Websites + site keys next |
@@ -45,6 +45,29 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: Phase 3 tracking script
+
+**Done**
+- `packages/sdk` (`@repo/sdk`), plain JS, no dependencies. 1,854 B gzipped (the build fails above the 2 KB budget).
+  - Automatic page views, including SPA route changes (wraps `history.pushState`/`replaceState`, listens for `popstate`). Hash changes and repeated URLs aren't counted twice. Only the first page view carries `document.referrer`.
+  - `track(name, props)` checks names and props against the schema limits in the browser, so one bad call can't get a whole batch rejected. Invalid props are dropped with a console warning.
+  - Batching: queued for 1s, up to 50 events and under 60 KB per request. Sent with `fetch` (keepalive, no credentials, text/plain so there's no CORS preflight), and with `sendBeacon` when the page is hidden or closed.
+  - Debug mode logs each event and the server's answer, and flags events `debug`.
+  - Respects Do Not Track and Global Privacy Control by default. Opt-in consent mode (`consent(true)`). Owners can exclude their own browser with `localStorage.analytics_ignore = "true"`.
+  - `identify(id)` for identified mode.
+  - Two ways in: a script tag (`<script defer src=".../t.js" data-key="...">`, with options as data attributes and a pre-load call queue) or npm (`init`, `track`, `pageview`, `identify`, `consent`, `flush`; safe during server rendering).
+- The ingestion Worker serves the script at `GET /t.js` (cached 1h in browsers, 1 day at the edge). The script finds the endpoint from its own URL, so there's one host to deploy. `npm run dev`/`deploy -w ingest` build the SDK first; build output is gitignored.
+- Usage docs: `packages/sdk/README.md`.
+
+**Verified**
+- 8 unit tests (fake window): payloads pass `parseIncoming`, SPA dedupe, prop cleaning, batch and size splitting, beacon on hide, DNT/GPC/opt-out, consent, debug/identify, bad key.
+- End-to-end in Chrome against the local Worker and Neon (10 checks): the script loads from `/t.js`; page view with referrer and `ref` tag; SPA route change with `utm_source` (unlisted query dropped); custom event with props; queued pre-load call; the closing tab's page view arrives; the production key on localhost is refused with `domain_not_allowed` and nothing is stored. Test rows deleted.
+- Note: headless Chrome is (correctly) filtered as a bot; tests use a normal Chrome user agent.
+
+**Next**
+- Show the install snippet on the website page once the Worker has a URL (replaces "The tracking script that uses them comes next"), plus a "waiting for first event" setup status.
+- Phase 4: sessions and rollups.
 
 ### 2026-12-05: Dashboard redesign (Hallmark + Emil + frontend-design + canvas-design)
 

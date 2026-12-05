@@ -48,3 +48,7 @@ next-env.d.ts
 
 # Hallmark local state (random salt, logs)
 .hallmark/
+
+# Built tracking script (packages/sdk build output)
+packages/sdk/dist/
+apps/ingest/src/generated/

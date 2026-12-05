@@ -49,13 +49,13 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [ ] Deploy: create queues, set `DATABASE_URL` secret, `wrangler deploy` (needs Cloudflare login)
 
 ## Phase 3: Tracking SDK
-- [ ] `packages/sdk`: tiny script (< 2 KB gzipped target)
-- [ ] Auto page views + SPA route changes (history API)
-- [ ] `track(name, props)` custom events
-- [ ] `sendBeacon`/`fetch keepalive` delivery with batching
-- [ ] Debug mode (console logging + debug flag)
-- [ ] Respect Do Not Track / consent option
-- [ ] Script tag + npm install paths
+- [x] `packages/sdk`: tiny script (< 2 KB gzipped target)
+- [x] Auto page views + SPA route changes (history API)
+- [x] `track(name, props)` custom events
+- [x] `sendBeacon`/`fetch keepalive` delivery with batching
+- [x] Debug mode (console logging + debug flag)
+- [x] Respect Do Not Track / consent option
+- [x] Script tag + npm install paths
 
 ## Phase 4: Storage & aggregation
 - [x] `event` table (not partitioned: 30-day retention keeps it small; revisit at scale)

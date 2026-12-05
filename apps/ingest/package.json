@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/dev-vars.mjs && wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "npm run build -w @repo/sdk && node scripts/dev-vars.mjs && wrangler dev",
+    "deploy": "npm run build -w @repo/sdk && wrangler deploy",
     "test": "node --test"
   },
   "dependencies": {
