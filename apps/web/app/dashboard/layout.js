@@ -1,0 +1,43 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { requireSession } from "@/lib/session";
+import Logo from "./Logo";
+import NavLink from "./NavLink";
+import AccountMenu from "./AccountMenu";
+import styles from "./shell.module.scss";
+
+// Shell for every signed-in screen: one top bar, then the page.
+export default function DashboardLayout({ children }) {
+  return (
+    <div className={styles.shell}>
+      <header className={styles.bar}>
+        <div className={styles.barInner}>
+          <Link href="/dashboard" className={styles.brand} aria-label="Analytics, all websites">
+            <Logo className={styles.logo} />
+            <span>Analytics</span>
+          </Link>
+          <nav className={styles.nav} aria-label="Main">
+            <Suspense
+              fallback={
+                <Link href="/dashboard" className={styles.navLink}>
+                  Websites
+                </Link>
+              }
+            >
+              <NavLink href="/dashboard">Websites</NavLink>
+            </Suspense>
+          </nav>
+          <Suspense fallback={<span className={styles.accountPlaceholder} aria-hidden="true" />}>
+            <Account />
+          </Suspense>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+async function Account() {
+  const { user } = await requireSession();
+  return <AccountMenu name={user.name} email={user.email} />;
+}

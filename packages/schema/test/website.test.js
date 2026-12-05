@@ -102,6 +102,12 @@ test("settings: empty lists and an unchecked box", () => {
   assert.equal(r.data.identifiedMode, false);
 });
 
+test("settings: an unchecked box as the form sends it (empty string)", () => {
+  const r = parseWebsiteSettings({ ...baseSettings, identifiedMode: "" });
+  assert.equal(r.ok, true);
+  assert.equal(r.data.identifiedMode, false);
+});
+
 test("settings: bad entries name the culprit", () => {
   const r = parseWebsiteSettings({ ...baseSettings, allowedHostnames: "blog.net localhost", keepQueryParams: "ok b@d" });
   assert.equal(r.ok, false);

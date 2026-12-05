@@ -1,529 +1,600 @@
 @use "mixin" as *;
+@use "controls" as *;
 
-// Website screens (add + detail). Functional styling only: the dashboard
-// redesign comes next. Tokens from styles/globals.scss, 4px spacing scale.
-$field-height: 44px;
+// Website screens: add, detail (the key ledger) and settings.
+// Tokens from styles/globals.scss, recipes from styles/controls.scss.
+
+$label-col: 220px;
 
 .page {
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 32px 20px 80px;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
+  @include page-container;
+}
 
-  @include lgrespond(md) {
-    padding-top: 48px;
+.srOnly {
+  @include sr-only;
+}
+
+// ───────── Breadcrumbs ─────────
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  list-style: none;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+
+  [aria-current="page"] {
+    color: var(--foreground);
+    font-weight: 600;
+    overflow-wrap: anywhere;
   }
 }
 
-.back {
-  align-self: flex-start;
-  color: var(--muted);
-  font-size: 14px;
-  border-radius: 4px;
+.crumbLink {
+  border-radius: var(--radius-chip);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  transition: color var(--dur-micro) ease, text-decoration-color var(--dur-micro) ease;
+  @include focus-ring;
 
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       color: var(--foreground);
+      text-decoration-color: var(--accent);
     }
   }
 
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
+  @media (pointer: coarse) {
+    padding: var(--space-2) 0;
   }
 }
+
+.crumbSep {
+  width: 14px;
+  height: 14px;
+  opacity: 0.7;
+}
+
+// ───────── Status banners ─────────
+
+.success,
+.notice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  font-size: var(--text-sm);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.success {
+  border: 1px solid color-mix(in oklab, var(--ok) 35%, var(--border));
+  background: var(--ok-soft);
+
+  svg {
+    color: var(--ok);
+  }
+}
+
+.notice {
+  border: 1px solid var(--border);
+  background: var(--surface);
+
+  svg {
+    color: var(--muted);
+  }
+}
+
+// ───────── Page header ─────────
 
 .header {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.title {
-  min-width: 0;
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-
-.lead {
-  max-width: 60ch;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.5;
-  text-wrap: pretty;
-}
-
-.skeleton {
-  height: 320px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.notice,
-.success {
-  padding: 12px 16px;
-  border-radius: var(--radius);
-  font-size: 15px;
-  line-height: 1.45;
-}
-
-.notice {
-  background: var(--surface);
-  border: 1px solid var(--border);
-}
-
-.success {
-  margin-bottom: 8px;
-  background: color-mix(in srgb, var(--accent) 10%, transparent);
-  color: var(--foreground);
-}
-
-// ───────── Form ─────────
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.label {
-  font-size: 14px;
-  font-weight: 500;
-}
-
-.hint {
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.fieldError {
-  color: var(--danger);
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.input {
-  width: 100%;
-  height: $field-height;
-  padding: 0 16px;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--foreground);
-  caret-color: var(--accent);
-  font: inherit;
-  font-size: 15px;
-  transition: border-color 150ms ease;
-
-  &::placeholder {
-    color: var(--muted);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      border-color: var(--foreground);
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  &[aria-invalid="true"] {
-    border-color: var(--danger);
-  }
-}
-
-select.input {
-  padding-right: 12px;
-  cursor: pointer;
-}
-
-.formError {
-  padding: 12px;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--danger) 9%, transparent);
-  color: var(--danger);
-  font-size: 14px;
-}
-
-.primary {
-  align-self: flex-start;
-  height: $field-height;
-  padding: 0 20px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--accent-fg);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  transition: background-color 150ms ease, transform 160ms var(--ease-out);
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    background: color-mix(in srgb, var(--accent) 45%, var(--background));
-    border-color: transparent;
-  }
-
-  &[aria-busy="true"] {
-    cursor: progress;
-    background: var(--accent);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--accent) 88%, var(--foreground));
-    }
-  }
-
-  @include respond(sm) {
-    align-self: stretch;
-    justify-content: center;
-  }
-}
-
-.spinner {
-  flex-shrink: 0;
-  width: 16px;
-  height: 16px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
-  animation: spin 600ms linear infinite;
-}
-
-// ───────── Detail: site keys ─────────
-
-.keys {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 8px;
-}
-
-.keysIntro {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.sectionTitle {
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.envList {
-  list-style: none;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.env {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 20px;
-
-  & + & {
-    border-top: 1px solid var(--border);
-  }
-}
-
-.envTitle {
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-
-.keyRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.key {
-  flex: 1;
-  min-width: 0;
-  height: 40px;
-  padding: 0 12px;
-  display: flex;
-  align-items: center;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-family: var(--font-code);
-  font-size: 13px;
-  overflow-x: auto;
-  white-space: nowrap;
-  user-select: all;
-}
-
-.copy {
-  flex-shrink: 0;
-  min-width: 72px;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--foreground);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 150ms ease, transform 160ms var(--ease-out);
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  &:active {
-    transform: scale(0.97);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--surface);
-    }
-  }
-}
-
-// ───────── Settings ─────────
-
-.group {
-  border: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-}
-
-.groupTitle {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  margin-bottom: 4px;
-}
-
-.textarea {
-  width: 100%;
-  min-height: 72px;
-  padding: 12px 16px;
-  border: 1px solid var(--field-edge);
-  border-radius: var(--radius);
-  background: var(--background);
-  color: var(--foreground);
-  caret-color: var(--accent);
-  font-family: var(--font-code);
-  font-size: 14px;
-  line-height: 1.5;
-  resize: vertical;
-  transition: border-color 150ms ease;
-
-  &::placeholder {
-    color: var(--muted);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      border-color: var(--foreground);
-    }
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  &[aria-invalid="true"] {
-    border-color: var(--danger);
-  }
-}
-
-.checkField {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.checkbox {
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  margin-top: 1px;
-  accent-color: var(--accent);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding-top: 8px;
-
-  @include respond(sm) {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
-
-.savedNote {
-  color: var(--muted);
-  font-size: 14px;
-  transition: opacity 200ms var(--ease-out);
-
-  @starting-style {
-    opacity: 0;
-  }
-}
-
-.danger {
-  margin-top: 24px;
-  padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--danger) 40%, var(--border));
-  border-radius: 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.dangerForm {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 8px;
-}
-
-.dangerButton {
-  align-self: flex-start;
-  height: $field-height;
-  padding: 0 20px;
-  border: 1px solid var(--danger);
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--danger);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  transition: background-color 150ms ease, transform 160ms var(--ease-out);
-
-  &:focus-visible {
-    outline: 2px solid var(--danger);
-    outline-offset: 2px;
-  }
-
-  &:active:not(:disabled) {
-    transform: scale(0.97);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    border-color: var(--border);
-    color: var(--muted);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--danger) 10%, transparent);
-    }
-  }
+  gap: var(--space-2);
 }
 
 .titleRow {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-4);
+}
+
+.title {
+  min-width: 0;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+
+.lead {
+  max-width: 62ch;
+  color: var(--muted);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+
+  dt {
+    display: inline-flex;
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+  }
 }
 
 .secondary {
-  flex-shrink: 0;
+  @include button-base(36px);
+}
+
+// ───────── Sections ─────────
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.sectionHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 64ch;
+}
+
+.sectionTitle {
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+// ───────── Key ledger: one panel, rows divided by hairlines ─────────
+
+.ledger {
+  @include panel;
+  list-style: none;
+  overflow: hidden;
+}
+
+.ledgerRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+  padding: var(--space-5) var(--space-6);
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  @include respond(mdxl) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @include respond(sm) {
+    padding: var(--space-4);
+  }
+}
+
+.envInfo {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.envIcon {
+  width: 36px;
   height: 36px;
-  padding: 0 12px;
-  display: inline-flex;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.envText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.envTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+// A chip carries state only: production feeds reports, development is kept apart.
+.chip {
+  padding: 1px var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+  color: var(--ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+
+  &[data-kind="production"] {
+    border-color: color-mix(in oklab, var(--cool) 30%, var(--border));
+    background: var(--cool-soft);
+  }
+
+  &[data-kind="development"] {
+    background: var(--surface-sunken);
+  }
+}
+
+.keyRow {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+// What the system issued: mono, in the instrument colour, on the well.
+.key {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  display: flex;
   align-items: center;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  font-size: 14px;
-  font-weight: 500;
-  transition: background-color 150ms ease;
+  background: var(--surface-sunken);
+  color: var(--cool);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  font-variant-numeric: slashed-zero;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
 
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      background: var(--surface);
-    }
-  }
+.copy {
+  @include button-base(40px);
+  min-width: 96px;
 
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  &[data-copied] {
+    border-color: color-mix(in oklab, var(--ok) 45%, var(--border));
+    color: var(--ok);
   }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+// Copy and Check share one slot; each icon enters with a quick scale and blur,
+// so the swap reads as one change and the label never shifts.
+.copyIcons {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .primary,
-  .copy,
-  .dangerButton {
-    transition: background-color 150ms ease;
+.copyIcon {
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out),
+    filter var(--dur-short) var(--ease-out);
 
-    &:active {
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.6);
+    filter: blur(2px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--dur-short) ease;
+
+    @starting-style {
       transform: none;
+      filter: none;
     }
   }
+}
 
-  .spinner {
-    animation-duration: 1500ms;
+// ───────── Forms ─────────
+
+.form {
+  @include panel;
+  max-width: 640px;
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+
+  @include respond(sm) {
+    padding: var(--space-4);
   }
+
+  .primary {
+    align-self: flex-start;
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.input {
+  @include field;
+}
+
+select.input {
+  padding-right: var(--space-8);
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) 50%,
+    calc(100% - 12px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.textarea {
+  @include field;
+  padding: var(--space-2) var(--space-3);
+  min-height: 80px;
+  resize: vertical;
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.fieldError {
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.formError {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in oklab, var(--danger) 40%, var(--border));
+  border-radius: var(--radius);
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.primary {
+  @include button-primary(40px);
+  padding: 0 var(--space-4);
+}
+
+.spinner {
+  @include spinner;
+}
+
+// ───────── Settings: label column + fields column, each group a panel ─────────
+
+.settingsForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.group,
+.danger {
+  @include panel;
+  padding: var(--space-6);
+
+  @include respond(sm) {
+    padding: var(--space-4);
+  }
+}
+
+.group {
+  min-width: 0;
+
+  // A floated legend leaves the fieldset border and lays out like any block.
+  > legend {
+    float: left;
+    width: 100%;
+    margin-bottom: var(--space-4);
+
+    @include lgrespond(lg) {
+      width: $label-col;
+      margin-bottom: 0;
+    }
+  }
+}
+
+.groupTitle,
+.dangerTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.groupBody {
+  clear: both;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+
+  @include lgrespond(lg) {
+    clear: none;
+    margin-left: calc(#{$label-col} + var(--space-8));
+  }
+}
+
+.checkField {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  @include focus-ring;
+}
+
+.actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  background: linear-gradient(to top, var(--background) 70%, transparent);
+}
+
+.savedNote {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ok);
+  font-size: var(--text-sm);
+  font-weight: 600;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @starting-style {
+    opacity: 0;
+  }
+
+  transition: opacity var(--dur-short) ease;
+}
+
+// ───────── Danger zone ─────────
+
+.danger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  border-color: color-mix(in oklab, var(--danger) 35%, var(--border));
+  margin-top: var(--space-4);
+
+  @include lgrespond(lg) {
+    grid-template-columns: $label-col minmax(0, 560px);
+    column-gap: var(--space-8);
+  }
+}
+
+.groupHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dangerTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--danger);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.danger .groupBody {
+  margin-left: 0;
+}
+
+.dangerForm {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+
+  .field {
+    align-self: stretch;
+  }
+}
+
+.dangerButton {
+  @include button-danger(40px);
+  padding: 0 var(--space-4);
+}
+
+// ───────── Loading ─────────
+
+.skeletonWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.skeletonLine {
+  @include skeleton;
+  width: 160px;
+  height: 16px;
+}
+
+.skeletonHead {
+  @include skeleton;
+  width: 280px;
+  height: 36px;
+}
+
+.skeletonBlock {
+  @include skeleton;
+  height: 220px;
 }

@@ -159,7 +159,7 @@ export const WebsiteSettingsSchema = z
       // Campaign params are extracted anyway; drop them silently.
       return params.filter((p) => !EXTRACTED_QUERY_PARAMS.includes(p.toLowerCase()));
     }),
-    identifiedMode: z.union([z.literal("on"), z.literal("true"), z.boolean()]).optional()
+    identifiedMode: z.union([z.literal("on"), z.literal("true"), z.literal(""), z.boolean()]).optional()
       .transform((value) => value === true || value === "on" || value === "true"),
   })
   // The primary domain and its subdomains are always allowed; don't store them twice.

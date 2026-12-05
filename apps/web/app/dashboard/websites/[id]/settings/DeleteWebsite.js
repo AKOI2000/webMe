@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { AlertTriangle, Trash2 } from "lucide-react";
 import styles from "../../websites.module.scss";
 
 /** Delete section: the button only enables once the domain is typed exactly. */
@@ -11,10 +12,16 @@ export default function DeleteWebsite({ action, domain, canDelete }) {
 
   return (
     <section className={styles.danger} aria-labelledby="delete-heading">
-      <h2 id="delete-heading" className={styles.groupTitle}>Delete website</h2>
-      <p className={styles.hint}>
-        Removes {domain}, its keys and all of its collected events. This can&apos;t be undone.
-      </p>
+      <div className={styles.groupHead}>
+        <h2 id="delete-heading" className={styles.dangerTitle}>
+          <AlertTriangle aria-hidden="true" />
+          Delete website
+        </h2>
+        <p className={styles.hint}>
+          Removes {domain}, its keys and all of its collected events. This can&apos;t be undone.
+        </p>
+      </div>
+      <div className={styles.groupBody}>
 
       {canDelete ? (
         <form action={formAction} className={styles.dangerForm}>
@@ -39,13 +46,14 @@ export default function DeleteWebsite({ action, domain, canDelete }) {
             )}
           </div>
           <button type="submit" className={styles.dangerButton} disabled={!matches || pending} aria-busy={pending}>
-            {pending && <span className={styles.spinner} aria-hidden="true" />}
+            {pending ? <span className={styles.spinner} aria-hidden="true" /> : <Trash2 aria-hidden="true" />}
             {pending ? "Deleting…" : "Delete website"}
           </button>
         </form>
       ) : (
         <p className={styles.hint}>Only the workspace owner can delete this website.</p>
       )}
+      </div>
     </section>
   );
 }

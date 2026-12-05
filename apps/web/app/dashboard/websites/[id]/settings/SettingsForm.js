@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { CircleCheck } from "lucide-react";
 import styles from "../../websites.module.scss";
 
 /**
@@ -11,6 +12,8 @@ import styles from "../../websites.module.scss";
  *   retentionDays: number,
  * }} props
  */
+const FIELDS_WITH_MESSAGES = ["name", "domain", "timezone", "allowedHostnames", "keepQueryParams"];
+
 export default function SettingsForm({ action, initial, timezones, retentionDays }) {
   const [state, formAction, pending] = useActionState(action, {
     errors: {},
@@ -18,6 +21,8 @@ export default function SettingsForm({ action, initial, timezones, retentionDays
     saved: false,
   });
   const { errors, values } = state;
+  // An error for a field with no message slot of its own still has to be seen.
+  const otherError = Object.entries(errors).find(([field]) => !FIELDS_WITH_MESSAGES.includes(field))?.[1];
 
   const fieldProps = (name) => ({
     id: name,
@@ -28,9 +33,10 @@ export default function SettingsForm({ action, initial, timezones, retentionDays
 
   return (
     // key: after a save, remount with the cleaned-up values from the server.
-    <form key={state.savedAt ?? "initial"} action={formAction} className={styles.form} noValidate>
+    <form key={state.savedAt ?? "initial"} action={formAction} className={styles.settingsForm} noValidate>
       <fieldset className={styles.group}>
         <legend className={styles.groupTitle}>General</legend>
+        <div className={styles.groupBody}>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="name">Name</label>
@@ -66,10 +72,12 @@ export default function SettingsForm({ action, initial, timezones, retentionDays
           </select>
           <FieldMessage name="timezone" error={errors.timezone} hint="Reports start each day at midnight in this timezone." />
         </div>
+        </div>
       </fieldset>
 
       <fieldset className={styles.group}>
         <legend className={styles.groupTitle}>Tracking</legend>
+        <div className={styles.groupBody}>
 
         <div className={styles.field}>
           <label className={styles.label} htmlFor="allowedHostnames">Extra domains</label>
@@ -125,19 +133,22 @@ export default function SettingsForm({ action, initial, timezones, retentionDays
             </p>
           </div>
         </div>
+        </div>
       </fieldset>
 
       <fieldset className={styles.group}>
         <legend className={styles.groupTitle}>Data</legend>
+        <div className={styles.groupBody}>
         <div className={styles.field}>
           <p className={styles.label}>Retention</p>
           <p className={styles.hint}>
             Raw events are kept for {retentionDays} days on the free plan, then deleted.
           </p>
         </div>
+        </div>
       </fieldset>
 
-      {errors.form && <p className={styles.formError} role="alert">{errors.form}</p>}
+      {otherError && <p className={styles.formError} role="alert">{otherError}</p>}
 
       <div className={styles.actions}>
         <button type="submit" className={styles.primary} disabled={pending} aria-busy={pending}>
@@ -145,7 +156,10 @@ export default function SettingsForm({ action, initial, timezones, retentionDays
           {pending ? "Saving…" : "Save changes"}
         </button>
         {state.saved && !pending && (
-          <p className={styles.savedNote} role="status">Changes saved.</p>
+          <p className={styles.savedNote} role="status">
+            <CircleCheck aria-hidden="true" />
+            Changes saved.
+          </p>
         )}
       </div>
     </form>

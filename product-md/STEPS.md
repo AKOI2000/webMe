@@ -35,6 +35,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Add website (`/dashboard/websites/new`): name, domain, timezone → production + development environments, tested end-to-end
 - [x] Public site key per environment (`pk_live_` / `pk_test_` + 24 random chars), shown with copy buttons on `/dashboard/websites/[id]`
 - [x] Website settings page (`/dashboard/websites/[id]/settings`): name, domain, timezone, extra domains, kept query params, identified mode, retention (read-only), delete (owner only, type domain to confirm), tested end-to-end
+- [x] Dashboard UI redesign: app shell, websites table, key ledger, settings panels, light/dark, mobile (Console theme, lucide icons)
 
 ## Phase 2: Ingestion
 - [x] Scaffold `apps/ingest` Cloudflare Worker (wrangler)

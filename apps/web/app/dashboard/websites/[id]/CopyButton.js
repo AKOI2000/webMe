@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Check, Copy } from "lucide-react";
 import styles from "../websites.module.scss";
 
-/** Copies `value` and confirms with "Copied" for 1.5s. */
+/** Copies `value` and confirms with a tick and "Copied" for 1.5s. */
 export default function CopyButton({ value, label }) {
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
@@ -21,7 +22,16 @@ export default function CopyButton({ value, label }) {
   }
 
   return (
-    <button type="button" className={styles.copy} onClick={copy} aria-label={label}>
+    <button
+      type="button"
+      className={styles.copy}
+      onClick={copy}
+      aria-label={label}
+      data-copied={copied || undefined}
+    >
+      <span className={styles.copyIcons} aria-hidden="true">
+        {copied ? <Check key="done" className={styles.copyIcon} /> : <Copy key="idle" className={styles.copyIcon} />}
+      </span>
       <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
     </button>
   );

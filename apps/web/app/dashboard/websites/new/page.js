@@ -1,9 +1,10 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { WEBSITE_LIMITS } from "@repo/schema";
 import { requireSession } from "@/lib/session";
 import { listWorkspaces } from "@/lib/websites";
 import { timezoneOptions } from "@/lib/timezones";
+import { AlertCircle } from "lucide-react";
+import Breadcrumbs from "../Breadcrumbs";
 import NewWebsiteForm from "./NewWebsiteForm";
 import styles from "../websites.module.scss";
 
@@ -12,9 +13,7 @@ export const metadata = { title: "Add website · Analytics" };
 export default function NewWebsitePage() {
   return (
     <main className={styles.page}>
-      <Link href="/dashboard" className={styles.back}>
-        Back to dashboard
-      </Link>
+      <Breadcrumbs items={[{ href: "/dashboard", label: "Websites" }, { label: "Add website" }]} />
       <header className={styles.header}>
         <h1 className={styles.title}>Add a website</h1>
         <p className={styles.lead}>
@@ -22,7 +21,7 @@ export default function NewWebsitePage() {
           visits never mix with real ones.
         </p>
       </header>
-      <Suspense fallback={<div className={styles.skeleton} />}>
+      <Suspense fallback={<div className={styles.skeletonBlock} aria-busy="true" aria-label="Loading form" />}>
         <NewWebsiteContent />
       </Suspense>
     </main>
@@ -40,6 +39,7 @@ async function NewWebsiteContent() {
   if (open.length === 0) {
     return (
       <p className={styles.notice} role="status">
+        <AlertCircle aria-hidden="true" />
         You&apos;ve reached the free plan&apos;s limit of {WEBSITE_LIMITS.maxWebsitesPerWorkspace}{" "}
         websites. Remove one from its settings to add another.
       </p>

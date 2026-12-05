@@ -23,7 +23,7 @@ Newest entries go at the top of the log section.
 | Styling | ✅ SCSS modules + shared `styles/` (globals, breakpoints, `respond`/`lgrespond` mixins) |
 | Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`); auth + workspace models migrated |
 | Auth & workspaces | 🟡 Email/password, GitHub and Google sign-in all tested locally; personal workspace on sign-up. Websites + site keys next |
-| Dashboard | ⬜ Not started |
+| Dashboard | 🟡 Shell, websites list, website, add and settings screens redesigned (Console theme). Reports not started |
 
 ---
 
@@ -45,6 +45,29 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: Dashboard redesign (Hallmark + Emil + frontend-design + canvas-design)
+
+**Done**
+- Direction: `product-md/design/instrument-quiet.md` (design philosophy) and `instrument-quiet.png` (visual board). Hallmark dealt the **Console** theme: graphite in dark mode, its paper colourway in light mode. Amber marks a person's action (primary button, current nav item), cool blue marks what the system issued (site keys, counts). Open Sans stays for reading; Geist Mono only for keys and figures.
+- System: `styles/globals.scss` now has the full token set (surfaces in three steps, ink levels, accent/cool/ok/danger with soft tints, radii, type scale, 4px spacing, durations). Old token names kept, so the auth pages follow automatically. New `styles/controls.scss` holds shared mixins (buttons, fields, panel, focus ring, press feedback, spinner, skeleton, page container, sr-only), built on the `respond`/`lgrespond` breakpoints.
+- Icons: `lucide-react`.
+- Shell: new `app/dashboard/layout.js` with a sticky top bar (logo mark, Websites nav with an amber current-page rule, account menu with name, email and sign out).
+- `/dashboard`: a websites table (name, domain, timezone, date added) where the whole row is clickable, the count of websites, an empty state, a skeleton while loading, and a deleted notice. Columns collapse on smaller screens.
+- `/dashboard/websites/[id]`: breadcrumbs, domain and timezone with icons, and the key ledger (production and development rows in one panel, state chips, keys in mono on a sunken well, copy button with a tick that cross-fades in).
+- `/dashboard/websites/new` and `/settings`: full-width panels with a label column and a fields column, a sticky save bar, and a delete section with a warning icon.
+- Motion: press scale 0.97, hover only on fine pointers, the menu enters with `@starting-style`, everything reduced under `prefers-reduced-motion`.
+
+**Fixed (found while testing)**
+- Saving settings with **Identified mode** unchecked failed silently: the form sends `""`, which the schema rejected, and the error had nowhere to show. The schema now accepts `""` (new test, 22 passing), and the settings form shows any error for a field without its own message slot.
+
+**Verified**
+- Lint and build clean. Hallmark sloplint (app scope): 0 FAIL.
+- Puppeteer pass on a production build: sign up, empty state, account menu, add website (validation error + success), copy key, list with 2 rows, settings save, delete. Screens captured light/dark at 1280px and 390px. Test users removed afterwards.
+
+**Next**
+- Colours are still tokens only: swapping the palette later means editing the `:root` block in `globals.scss`.
+- The auth pages and the home page only picked up the new tokens; they weren't redesigned.
 
 ### 2026-12-05: Phase 2 ingestion Worker built and tested locally
 

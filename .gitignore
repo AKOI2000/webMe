@@ -45,3 +45,6 @@ next-env.d.ts
 # Cloudflare Worker local secrets
 .dev.vars
 .dev.vars.*
+
+# Hallmark local state (random salt, logs)
+.hallmark/

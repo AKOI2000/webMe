@@ -1,35 +1,84 @@
-/* Hallmark · checked form · scope: app · genre: modern-minimal · theme: project's own (placeholder palette, re-theme pending) · posture: restrained · surface: absolute */
+/* Hallmark · built form · scope: app · genre: modern-minimal · shape: app screen · theme: console (dealt 3/3, seed privacy-friendly-analytics-dashboard-developers-5367·598a9e30·2026-12-05·r0) · console: paper (light), graphite (dark) · faces: Open Sans (brand) + Geist Mono for what the system wrote · posture: restrained · redesign: full · signature: the site-key ledger, two keys as instrument readings */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P and H, app screens with no data yet; the keys carry the screen until reports exist */
 
-// Theme tokens. Every colour and font goes through these, so light/dark can switch
-// at runtime and the coming re-theme only touches this block.
+// Theme tokens. Every colour, font, radius and duration goes through these.
+// Direction: product-md/design/instrument-quiet.md. Amber marks a person's action
+// (the primary control, the current selection); cool blue marks what the system
+// measured or issued (keys, counts). Never swap them.
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --muted: #6b6b6b;
-  --border: #e5e5e5;
+  // Ground, panel one step up, and a well for code and keys.
+  --background: oklch(98.2% 0.005 85);
+  --surface: oklch(100% 0 0);
+  --surface-sunken: oklch(95.6% 0.006 85);
+  --foreground: oklch(19% 0.01 60);
+  --ink-2: oklch(34% 0.01 60);
+  --muted: oklch(47% 0.01 60);
+  --border: oklch(89.5% 0.008 80);
+  --border-strong: oklch(80% 0.01 80);
   // Edges that identify a control (input borders) need 3:1 against the page.
-  --field-edge: #8a8a8a;
-  --surface: #fafafa;
-  --accent: #2f5bea;
-  --accent-fg: #ffffff;
-  --danger: #c62828;
-  --radius: 8px;
+  --field-edge: oklch(62% 0.01 70);
+
+  --accent: oklch(52% 0.14 68);
+  --accent-fg: oklch(99% 0 0);
+  --accent-soft: oklch(94.5% 0.04 80);
+  --cool: oklch(48% 0.14 250);
+  --cool-soft: oklch(95% 0.025 245);
+  --ok: oklch(46% 0.12 150);
+  --ok-soft: oklch(95.5% 0.03 150);
+  --danger: oklch(51% 0.19 27);
+  --danger-soft: oklch(96% 0.022 25);
+  --focus: oklch(52% 0.14 68);
+
+  --radius: 6px; // controls
+  --radius-panel: 10px; // panels
+  --radius-chip: 4px;
 
   --font-body: var(--font-open-sans), system-ui, sans-serif;
   --font-code: var(--font-geist-mono), ui-monospace, monospace;
 
+  // Type scale, ratio about 1.125. Body never below 16px.
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+
+  // 4px spacing scale.
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
 
   @media (prefers-color-scheme: dark) {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --muted: #9a9a9a;
-    --border: #2a2a2a;
-    --field-edge: #6b6b6b;
-    --surface: #141414;
-    --accent: #6b8cff;
-    --accent-fg: #0a0a0a;
-    --danger: #ff6b6b;
+    --background: oklch(17% 0.008 250);
+    --surface: oklch(21% 0.009 250);
+    --surface-sunken: oklch(13.5% 0.007 250);
+    --foreground: oklch(95% 0.005 250);
+    --ink-2: oklch(83% 0.008 250);
+    --muted: oklch(71% 0.01 250);
+    --border: oklch(29% 0.01 250);
+    --border-strong: oklch(38% 0.012 250);
+    --field-edge: oklch(54% 0.012 250);
+
+    --accent: oklch(82% 0.15 80);
+    --accent-fg: oklch(18% 0.04 75);
+    --accent-soft: oklch(29% 0.05 80);
+    --cool: oklch(77% 0.12 245);
+    --cool-soft: oklch(28% 0.05 245);
+    --ok: oklch(76% 0.15 150);
+    --ok-soft: oklch(24.5% 0.03 150);
+    --danger: oklch(70% 0.17 25);
+    --danger-soft: oklch(24.5% 0.035 25);
+    --focus: oklch(82% 0.15 80);
   }
 }
 
@@ -41,6 +90,7 @@
 
 html {
   height: 100%;
+  color-scheme: light;
 
   @media (prefers-color-scheme: dark) {
     color-scheme: dark;
@@ -60,15 +110,21 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+svg {
+  flex-shrink: 0;
 }

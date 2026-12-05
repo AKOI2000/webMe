@@ -1,0 +1,265 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// Signed-in shell: a top bar on the ground colour, hairline under it.
+// The page container (one width for every dashboard screen) lives here too.
+
+.shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.barInner {
+  width: 100%;
+  max-width: 1080px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+
+  @include respond(sm) {
+    padding: 0 var(--space-4);
+    gap: var(--space-4);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  font-size: var(--text-md);
+  letter-spacing: -0.01em;
+  border-radius: var(--radius);
+  @include focus-ring(4px);
+
+  @include respond(sm) {
+    span {
+      display: none;
+    }
+  }
+}
+
+.logo {
+  width: 24px;
+  height: 24px;
+  color: var(--foreground);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: auto;
+}
+
+.navLink {
+  position: relative;
+  height: 32px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+      background: var(--surface-sunken);
+    }
+  }
+
+  &[aria-current="page"] {
+    color: var(--foreground);
+
+    // The current section: an amber rule on the bar's bottom edge.
+    &::after {
+      content: "";
+      position: absolute;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: -13px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
+}
+
+// ───────── Account menu ─────────
+
+.account {
+  position: relative;
+}
+
+.accountPlaceholder {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--surface-sunken);
+}
+
+.accountButton {
+  height: 36px;
+  padding: 0 var(--space-2) 0 var(--space-1);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  @include pressable;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: var(--surface-sunken);
+    }
+  }
+
+  &[aria-expanded="true"] {
+    border-color: var(--border);
+    background: var(--surface);
+
+    .chevron {
+      transform: rotate(180deg);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.accountName {
+  @include respond(sm) {
+    display: none;
+  }
+}
+
+.chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+  transition: transform var(--dur-short) var(--ease-out);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: 260px;
+  padding: var(--space-1);
+  @include panel;
+  box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--foreground) 12%, transparent);
+  transform-origin: top right;
+  transition:
+    opacity var(--dur-short) var(--ease-out),
+    transform var(--dur-short) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97) translateY(-4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity var(--dur-short) ease;
+
+    @starting-style {
+      transform: none;
+    }
+  }
+}
+
+.menuWho {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--space-1);
+  min-width: 0;
+}
+
+.menuName {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.menuEmail {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuItem {
+  width: 100%;
+  height: 36px;
+  padding: 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  @include focus-ring(-2px);
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      background: var(--surface-sunken);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}
