@@ -11,14 +11,14 @@ The goal is that a developer can predict our numbers and trust them.
 ## Ground rules
 
 - **Server time is the truth.** Every event is stamped with the time our ingestion endpoint received it (UTC). The client's `timestamp` is used only to order events inside one batch, and only if it's within 24h of the server time.
-- **Times are stored in UTC.** Reports group days by the **website's timezone** (a website setting, default UTC).
+- **Times are stored in UTC.** Reports group days by the **website's timezone** (a website setting, default UTC). Stats are kept per UTC hour, so for the few timezones that are offset by a half or quarter hour (India, Nepal, parts of Australia and Canada…), a day's edges are rounded to the nearest hour.
 - **Environments are never mixed.** Production and development data are stored and reported separately.
 - **Excluded from every report:**
   - Events flagged `debug: true`. They appear only in the live debug view.
   - Known bots and crawlers, detected by user-agent and other bot signals.
   - Events from hostnames not on the website's allow-list (when an allow-list is set).
   - Events that fail validation. These are counted in the ingestion error log, never in reports.
-- **Closed periods are stable.** Once an hour has been aggregated, its numbers don't change unless we deliberately re-process, and a re-process produces the same result from the same raw events.
+- **Closed periods are stable.** Every 10 minutes the last 26 hours are rebuilt from raw events (26 hours covers every session that could still be going on). Older hours are closed: their numbers don't change unless we deliberately re-process, and a re-process produces the same result from the same raw events.
 
 ---
 
@@ -57,6 +57,9 @@ A **session** is a run of events from the same visitor, on the same website and 
 - A new session starts when a visitor's previous event was more than 30 minutes ago.
 - In cookieless mode a session also ends at **midnight UTC**, because the visitor ID changes then. In identified mode sessions continue across midnight.
 - A session belongs to the time period in which it **started**.
+- Events that arrive together (one batch) are put in order by the visitor's clock, so the entry and exit pages are right.
+- A session with only custom events (no page view) has no entry or exit page, and takes its source from its first event.
+- Identified mode only: if one session goes on for more than about a day without a 30-minute break, events after its first day are not added to it.
 
 ### Session duration
 `last event time − first event time`
@@ -100,11 +103,11 @@ Each session gets **one** source, taken from its first page view, using the firs
 
 1. `utm_source` query parameter, if present.
 2. `ref` or `source` query parameter, if present.
-3. The referrer's hostname (`www.` removed), if the referrer is a **different** website. Known hosts are grouped under friendly names (e.g. `google.com`, `google.co.uk` → **Google**).
+3. The referrer's hostname (`www.` removed), if the referrer is a **different** website. Known hosts are grouped under friendly names (e.g. `google.com`, `google.co.uk` → **Google**; also Bing, DuckDuckGo, Facebook, X (Twitter), LinkedIn, Reddit, YouTube, Hacker News, GitHub, ChatGPT, Claude, Perplexity and others). The list is the `whoslooking_source_name` function in the database.
 4. Otherwise **Direct / None**. This covers no referrer, typed URLs, bookmarks, and referrers stripped by the browser.
 
 - A referrer from the same website (internal navigation) never sets the source.
-- `utm_medium`, `utm_campaign`, `utm_content` and `utm_term` are stored with the session for campaign reports.
+- `utm_medium` and `utm_campaign` are stored with the session for campaign reports. `utm_content` and `utm_term` stay on the raw events.
 - Only the referrer **hostname** is kept for reporting. The full referrer URL is not stored.
 
 ---

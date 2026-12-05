@@ -141,6 +141,8 @@ model Website {
   updatedAt        DateTime      @updatedAt
   environments     Environment[]
   events           Event[]
+  visitSessions    VisitSession[]
+  statsHourly      StatsHourly[]
 
   // One entry per domain per workspace.
   @@unique([workspaceId, domain])
@@ -250,4 +252,87 @@ model DailySalt {
   createdAt DateTime @default(now())
 
   @@map("daily_salt")
+}
+
+/// One visit: a visitor's events with no gap longer than 30 minutes
+/// (docs/how-we-count.md). Derived from `event` by the rollup job and
+/// rebuilt, never edited. Debug events are left out.
+model VisitSession {
+  id              BigInt          @id @default(autoincrement())
+  websiteId       String
+  website         Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  environment     EnvironmentKind
+  visitorId       String
+  /// First and last event. A session belongs to the hour (and day) it started in.
+  startedAt       DateTime        @db.Timestamptz(3)
+  endedAt         DateTime        @db.Timestamptz(3)
+  /// endedAt - startedAt, whole seconds. 0 for one-event sessions.
+  durationSeconds Int
+  pageviews       Int
+  customEvents    Int
+  /// Exactly one page view and no custom events.
+  bounce          Boolean
+  /// First and last page viewed. Null when the session had no page views.
+  entryPath       String?
+  exitPath        String?
+  /// From the first page view: utm_source, then ref/source, then the referrer
+  /// (friendly name, e.g. "Google"), else "Direct / None".
+  source          String
+  referrerHost    String?
+  utmMedium       String?
+  utmCampaign     String?
+  country         String?         @db.Char(2)
+  browser         String?
+  os              String?
+  deviceType      DeviceType
+
+  @@index([websiteId, environment, startedAt])
+  @@index([startedAt])
+  @@map("visit_session")
+}
+
+enum StatsDimension {
+  /// One row per hour, value "": the site's totals.
+  total
+  page
+  /// Custom event name.
+  event
+  source
+  utm_medium
+  utm_campaign
+  country
+  device
+  browser
+  os
+}
+
+/// Hourly counts that add up across hours, per website, environment and
+/// dimension value. Unique visitors don't add up (one person in two hours is
+/// one visitor), so reports count them from visit_session instead.
+///
+/// Event counts (pageviews on total/page, customEvents on total/event) use the
+/// event's hour. Session counts (sessions, bounces, duration, entries, exits,
+/// and everything on session dimensions such as source) use the hour the
+/// session started.
+model StatsHourly {
+  websiteId       String
+  website         Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  environment     EnvironmentKind
+  /// Start of the UTC hour.
+  hour            DateTime        @db.Timestamptz(3)
+  dimension       StatsDimension
+  /// "" for total, and for unknown values (country, browser…).
+  value           String
+  pageviews       Int             @default(0)
+  customEvents    Int             @default(0)
+  sessions        Int             @default(0)
+  bounces         Int             @default(0)
+  durationSeconds Int             @default(0)
+  /// page dimension only: sessions that started / ended on this page.
+  entries         Int             @default(0)
+  exits           Int             @default(0)
+
+  @@id([websiteId, environment, hour, dimension, value])
+  @@index([hour])
+  @@map("stats_hourly")
 }

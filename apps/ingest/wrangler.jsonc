@@ -20,7 +20,8 @@
   },
 
   // Daily at 00:15 UTC: delete visitor-ID salts older than 48 hours.
-  "triggers": { "crons": ["15 0 * * *"] }
+  // Every 10 minutes: rollups (sessions, hourly stats). Daily 00:15 UTC: old salts.
+  "triggers": { "crons": ["*/10 * * * *", "15 0 * * *"] }
 
   // Secret (not in this file): DATABASE_URL
   //   local: apps/ingest/.dev.vars (generated from the root .env by `npm run dev`)

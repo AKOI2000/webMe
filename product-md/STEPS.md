@@ -59,10 +59,10 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 
 ## Phase 4: Storage & aggregation
 - [x] `event` table (not partitioned: 30-day retention keeps it small; revisit at scale)
-- [ ] Session derivation (30-min inactivity)
-- [ ] Rollup tables (hourly by site/env/dimension)
-- [ ] Rollup job + backfill/recompute command
-- [ ] Consistency tests: rollups == raw counts
+- [x] Session derivation (30-min inactivity)
+- [x] Rollup tables (hourly by site/env/dimension)
+- [x] Rollup job + backfill/recompute command
+- [x] Consistency tests: rollups == raw counts
 
 ## Phase 5: Reports (dashboard)
 - [ ] Overview: visitors, sessions, page views, bounce rate, avg duration

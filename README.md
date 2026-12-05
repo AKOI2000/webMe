@@ -22,6 +22,8 @@ npm run dev                 # dashboard on http://localhost:3000
 npm run dev -w ingest       # Worker on http://localhost:8787 (builds the script first)
 npm test                    # all workspaces
 npm run db:migrate -w @whoslooking/db
+npm run rollup -w @whoslooking/db -- --from 2026-12-01 --to 2026-12-05
+                            # rebuild sessions + hourly stats (no flags: last 26h, as the cron does)
 ```
 
 Copy `.env.example` to `.env` at the repo root and fill it in. Never commit `.env`.

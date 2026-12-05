@@ -23,6 +23,7 @@ Newest entries go at the top of the log section.
 | Styling | ✅ SCSS modules + shared `styles/` (globals, breakpoints, `respond`/`lgrespond` mixins) |
 | Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`); auth + workspace models migrated |
 | Auth & workspaces | 🟡 Email/password, GitHub and Google sign-in all tested locally; personal workspace on sign-up. Websites + site keys next |
+| Storage & aggregation | ✅ Sessions (`visit_session`) and hourly rollups (`stats_hourly`), rebuilt every 10 min by the Worker cron; backfill command; 9 tests on real Postgres (PGlite) |
 | Dashboard | 🟡 Shell, websites list, website, add and settings screens redesigned (Console theme). Reports not started |
 
 ---
@@ -45,6 +46,28 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: Phase 4: sessions and hourly rollups
+
+**Done**
+- **`visit_session` table.** One row per visit, derived from raw events by the rules in `docs/how-we-count.md`: a new session after a gap of more than 30 minutes; start, end, duration, page views, custom events, bounce, entry and exit page; one source from the first page view (`utm_source`, then `ref`, then the referrer with friendly names, else Direct / None); plus medium, campaign, country, device, browser and OS. Debug events left out; environments kept apart.
+- **`stats_hourly` table.** Counts that add up across hours, per website, environment, UTC hour and dimension value (total, page, event, source, utm_medium, utm_campaign, country, device, browser, os): page views, custom events, sessions, bounces, total duration, entries and exits. Event counts use the event's hour; session counts use the hour the session started.
+- **Friendly source names** live in one Postgres function, `whoslooking_source_name(host)` (Google, Bing, DuckDuckGo, Facebook, X (Twitter), LinkedIn, Reddit, YouTube, Hacker News, GitHub, ChatGPT, Claude, Perplexity…).
+- **Rollup job.** `packages/db/src/rollup.js` (plain SQL, exported as `@whoslooking/db/rollup`). The Worker cron runs it every 10 minutes for the last 26 hours, in one transaction behind an advisory lock. Older hours are closed and never touched.
+- **Backfill / recompute.** `npm run rollup -w @whoslooking/db -- --from 2026-12-01 --to 2026-12-05` (UTC days or hours; one transaction per day). With no flags it does what the cron does. It refuses to start before the oldest raw event unless `--force`, so it can't empty hours whose events have been deleted.
+- **Tests (9, on real Postgres in-process via PGlite, all migrations applied).** Each rule: the 30-minute edge, bounce, one-event duration, source order, debug and environments, batch ordering by client clock, identified sessions across midnight, friendly names. Consistency on a seeded random 3-day dataset: sessions match an independent JS implementation of the rules; totals == raw counts; every dimension adds up to the same totals; rebuilding twice, or in one transaction instead of daily chunks, gives identical rows; the rolling rebuild leaves closed hours alone even after their raw events are deleted. Checked that the tests fail if the gap rule is broken.
+- **End to end:** events sent through the local Worker → queue → Neon, cron triggered: two sessions with the right source, entry/exit and bounce; totals right; debug page absent. Test data removed.
+- Migration `20261205150000_sessions_and_hourly_stats` applied to Neon.
+
+**Decided**
+- **Sessions are stored, not computed on the fly.** Unique visitors don't add up across hours, so reports count them from `visit_session` (distinct visitor IDs in the period); everything else comes from `stats_hourly`.
+- **Rebuild, don't increment.** Each run deletes and rebuilds its range from raw events, so late events, retries and fixes always end in the same numbers.
+- **No midnight rule in code:** cookieless visitor IDs change at midnight UTC anyway (daily salt), so those sessions split there by themselves; identified sessions carry on.
+- Documented limits in how-we-count: half- and quarter-hour timezones round a day's edges to the hour; an identified session that runs for more than about a day without a break stops gaining events.
+
+**Suggestions for next step**
+- **Phase 5: reports.** Overview (visitors, sessions, page views, bounce rate, average duration) with a date range picker in the website's timezone, then top pages, sources, locations, devices and custom events, all read from `stats_hourly` and `visit_session`.
+- Event retention (deleting raw events after `retentionDays`) isn't built yet; it belongs with Phase 6 or the deploy step. The rollups keep closed hours after their events go.
 
 ### 2026-12-05: Renamed to whosLooking
 

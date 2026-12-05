@@ -4,15 +4,18 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
     "@prisma/adapter-neon": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "dotenv": "^18.0.10"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "prisma": "^7.10.1"
   },
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./rollup": "./src/rollup.js"
   },
   "scripts": {
     "generate": "prisma generate",
@@ -21,6 +24,8 @@
     "postdb:migrate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "rollup": "node scripts/rollup.js",
+    "test": "node --test"
   }
 }
