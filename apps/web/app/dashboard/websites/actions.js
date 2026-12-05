@@ -1,9 +1,10 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { parseNewWebsite } from "@repo/schema";
+import { revalidatePath } from "next/cache";
+import { parseNewWebsite, parseWebsiteSettings } from "@repo/schema";
 import { getSession } from "@/lib/session";
-import { createWebsite, WebsiteError } from "@/lib/websites";
+import { createWebsite, updateWebsite, deleteWebsite, WebsiteError } from "@/lib/websites";
 
 /**
  * Server Action behind the "Add website" form (used with useActionState).
@@ -40,4 +41,58 @@ export async function createWebsiteAction(_prevState, formData) {
 
   // redirect throws, so it stays outside the try block.
   redirect(`/dashboard/websites/${website.id}?created=1`);
+}
+
+/**
+ * Settings form action. Bound to the website id in the page:
+ * updateWebsiteAction.bind(null, websiteId).
+ */
+export async function updateWebsiteAction(websiteId, _prevState, formData) {
+  const values = {
+    name: String(formData.get("name") ?? ""),
+    domain: String(formData.get("domain") ?? ""),
+    timezone: String(formData.get("timezone") ?? ""),
+    allowedHostnames: String(formData.get("allowedHostnames") ?? ""),
+    keepQueryParams: String(formData.get("keepQueryParams") ?? ""),
+    identifiedMode: formData.get("identifiedMode") === "on" ? "on" : "",
+  };
+
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+
+  const parsed = parseWebsiteSettings(values);
+  if (!parsed.ok) return { errors: parsed.errors, values, saved: false };
+
+  try {
+    await updateWebsite(session.user.id, websiteId, parsed.data);
+  } catch (error) {
+    if (error instanceof WebsiteError) return { errors: { [error.field]: error.message }, values, saved: false };
+    console.error("updateWebsite failed", error);
+    return { errors: { form: "Couldn't save the settings. Try again." }, values, saved: false };
+  }
+
+  // Show the cleaned-up values (normalised domain, deduped lists).
+  const clean = {
+    ...parsed.data,
+    allowedHostnames: parsed.data.allowedHostnames.join("\n"),
+    keepQueryParams: parsed.data.keepQueryParams.join("\n"),
+    identifiedMode: parsed.data.identifiedMode ? "on" : "",
+  };
+  revalidatePath(`/dashboard/websites/${websiteId}`);
+  return { errors: {}, values: clean, saved: true, savedAt: Date.now() };
+}
+
+/** Delete form action. Bound to the website id. */
+export async function deleteWebsiteAction(websiteId, _prevState, formData) {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+
+  try {
+    await deleteWebsite(session.user.id, websiteId, formData.get("confirm"));
+  } catch (error) {
+    if (error instanceof WebsiteError) return { errors: { [error.field]: error.message } };
+    console.error("deleteWebsite failed", error);
+    return { errors: { confirm: "Couldn't delete the website. Try again." } };
+  }
+  redirect("/dashboard?deleted=1");
 }

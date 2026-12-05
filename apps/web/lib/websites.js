@@ -105,3 +105,61 @@ export async function createWebsite(userId, workspaceId, data) {
     throw error;
   }
 }
+
+/** The user's role in the website's workspace ("owner" | "member"), or null. */
+export async function getWebsiteRole(userId, websiteId) {
+  const membership = await prisma.membership.findFirst({
+    where: { userId, workspace: { websites: { some: { id: websiteId } } } },
+    select: { role: true },
+  });
+  return membership?.role ?? null;
+}
+
+/**
+ * Save website settings. Any member of the workspace may edit.
+ *
+ * @param {string} userId
+ * @param {string} websiteId
+ * @param {{ name: string, domain: string, timezone: string, allowedHostnames: string[],
+ *           keepQueryParams: string[], identifiedMode: boolean }} data  already validated
+ */
+export async function updateWebsite(userId, websiteId, data) {
+  try {
+    const { count } = await prisma.website.updateMany({
+      where: { id: websiteId, workspace: { memberships: { some: { userId } } } },
+      data: {
+        name: data.name,
+        domain: data.domain,
+        timezone: data.timezone,
+        allowedHostnames: data.allowedHostnames,
+        keepQueryParams: data.keepQueryParams,
+        identifiedMode: data.identifiedMode,
+      },
+    });
+    if (count === 0) throw new WebsiteError("That website doesn't exist or you don't have access to it.");
+  } catch (error) {
+    if (error?.code === "P2002") {
+      throw new WebsiteError(`${data.domain} is already in this workspace.`, "domain");
+    }
+    throw error;
+  }
+}
+
+/**
+ * Delete a website with its environments, keys and events (cascade).
+ * Only workspace owners may delete, and only after typing the domain.
+ */
+export async function deleteWebsite(userId, websiteId, confirmation) {
+  const website = await prisma.website.findFirst({
+    where: { id: websiteId, workspace: { memberships: { some: { userId } } } },
+    select: { domain: true, workspace: { select: { memberships: { where: { userId }, select: { role: true } } } } },
+  });
+  if (!website) throw new WebsiteError("That website doesn't exist or you don't have access to it.");
+  if (website.workspace.memberships[0]?.role !== "owner") {
+    throw new WebsiteError("Only the workspace owner can delete a website.", "confirm");
+  }
+  if (String(confirmation ?? "").trim().toLowerCase() !== website.domain) {
+    throw new WebsiteError(`Type ${website.domain} to confirm.`, "confirm");
+  }
+  await prisma.website.delete({ where: { id: websiteId } });
+}

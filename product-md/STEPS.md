@@ -34,10 +34,10 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Auth rate limits stored in Postgres (`rate_limit` table): sign-in 5/min, sign-up 5/5 min per IP, tested
 - [x] Add website (`/dashboard/websites/new`): name, domain, timezone → production + development environments, tested end-to-end
 - [x] Public site key per environment (`pk_live_` / `pk_test_` + 24 random chars), shown with copy buttons on `/dashboard/websites/[id]`
-- [ ] Website settings page (domain allow-list, identified mode, retention)
+- [x] Website settings page (`/dashboard/websites/[id]/settings`): name, domain, timezone, extra domains, kept query params, identified mode, retention (read-only), delete (owner only, type domain to confirm), tested end-to-end
 
 ## Phase 2: Ingestion
-- [ ] Scaffold `apps/ingest` Cloudflare Worker (wrangler)
+- [ ] Scaffold `apps/ingest` Cloudflare Worker (wrangler) (started: workspace + deps; `event` and `daily_salt` tables migrated)
 - [ ] `POST /e` endpoint: CORS, size limit, validate with `@repo/schema`
 - [ ] Site key lookup + domain allow-list check (cached)
 - [ ] Enrichment: country (CF headers), browser/OS/device (UA parse), referrer source

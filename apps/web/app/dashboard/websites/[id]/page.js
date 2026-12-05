@@ -45,7 +45,12 @@ async function WebsiteContent({ params, searchParams }) {
             {website.domain} is added. Copy a key below to connect it.
           </p>
         )}
-        <h1 className={styles.title}>{website.name}</h1>
+        <div className={styles.titleRow}>
+          <h1 className={styles.title}>{website.name}</h1>
+          <Link href={`/dashboard/websites/${website.id}/settings`} className={styles.secondary}>
+            Settings
+          </Link>
+        </div>
         <p className={styles.lead}>
           {website.domain}, reports in {website.timezone.replaceAll("_", " ")}
         </p>

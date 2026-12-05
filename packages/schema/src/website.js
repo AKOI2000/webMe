@@ -4,7 +4,18 @@ import { z } from "zod";
 export const WEBSITE_LIMITS = {
   maxWebsitesPerWorkspace: 5,
   maxNameLength: 60,
+  maxAllowedHostnames: 20,
+  maxKeepQueryParams: 20,
+  /** Free plan keeps raw events for 30 days (spec). */
+  retentionDays: 30,
 };
+
+/** Query params the ingestion endpoint always extracts, so keeping them is pointless. */
+export const EXTRACTED_QUERY_PARAMS = Object.freeze([
+  "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "ref", "source",
+]);
+
+const QUERY_PARAM_NAME = /^[A-Za-z0-9_.\-[\]]{1,64}$/;
 
 /**
  * Public site keys: "pk_live_…" (production) or "pk_test_…" (development),
@@ -70,14 +81,13 @@ export function isValidTimezone(tz) {
   }
 }
 
-/** What the "Add website" form submits, cleaned up. */
-export const NewWebsiteSchema = z.object({
-  name: z
+const nameField = z
     .string()
     .trim()
     .min(1, "Enter a name for this website.")
-    .max(WEBSITE_LIMITS.maxNameLength, `Keep the name under ${WEBSITE_LIMITS.maxNameLength} characters.`),
-  domain: z
+    .max(WEBSITE_LIMITS.maxNameLength, `Keep the name under ${WEBSITE_LIMITS.maxNameLength} characters.`);
+
+const domainField = z
     .string()
     .transform((value, ctx) => {
       const domain = normalizeDomain(value);
@@ -89,19 +99,91 @@ export const NewWebsiteSchema = z.object({
         return z.NEVER;
       }
       return domain;
-    }),
-  timezone: z
+    });
+
+const timezoneField = z
     .string()
     .trim()
-    .refine(isValidTimezone, "Choose a timezone from the list."),
+    .refine(isValidTimezone, "Choose a timezone from the list.");
+
+/** Split a textarea / comma list into trimmed, non-empty, unique entries. */
+function splitList(value) {
+  const items = String(value ?? "")
+    .split(/[\s,]+/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return [...new Set(items)];
+}
+
+/** What the "Add website" form submits, cleaned up. */
+export const NewWebsiteSchema = z.object({
+  name: nameField,
+  domain: domainField,
+  timezone: timezoneField,
 });
+
+/** What the website settings form submits, cleaned up. */
+export const WebsiteSettingsSchema = z
+  .object({
+    name: nameField,
+    domain: domainField,
+    timezone: timezoneField,
+    allowedHostnames: z.string().optional().transform((value, ctx) => {
+      const entries = splitList(value);
+      if (entries.length > WEBSITE_LIMITS.maxAllowedHostnames) {
+        ctx.addIssue({ code: "custom", message: `Add at most ${WEBSITE_LIMITS.maxAllowedHostnames} extra domains.` });
+        return z.NEVER;
+      }
+      const hosts = [];
+      for (const entry of entries) {
+        const host = normalizeDomain(entry);
+        if (!host) {
+          ctx.addIssue({ code: "custom", message: `"${entry}" isn't a domain. Use one domain per line, like shop.example.net.` });
+          return z.NEVER;
+        }
+        hosts.push(host);
+      }
+      return [...new Set(hosts)];
+    }),
+    keepQueryParams: z.string().optional().transform((value, ctx) => {
+      const params = splitList(value);
+      if (params.length > WEBSITE_LIMITS.maxKeepQueryParams) {
+        ctx.addIssue({ code: "custom", message: `Keep at most ${WEBSITE_LIMITS.maxKeepQueryParams} parameters.` });
+        return z.NEVER;
+      }
+      const bad = params.find((p) => !QUERY_PARAM_NAME.test(p));
+      if (bad) {
+        ctx.addIssue({ code: "custom", message: `"${bad}" isn't a valid parameter name.` });
+        return z.NEVER;
+      }
+      // Campaign params are extracted anyway; drop them silently.
+      return params.filter((p) => !EXTRACTED_QUERY_PARAMS.includes(p.toLowerCase()));
+    }),
+    identifiedMode: z.union([z.literal("on"), z.literal("true"), z.boolean()]).optional()
+      .transform((value) => value === true || value === "on" || value === "true"),
+  })
+  // The primary domain and its subdomains are always allowed; don't store them twice.
+  .transform((data) => ({
+    ...data,
+    allowedHostnames: data.allowedHostnames.filter(
+      (h) => h !== data.domain && !h.endsWith(`.${data.domain}`)
+    ),
+  }));
 
 /**
  * Validate form input. Returns { ok: true, data } or { ok: false, errors }
  * where errors maps each field to its first message.
  */
 export function parseNewWebsite(input) {
-  const result = NewWebsiteSchema.safeParse(input);
+  return toFieldResult(NewWebsiteSchema.safeParse(input));
+}
+
+/** Validate the settings form. Same result shape as parseNewWebsite. */
+export function parseWebsiteSettings(input) {
+  return toFieldResult(WebsiteSettingsSchema.safeParse(input));
+}
+
+function toFieldResult(result) {
   if (result.success) return { ok: true, data: result.data };
   const errors = {};
   for (const issue of result.error.issues) {

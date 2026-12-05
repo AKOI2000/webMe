@@ -8,18 +8,18 @@ import styles from "./dashboard.module.scss";
 export const metadata = { title: "Dashboard · Analytics" };
 
 // Placeholder dashboard: lists websites. The real dashboard UI comes next.
-export default function DashboardPage() {
+export default function DashboardPage({ searchParams }) {
   return (
     <main className={styles.page}>
       <Suspense fallback={<div className={styles.skeleton} />}>
-        <DashboardContent />
+        <DashboardContent searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
-async function DashboardContent() {
-  const { user } = await requireSession();
+async function DashboardContent({ searchParams }) {
+  const [{ user }, query] = await Promise.all([requireSession(), searchParams]);
   const websites = await listWebsites(user.id);
 
   return (
@@ -31,6 +31,10 @@ async function DashboardContent() {
         </div>
         <SignOutButton className={styles.button} />
       </header>
+
+      {query?.deleted === "1" && (
+        <p className={styles.notice} role="status">Website deleted.</p>
+      )}
 
       {websites.length === 0 ? (
         <section className={styles.empty}>

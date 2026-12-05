@@ -46,6 +46,33 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-05: Website settings; Phase 1 complete (except OAuth prod setup)
+
+**Done**
+- **`/dashboard/websites/[id]/settings`**, linked from the website page:
+  - **General:** name, domain (normalised, duplicate-checked), timezone.
+  - **Tracking:**
+    - **Extra domains:** other hostnames allowed to use the live key, one per line. Subdomains of the main domain are dropped because they're already allowed, and duplicates are removed.
+    - **Query parameters to keep:** `utm_*`, `ref` and `source` are dropped from the list because ingestion always reads them.
+    - **Identified mode**, with a consent note.
+  - **Data:** 30-day retention, shown read-only (free plan).
+  - **Delete website:** owner only. The button stays locked until the exact domain is typed. Deleting cascades to environments, keys and events. The user lands on the dashboard with "Website deleted."
+  - After saving, the form shows the cleaned-up values so it's clear what was stored.
+- `parseWebsiteSettings` / `WebsiteSettingsSchema` live in `@repo/schema`, sharing field rules with "Add website". 4 new unit tests (21 total).
+- Server functions `updateWebsite` (any member) and `deleteWebsite` (owner + typed confirmation) both re-check access on the server.
+- **End-to-end tests:** settings passed 20/20 (validation, save, cleaned values, persistence after reload, website page updated, delete lock, deletion, old URL not found). Add website was re-run: 19/19.
+
+**Also started (Phase 2 groundwork)**
+- `event` table (normalised raw events) and `daily_salt` table migrated (`events_and_salts`).
+- `apps/ingest` workspace created with `wrangler` 4.171 and `@neondatabase/serverless` 1.2.2. `.dev.vars` is gitignored.
+
+**Notes**
+- A test bug, not an app bug: the "landed on the website page" check also matched `/dashboard/websites/new`. Fixed with `(?!new$)`.
+- Migration folder order: `events_and_salts` (12:07) sorts before the hand-written `website_unique_domain` (13:00, an invented timestamp). They're independent, so a fresh database builds fine either way. In future, hand-written migrations get the real current time.
+
+**Next step**
+- Phase 2 ingestion: the Worker's `POST /e`, key lookup, enrichment, visitor hashing, bot filter, queue → Neon.
+
 ### 2026-12-05: Add website + site keys; font switched to Open Sans
 
 **Done**

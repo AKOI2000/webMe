@@ -70,3 +70,48 @@ test("events with a malformed site key are rejected", () => {
   const r = parseIncoming({ type: "pageview", site_key: "pk_live_short", url: "https://example.com/" });
   assert.equal(r.ok, false);
 });
+
+import { parseWebsiteSettings, WEBSITE_LIMITS } from "../src/index.js";
+
+const baseSettings = { name: "Blog", domain: "blog.com", timezone: "UTC" };
+
+test("settings: lists are cleaned, deduped and trimmed of redundant entries", () => {
+  const r = parseWebsiteSettings({
+    ...baseSettings,
+    domain: "https://www.blog.com/",
+    allowedHostnames: "blog.net\n shop.blog.com , https://www.blog.net/x, docs.other.io",
+    keepQueryParams: "page, utm_source\nq q REF",
+    identifiedMode: "on",
+  });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.data, {
+    name: "Blog",
+    domain: "blog.com",
+    timezone: "UTC",
+    allowedHostnames: ["blog.net", "docs.other.io"],
+    keepQueryParams: ["page", "q"],
+    identifiedMode: true,
+  });
+});
+
+test("settings: empty lists and an unchecked box", () => {
+  const r = parseWebsiteSettings({ ...baseSettings, allowedHostnames: "", keepQueryParams: "" });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.data.allowedHostnames, []);
+  assert.deepEqual(r.data.keepQueryParams, []);
+  assert.equal(r.data.identifiedMode, false);
+});
+
+test("settings: bad entries name the culprit", () => {
+  const r = parseWebsiteSettings({ ...baseSettings, allowedHostnames: "blog.net localhost", keepQueryParams: "ok b@d" });
+  assert.equal(r.ok, false);
+  assert.match(r.errors.allowedHostnames, /"localhost"/);
+  assert.match(r.errors.keepQueryParams, /"b@d"/);
+});
+
+test("settings: list size limits", () => {
+  const many = Array.from({ length: WEBSITE_LIMITS.maxAllowedHostnames + 1 }, (_, i) => `s${i}.example.org`).join("\n");
+  const r = parseWebsiteSettings({ ...baseSettings, allowedHostnames: many });
+  assert.equal(r.ok, false);
+  assert.ok(r.errors.allowedHostnames);
+});
