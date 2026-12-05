@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/session";
 import { getWebsiteForUser, getWebsiteRole } from "@/lib/websites";
 import { timezoneOptions } from "@/lib/timezones";
 import { updateWebsiteAction, deleteWebsiteAction } from "../../actions";
-import Breadcrumbs from "../../Breadcrumbs";
+import WebsiteHeader from "../WebsiteHeader";
 import SettingsForm from "./SettingsForm";
 import DeleteWebsite from "./DeleteWebsite";
 import styles from "../../websites.module.scss";
@@ -38,17 +38,7 @@ async function SettingsContent({ params }) {
 
   return (
     <>
-      <Breadcrumbs
-        items={[
-          { href: "/dashboard", label: "Websites" },
-          { href: `/dashboard/websites/${website.id}`, label: website.name },
-          { label: "Settings" },
-        ]}
-      />
-      <header className={styles.header}>
-        <h1 className={styles.title}>Settings</h1>
-        <p className={styles.lead}>{website.domain}</p>
-      </header>
+      <WebsiteHeader website={website} current="settings" />
 
       <SettingsForm
         action={updateWebsiteAction.bind(null, website.id)}

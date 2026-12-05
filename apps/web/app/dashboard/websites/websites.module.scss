@@ -161,6 +161,69 @@ $label-col: 220px;
   @include button-base(36px);
 }
 
+// ───────── Website sections: Reports, Install, Settings ─────────
+
+.sections {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: calc(var(--space-2) * -1);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sectionLink {
+  position: relative;
+  height: 40px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+  @include focus-ring(-2px);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+      background: var(--surface-sunken);
+    }
+  }
+
+  &[aria-current="page"] {
+    color: var(--foreground);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+
+  @include respond(sm) {
+    padding: 0 var(--space-2);
+  }
+}
+
 // ───────── Sections ─────────
 
 .section {

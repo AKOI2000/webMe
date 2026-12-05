@@ -46,7 +46,9 @@ visitor_id = sha256(daily_salt + website_id + ip_address + user_agent)   (trunca
 A website can opt in to identified mode (website setting). The SDK can then send a `visitor_id` (for example a first-party cookie value or the site's own user ID). Visitors are then deduplicated across days. The site owner is responsible for getting consent where the law requires it.
 
 ### Unique visitors (metric)
-The number of distinct `visitor_id`s with at least one counted event in the selected period.
+The number of distinct `visitor_id`s with at least one counted event in the selected period. In practice: distinct visitors among the sessions that **started** in the period (a session belongs to the period it started in).
+
+In cookieless mode the visitor ID changes every day, so over a multi-day range someone who visits on three days counts as three visitors. Identified mode counts them once.
 
 ---
 
@@ -143,4 +145,10 @@ Each session gets **one** source, taken from its first page view, using the firs
 
 ## Real-time
 
-**Current visitors** = distinct visitors with at least one counted event in the **last 5 minutes**. This view reads recent raw events directly, so it may briefly differ from hourly totals until aggregation catches up.
+**Current visitors** = distinct visitors with at least one counted event in the **last 5 minutes**. Next to it, the pages viewed in the **last 30 minutes**. This view reads recent raw events directly, so it may briefly differ from hourly totals until aggregation catches up.
+
+## Comparisons and the current period
+
+- Each headline number is compared with the period just before, of the same length. A range that runs to now (today, the last 7 days…) is compared with the same elapsed time: today until 14:00 against yesterday until 14:00.
+- Bounce rate changes are shown in percentage points; other metrics in percent.
+- On the chart, the hour or day that is still in progress is drawn faded and labelled "so far".

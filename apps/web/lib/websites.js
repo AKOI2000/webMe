@@ -163,3 +163,12 @@ export async function deleteWebsite(userId, websiteId, confirmation) {
   }
   await prisma.website.delete({ where: { id: websiteId } });
 }
+
+/** Whether the user can see a website (member of its workspace). */
+export async function canViewWebsite(userId, websiteId) {
+  const website = await prisma.website.findFirst({
+    where: { id: websiteId, workspace: { memberships: { some: { userId } } } },
+    select: { id: true },
+  });
+  return Boolean(website);
+}

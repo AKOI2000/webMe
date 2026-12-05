@@ -26,6 +26,7 @@
     "db:studio": "prisma studio",
     "postinstall": "prisma generate",
     "rollup": "node scripts/rollup.js",
-    "test": "node --test"
+    "test": "node --test",
+    "demo-data": "node scripts/demo-data.js"
   }
 }

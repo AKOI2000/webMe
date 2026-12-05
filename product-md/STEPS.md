@@ -65,14 +65,14 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Consistency tests: rollups == raw counts
 
 ## Phase 5: Reports (dashboard)
-- [ ] Overview: visitors, sessions, page views, bounce rate, avg duration
-- [ ] Top pages, sources/referrers, countries, devices/browsers/OS
-- [ ] Date range + environment filters
-- [ ] Real-time activity (last 30 min)
+- [x] Overview: visitors, sessions, page views, bounce rate, avg duration (vs previous period; trend chart)
+- [x] Top pages (top/entry/exit), sources (sources/mediums/campaigns), countries, devices/browsers/OS, custom events
+- [x] Date range + environment filters (in the URL; website's timezone)
+- [x] Real-time activity (visitors in the last 5 min, pages in the last 30)
 
 ## Phase 6: Developer tools
 - [x] Installation guide: copy-ready snippets (HTML, Next.js) with the site key filled in, on the website page
-- [ ] Setup status (first event received?)
+- [x] Setup status ("Waiting for your first visit", refreshes itself when it arrives)
 - [ ] Live debug view for incoming events
 - [ ] Event explorer with property breakdowns
 - [ ] Ingestion error log per site

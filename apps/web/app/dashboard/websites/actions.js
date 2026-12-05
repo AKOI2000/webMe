@@ -40,7 +40,7 @@ export async function createWebsiteAction(_prevState, formData) {
   }
 
   // redirect throws, so it stays outside the try block.
-  redirect(`/dashboard/websites/${website.id}?created=1`);
+  redirect(`/dashboard/websites/${website.id}/install?created=1`);
 }
 
 /**
@@ -78,7 +78,7 @@ export async function updateWebsiteAction(websiteId, _prevState, formData) {
     keepQueryParams: parsed.data.keepQueryParams.join("\n"),
     identifiedMode: parsed.data.identifiedMode ? "on" : "",
   };
-  revalidatePath(`/dashboard/websites/${websiteId}`);
+  revalidatePath(`/dashboard/websites/${websiteId}`, "layout");
   return { errors: {}, values: clean, saved: true, savedAt: Date.now() };
 }
 

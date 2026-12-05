@@ -24,7 +24,7 @@ Newest entries go at the top of the log section.
 | Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`); auth + workspace models migrated |
 | Auth & workspaces | 🟡 Email/password, GitHub and Google sign-in all tested locally; personal workspace on sign-up. Websites + site keys next |
 | Storage & aggregation | ✅ Sessions (`visit_session`) and hourly rollups (`stats_hourly`), rebuilt every 10 min by the Worker cron; backfill command; 9 tests on real Postgres (PGlite) |
-| Dashboard | 🟡 Shell, websites list, website, add and settings screens redesigned (Console theme). Reports not started |
+| Dashboard | ✅ Reports (overview, trend chart, breakdowns, real-time, filters), setup status, install and settings screens |
 
 ---
 
@@ -46,6 +46,29 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-06: Phase 5: reports
+
+**Done**
+- **The website page is now its reports.** Sections under the title: Reports, Install (keys and snippets, moved from the old website page) and Settings. A new website lands on Install.
+- **Filters** in one row: Today, Yesterday, 7 days, 30 days, Custom (two dates), and Production / Development. They live in the URL, so a view can be bookmarked or shared. Days follow the website's timezone. While new numbers load, the old ones stay in place, dimmed (no skeleton flash).
+- **Overview:** visitors, visits, page views, bounce rate and visit length, each with its change from the period before (green or red by whether that's good; bounce rate in points). A range that runs to now is compared with the same elapsed time. Clicking a tile switches the chart.
+- **Trend chart:** one series on one axis (hourly for one or two days, daily otherwise), a 2px amber line over a 10% wash, a crosshair and readout on hover, arrow keys read every point, a "Show as table" view, and the still-in-progress hour or day faded and marked "so far". Built by hand in SVG, no chart library.
+- **Breakdowns:** Pages (top, entry, exit), Sources (sources, mediums, campaigns), Locations (country names), Devices (devices, browsers, OS) and Custom events; each row washed by its share of the top row. Tabs work with arrow keys.
+- **Right now:** visitors in the last 5 minutes and pages viewed in the last 30, from raw events; refreshes every 15 seconds while the tab is visible (`GET /api/websites/:id/live`, signed in and member only).
+- **Setup status (from Phase 6):** a website with no events shows "Waiting for your first visit" with a link to the snippet; it checks every 5 seconds and turns into reports by itself when the first event lands. The Install page shows the same status. Events in but not yet aggregated show "Visits are arriving. Reports update every 10 minutes."
+- **Demo data:** `npm run demo-data -w @whoslooking/db -- --website <id>` adds 30 days of made-up visits to that website's Development environment only (visitor IDs start with `demo_`), then rebuilds reports; `--remove` deletes exactly those.
+- **Bug found and fixed:** Prisma's driver sends a JavaScript Date as local wall-clock time without its offset, which shifted every report range by the machine's UTC offset (an hour here). Report queries now send exact UTC strings and cast them in SQL. The end-to-end test now compares the page's numbers with the database so this can't come back silently.
+- **Tests:** end-to-end on a production build, 24 checks: setup state and its self-refresh, environment default, demo data, tile numbers equal to direct database queries (7 days and today), chart hover and keyboard readout, metric switch, 30 days / Today (hourly) / custom ranges, environment switch, tab keyboard, no sideways scroll at 390px, `--remove` leaves nothing. Light, dark and mobile screenshots reviewed. All test data removed. Unit tests: 48 pass. Lint clean.
+
+**Decided**
+- "Visits" in the interface for what the docs call sessions: plainer for site owners.
+- Unique visitors in a range = distinct visitors among sessions that started in it (documented). In cookieless mode that counts a person once per day they visit.
+- Real-time: visitors in the last 5 minutes (as documented) plus pages from the last 30; STEPS updated to match.
+
+**Suggestions for next step**
+- **Phase 6, developer tools:** the live debug view (events flagged `debug`, as they arrive), the event explorer (custom events with property breakdowns), and the ingestion error log per site.
+- Or **deploy**: Worker (queues, `DATABASE_URL` secret), the dashboard, a domain for the ingest URL, production OAuth callbacks.
 
 ### 2026-12-05: Phase 4: sessions and hourly rollups
 

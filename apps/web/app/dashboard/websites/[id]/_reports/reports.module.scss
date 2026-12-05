@@ -1,0 +1,680 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// Reports: filters, the overview (tiles + trend chart), ranked lists, real-time,
+// and the setup state. Tokens from styles/globals.scss. Amber marks the person's
+// selection and the plotted series; text always wears text tokens.
+
+.srOnly {
+  @include sr-only;
+}
+
+// ───────── Filters: one row above everything they scope ─────────
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+
+  & + & {
+    margin-left: auto;
+
+    @include respond(md) {
+      margin-left: 0;
+    }
+  }
+}
+
+.segment {
+  height: 30px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  @include pressable;
+  @include focus-ring(1px);
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 40px;
+  }
+
+  @include respond(sm) {
+    padding: 0 var(--space-2);
+  }
+}
+
+.loading {
+  color: var(--muted);
+  @include spinner;
+}
+
+.customRange {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-top: calc(var(--space-3) * -1);
+}
+
+.dateField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+
+  input {
+    @include field;
+    width: auto;
+    min-height: 36px;
+    font-size: var(--text-sm);
+    color-scheme: light dark;
+  }
+}
+
+.apply {
+  @include button-primary(36px);
+}
+
+// The previous numbers stay in place, dimmed, while new ones load.
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  transition: opacity var(--dur-short) ease;
+
+  &[data-pending] {
+    opacity: 0.55;
+  }
+}
+
+// ───────── Overview: tiles that pick the chart's metric ─────────
+
+.overview {
+  @include panel;
+  overflow: hidden;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1px;
+  border-bottom: 1px solid var(--border);
+  background: var(--border);
+
+  @include respond(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include respond(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  border: 0;
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) ease;
+  @include focus-ring(-2px);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      background: color-mix(in oklab, var(--surface-sunken) 60%, var(--surface));
+    }
+  }
+
+  &[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: var(--space-5);
+    right: var(--space-5);
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px 2px 0 0;
+    background: var(--accent);
+  }
+
+  // Five tiles on three or two columns: the last one fills its row.
+  &:last-child {
+    @include respond(lg) {
+      grid-column: span 2;
+    }
+
+    @include respond(sm) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @include respond(sm) {
+    padding: var(--space-3) var(--space-4);
+
+    &[aria-pressed="true"]::after {
+      left: var(--space-4);
+      right: var(--space-4);
+    }
+  }
+}
+
+.tileLabel {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.tileValue {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+
+  @include respond(sm) {
+    font-size: var(--text-xl);
+  }
+}
+
+.delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &[data-good="true"] {
+    color: var(--ok);
+  }
+
+  &[data-good="false"] {
+    color: var(--danger);
+  }
+}
+
+.compare {
+  padding: var(--space-3) var(--space-5) 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+
+  @include respond(sm) {
+    padding: var(--space-3) var(--space-4) 0;
+  }
+}
+
+// ───────── Trend chart ─────────
+
+.chart {
+  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-3);
+
+  @include respond(sm) {
+    padding: var(--space-3) var(--space-4) var(--space-3) var(--space-2);
+  }
+}
+
+.chartGrid {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  grid-template-rows: 240px auto;
+  margin-top: var(--space-6); // room for the tooltip above the top line
+
+  @include respond(sm) {
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-rows: 200px auto;
+  }
+}
+
+.yAxis {
+  position: relative;
+
+  span {
+    position: absolute;
+    right: var(--space-3);
+    top: var(--y);
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.plot {
+  position: relative;
+  touch-action: pan-y;
+  cursor: crosshair;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--focus);
+    border-radius: 2px;
+  }
+}
+
+.svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gridline {
+  stroke: var(--border);
+  stroke-width: 1px;
+}
+
+.baseline {
+  stroke: var(--border-strong);
+  stroke-width: 1px;
+}
+
+.area {
+  fill: var(--accent);
+  fill-opacity: 0.1;
+}
+
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+// The bucket still in progress (today, this hour): same line, faded.
+.lineSoft {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-opacity: 0.4;
+}
+
+.dot {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.crosshair {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: 1px;
+  background: var(--border-strong);
+  pointer-events: none;
+}
+
+.tooltip {
+  position: absolute;
+  bottom: calc(100% + var(--space-1));
+  left: var(--x);
+  transform: translateX(-50%);
+  padding: var(--space-1) var(--space-2);
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 0 4px 12px -6px color-mix(in oklab, var(--foreground) 14%, transparent);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  pointer-events: none;
+
+  strong {
+    font-weight: 600;
+  }
+
+  span {
+    color: var(--muted);
+  }
+
+  &[data-edge="start"] {
+    transform: translateX(-8px);
+  }
+
+  &[data-edge="end"] {
+    transform: translateX(calc(-100% + 8px));
+  }
+}
+
+.xAxis {
+  grid-column: 2;
+  position: relative;
+  height: 28px;
+
+  span {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--x);
+    transform: translateX(-50%);
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+
+    &[data-edge="start"] {
+      transform: none;
+    }
+
+    &[data-edge="end"] {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+.tableView {
+  margin-top: var(--space-2);
+  padding-left: var(--space-2);
+  font-size: var(--text-sm);
+
+  summary {
+    width: fit-content;
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 2px;
+    @include focus-ring;
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--foreground);
+      }
+    }
+  }
+
+  table {
+    width: 100%;
+    margin-top: var(--space-3);
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+
+  thead th {
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  tbody th {
+    font-weight: 400;
+  }
+}
+
+.tableScroll {
+  overflow-x: auto;
+}
+
+// ───────── Ranked lists ─────────
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include respond(md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel {
+  @include panel;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  @include respond(sm) {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+}
+
+.panelHead {
+  min-height: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.panelTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.panelNote {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.panelTabs {
+  display: flex;
+  gap: 2px;
+}
+
+.panelTab {
+  height: 28px;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+  @include focus-ring(1px);
+
+  &[aria-selected="true"] {
+    background: var(--surface-sunken);
+    color: var(--foreground);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 40px;
+  }
+}
+
+.rank {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--text-sm);
+
+  thead th {
+    padding: 0 var(--space-2) var(--space-2);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+
+    &:last-child {
+      width: 84px;
+      text-align: right;
+    }
+  }
+
+  tbody th {
+    position: relative;
+    padding: 0;
+    font-weight: 400;
+    text-align: left;
+
+    // The wash: this row's share of the top row. Square at the start, rounded at the data end.
+    &::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      left: 0;
+      width: calc(var(--share) * 100%);
+      border-radius: 0 4px 4px 0;
+      background: color-mix(in oklab, var(--accent) 13%, transparent);
+    }
+
+    span {
+      position: relative;
+      display: block;
+      padding: var(--space-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  tbody td {
+    padding: var(--space-2);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.empty {
+  padding: var(--space-4) var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.liveCount {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+
+  strong {
+    color: var(--foreground);
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+}
+
+// ───────── Setup state: nothing has arrived yet ─────────
+
+.setup {
+  @include panel;
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+
+  p {
+    max-width: 60ch;
+  }
+
+  @include respond(sm) {
+    padding: var(--space-6) var(--space-4);
+  }
+}
+
+.setupTitle {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.setupAction {
+  @include button-primary(40px);
+  margin-top: var(--space-2);
+  text-decoration: none;
+}
+
+.waiting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.waitingSpinner {
+  flex-shrink: 0;
+  color: var(--accent);
+  @include spinner;
+}
+
+.waitingText a {
+  color: var(--foreground);
+  font-weight: 600;
+}
