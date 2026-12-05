@@ -20,8 +20,9 @@ Newest entries go at the top of the log section.
 | Event schema | ✅ v1 approved (limits accepted by Alausa); 10 tests passing |
 | Ingestion endpoint (Worker) | ⬜ Not started |
 | Tracking SDK | ⬜ Not started |
-| Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`), no models yet |
-| Auth & workspaces | 🟡 Better Auth live (email/password tested; GitHub + Google waiting on keys); personal workspace on sign-up |
+| Styling | ✅ SCSS modules + shared `styles/` (globals, breakpoints, `respond`/`lgrespond` mixins) |
+| Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`); auth + workspace models migrated |
+| Auth & workspaces | 🟡 Email/password, GitHub and Google sign-in all tested locally; personal workspace on sign-up. Websites + site keys next |
 | Dashboard | ⬜ Not started |
 
 ---
@@ -44,6 +45,19 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: Google sign-in live; styles layout settled
+
+**Done**
+- Alausa tested **Google sign-in** locally and it works. All three sign-in methods now work in dev.
+- Moved `globals.scss` into `apps/web/styles/`, next to `variables.scss` and `mixin.scss`.
+
+**Decisions**
+- **Keep `.module.scss`** for page/component styles (Alausa agreed). Scoped class names stop `.title`/`.button` in different pages from clashing, and the same SCSS features still work. Plain global `.scss` would have needed BEM prefixes on every class.
+- Layout rule: app-wide styles go in `styles/`; each page/component keeps its own `.module.scss` beside it.
+
+**Next step**
+- Hardening items 1–2 (breached-password check, DB-backed rate limit), then the "Add website" flow.
 
 ### 2026-12-05: Switched styling from CSS to SCSS
 

@@ -25,7 +25,8 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Email/password sign-up, sign-in and sign-out, tested end-to-end
 - [x] GitHub sign-in: separate dev + prod OAuth apps; dev keys in `.env`, tested locally by Alausa
 - [ ] ⏸ GitHub prod app: set callback to the real domain once bought; prod keys go in the host's env settings
-- [ ] ⏸ Google sign-in: create an OAuth client and add `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` to `.env`
+- [x] Google sign-in: OAuth client set up, tested locally by Alausa
+- [ ] ⏸ Google: publish the consent screen + add the prod redirect URI before launch
 - [x] DB models + first migration: User, Session, Account, Verification, Workspace, Membership, Website, Environment, SiteKey
 - [x] Personal workspace created automatically on sign-up
 - [x] Protected `/dashboard` (proxy redirect + server-side session check)
