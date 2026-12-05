@@ -17,7 +17,8 @@
   "scripts": {
     "generate": "prisma generate",
     "db:check": "node scripts/check-connection.js",
-    "db:migrate": "prisma migrate dev && prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "postdb:migrate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
     "postinstall": "prisma generate"

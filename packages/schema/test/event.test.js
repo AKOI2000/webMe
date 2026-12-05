@@ -4,7 +4,7 @@ import { parseIncoming, LIMITS } from "../src/index.js";
 
 const pageview = {
   type: "pageview",
-  site_key: "pk_test_12345678",
+  site_key: "pk_test_AbCdEfGhIjKlMnOpQrStUvWx",
   url: "https://example.com/pricing",
   referrer: "https://google.com/",
   screen_width: 1440,

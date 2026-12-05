@@ -1,0 +1,107 @@
+import "server-only";
+import { randomBytes } from "node:crypto";
+import { prisma } from "@repo/db";
+import { WEBSITE_LIMITS, siteKeyPrefix } from "@repo/schema";
+
+/** A new public site key: prefix + 24 URL-safe random chars (144 bits). */
+export function generateSiteKey(kind) {
+  return siteKeyPrefix(kind) + randomBytes(18).toString("base64url");
+}
+
+/** Workspaces the user belongs to, oldest first, with their website counts. */
+export function listWorkspaces(userId) {
+  return prisma.workspace.findMany({
+    where: { memberships: { some: { userId } } },
+    include: { _count: { select: { websites: true } } },
+    orderBy: { createdAt: "asc" },
+  });
+}
+
+/** Websites across the user's workspaces, newest first. */
+export function listWebsites(userId) {
+  return prisma.website.findMany({
+    where: { workspace: { memberships: { some: { userId } } } },
+    select: { id: true, name: true, domain: true, timezone: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+/**
+ * One website with its environments and active keys, only if the user is a
+ * member of its workspace. Returns null otherwise (callers show a 404, so a
+ * stranger can't tell whether the id exists).
+ */
+export function getWebsiteForUser(userId, websiteId) {
+  return prisma.website.findFirst({
+    where: { id: websiteId, workspace: { memberships: { some: { userId } } } },
+    include: {
+      environments: {
+        orderBy: { kind: "asc" }, // production, then development
+        include: {
+          siteKeys: {
+            where: { revokedAt: null },
+            orderBy: { createdAt: "asc" },
+            select: { id: true, key: true, createdAt: true },
+          },
+        },
+      },
+    },
+  });
+}
+
+export class WebsiteError extends Error {
+  /** @param {string} message @param {string} [field] */
+  constructor(message, field = "form") {
+    super(message);
+    this.field = field;
+  }
+}
+
+/**
+ * Create a website with its production and development environments and one
+ * site key for each, in a single transaction.
+ *
+ * @param {string} userId
+ * @param {string} workspaceId
+ * @param {{ name: string, domain: string, timezone: string }} data  already validated
+ */
+export async function createWebsite(userId, workspaceId, data) {
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const membership = await tx.membership.findUnique({
+        where: { userId_workspaceId: { userId, workspaceId } },
+        select: { id: true },
+      });
+      if (!membership) throw new WebsiteError("You don't have access to that workspace.");
+
+      const count = await tx.website.count({ where: { workspaceId } });
+      if (count >= WEBSITE_LIMITS.maxWebsitesPerWorkspace) {
+        throw new WebsiteError(
+          `This workspace already has ${WEBSITE_LIMITS.maxWebsitesPerWorkspace} websites, the most the free plan allows. Remove one to add another.`
+        );
+      }
+
+      return tx.website.create({
+        data: {
+          workspaceId,
+          name: data.name,
+          domain: data.domain,
+          timezone: data.timezone,
+          environments: {
+            create: ["production", "development"].map((kind) => ({
+              kind,
+              siteKeys: { create: { key: generateSiteKey(kind) } },
+            })),
+          },
+        },
+        select: { id: true },
+      });
+    });
+  } catch (error) {
+    // Unique (workspaceId, domain): the same domain is already in this workspace.
+    if (error?.code === "P2002") {
+      throw new WebsiteError(`${data.domain} is already in this workspace.`, "domain");
+    }
+    throw error;
+  }
+}

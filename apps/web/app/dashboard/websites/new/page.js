@@ -1,0 +1,50 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { WEBSITE_LIMITS } from "@repo/schema";
+import { requireSession } from "@/lib/session";
+import { listWorkspaces } from "@/lib/websites";
+import { timezoneOptions } from "@/lib/timezones";
+import NewWebsiteForm from "./NewWebsiteForm";
+import styles from "../websites.module.scss";
+
+export const metadata = { title: "Add website · Analytics" };
+
+export default function NewWebsitePage() {
+  return (
+    <main className={styles.page}>
+      <Link href="/dashboard" className={styles.back}>
+        Back to dashboard
+      </Link>
+      <header className={styles.header}>
+        <h1 className={styles.title}>Add a website</h1>
+        <p className={styles.lead}>
+          You&apos;ll get two keys: one for your live site and one for local development, so test
+          visits never mix with real ones.
+        </p>
+      </header>
+      <Suspense fallback={<div className={styles.skeleton} />}>
+        <NewWebsiteContent />
+      </Suspense>
+    </main>
+  );
+}
+
+async function NewWebsiteContent() {
+  const { user } = await requireSession();
+  const workspaces = await listWorkspaces(user.id);
+  // Workspaces with room for another website.
+  const open = workspaces
+    .filter((w) => w._count.websites < WEBSITE_LIMITS.maxWebsitesPerWorkspace)
+    .map((w) => ({ id: w.id, name: w.name }));
+
+  if (open.length === 0) {
+    return (
+      <p className={styles.notice} role="status">
+        You&apos;ve reached the free plan&apos;s limit of {WEBSITE_LIMITS.maxWebsitesPerWorkspace}{" "}
+        websites. Remove one from its settings to add another.
+      </p>
+    );
+  }
+
+  return <NewWebsiteForm workspaces={open} timezones={timezoneOptions()} />;
+}

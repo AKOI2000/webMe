@@ -46,6 +46,40 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-05: Add website + site keys; font switched to Open Sans
+
+**Done**
+- **`/dashboard/websites/new`:** name, domain and timezone.
+  - The timezone list shows every IANA zone with its current UTC offset and defaults to the browser's zone.
+  - Errors appear per field, and typed values survive a failed submit.
+- **Saving** is a Server Action (`createWebsiteAction`). It checks the session and workspace membership itself, because Server Actions are public endpoints. One transaction then creates the website + production and development environments + one key each.
+- **`/dashboard/websites/[id]`:** shows both keys with copy buttons. Non-members get the not-found page.
+- **Dashboard:** lists websites and has an empty state that leads to "Add website".
+- **`packages/schema/src/website.js`** (shared with ingestion later):
+  - `normalizeDomain` handles input like `https://www.Example.com/x` → `example.com` and turns unicode into punycode. It rejects localhost, IPs and single-label names.
+  - `NewWebsiteSchema` and `parseNewWebsite`.
+  - `SITE_KEY_PATTERN` (`pk_(live|test)_` + 24 URL-safe chars). The event schema now uses it too, so malformed keys are rejected before any DB lookup.
+- **DB:** migration `website_unique_domain` adds a unique (workspaceId, domain) rule, so duplicate domains are impossible even with two requests at once. The free-plan limit of 5 websites per workspace is enforced inside the transaction.
+- **Font:** Open Sans (Google, via `next/font`, variable weights) for all text. Geist Mono stays for code (keys, paths). The `--font-body` token points at it.
+- **Tests:**
+  - 17 unit tests pass (7 new for domains, timezones, keys).
+  - A browser end-to-end run (puppeteer + local Chrome) passed 19/19: sign-up, empty state, validation errors, the picked timezone surviving an error, domain normalization, key formats, copy to clipboard, duplicate refused, dashboard list, signed-out redirect, and another user unable to see the keys.
+  - All test data deleted afterwards.
+
+**Bugs caught by the end-to-end test**
+- **The timezone reset to UTC−12 after a validation error.** React 19 resets forms after an action, and a controlled `<select>` doesn't re-sync. Fixed with an uncontrolled select using `defaultValue` (the reset restores it). Without the test this would have silently saved the wrong timezone.
+- **Prisma's 2s default to start a transaction was too short for Neon** (local → us-east-2, with occasional cold starts), and sign-up failed with P2028. Raised to `maxWait 10s / timeout 20s` in `packages/db`.
+- `db:migrate` passed `--name` to `prisma generate`. Generate now runs from `postdb:migrate`.
+
+**Notes**
+- Prisma Migrate refuses a migration that adds a unique constraint in a non-interactive shell, so this one was hand-written. `migrate diff` confirmed the DB matches the schema.
+- Testing on a second port needs `BETTER_AUTH_URL` set to that port, because the origin check rejects other origins (correctly).
+- A not-found page inside a streamed (Suspense) route returns HTTP 200 with `noindex`, not 404. Nothing leaks, but if a real 404 status matters later, move the access check before the stream starts.
+
+**Suggestions**
+- The website settings page (allowed hostnames, identified mode, retention, delete website) is the last Phase 1 item. It fits naturally into the dashboard redesign, so do it as part of that.
+- Save the end-to-end script into the repo (`apps/web/e2e/`) with puppeteer as a dev dependency, so these flows can be re-run before each phase.
+
 ### 2026-12-05: Auth pages reviewed with Hallmark + Emil design-engineering
 
 **Done**

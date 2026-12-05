@@ -1,9 +1,11 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Open_Sans, Geist_Mono } from "next/font/google";
 import "../styles/globals.scss";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Body and headings: Open Sans (variable font, all weights). Code: Geist Mono.
+const openSans = Open_Sans({
+  variable: "--font-open-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -18,7 +20,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${openSans.variable} ${geistMono.variable}`}>
       <body>{children}</body>
     </html>
   );

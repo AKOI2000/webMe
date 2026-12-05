@@ -21,6 +21,10 @@ export function getPrisma() {
   }
   const client = new PrismaClient({
     adapter: new PrismaNeon({ connectionString }),
+    // Prisma's defaults (2s to start, 5s to finish) are too tight for a
+    // serverless Postgres that may be waking up or far away; sign-up and
+    // website creation both run in transactions.
+    transactionOptions: { maxWait: 10_000, timeout: 20_000 },
   });
   if (process.env.NODE_ENV !== "production") {
     globalForPrisma.__prisma = client;

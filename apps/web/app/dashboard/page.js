@@ -1,11 +1,13 @@
 import { Suspense } from "react";
-import { prisma } from "@repo/db";
+import Link from "next/link";
 import { requireSession } from "@/lib/session";
+import { listWebsites } from "@/lib/websites";
 import SignOutButton from "./SignOutButton";
 import styles from "./dashboard.module.scss";
 
 export const metadata = { title: "Dashboard · Analytics" };
 
+// Placeholder dashboard: lists websites. The real dashboard UI comes next.
 export default function DashboardPage() {
   return (
     <main className={styles.page}>
@@ -18,11 +20,7 @@ export default function DashboardPage() {
 
 async function DashboardContent() {
   const { user } = await requireSession();
-  const memberships = await prisma.membership.findMany({
-    where: { userId: user.id },
-    include: { workspace: { include: { _count: { select: { websites: true } } } } },
-    orderBy: { createdAt: "asc" },
-  });
+  const websites = await listWebsites(user.id);
 
   return (
     <>
@@ -34,16 +32,36 @@ async function DashboardContent() {
         <SignOutButton className={styles.button} />
       </header>
 
-      {memberships.map(({ workspace, role }) => (
-        <section key={workspace.id} className={styles.card}>
-          <h2 className={styles.cardTitle}>{workspace.name}</h2>
+      {websites.length === 0 ? (
+        <section className={styles.empty}>
+          <h2 className={styles.cardTitle}>Add your first website</h2>
           <p className={styles.muted}>
-            {role} · {workspace._count.websites} website
-            {workspace._count.websites === 1 ? "" : "s"}
+            You&apos;ll get a key for your live site and one for local development.
           </p>
-          <p className={styles.muted}>Adding websites is the next step.</p>
+          <Link href="/dashboard/websites/new" className={styles.primary}>
+            Add website
+          </Link>
         </section>
-      ))}
+      ) : (
+        <section className={styles.websites} aria-labelledby="websites-heading">
+          <div className={styles.sectionHead}>
+            <h2 id="websites-heading" className={styles.cardTitle}>Websites</h2>
+            <Link href="/dashboard/websites/new" className={styles.button}>
+              Add website
+            </Link>
+          </div>
+          <ul className={styles.siteList}>
+            {websites.map((site) => (
+              <li key={site.id}>
+                <Link href={`/dashboard/websites/${site.id}`} className={styles.siteRow}>
+                  <span className={styles.siteName}>{site.name}</span>
+                  <span className={styles.muted}>{site.domain}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

@@ -140,7 +140,8 @@ model Website {
   updatedAt        DateTime      @updatedAt
   environments     Environment[]
 
-  @@index([workspaceId])
+  // One entry per domain per workspace.
+  @@unique([workspaceId, domain])
   @@map("website")
 }
 

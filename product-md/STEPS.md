@@ -32,8 +32,8 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Protected `/dashboard` (proxy redirect + server-side session check)
 - [x] Reject breached passwords on sign-up (`haveIBeenPwned` plugin), tested
 - [x] Auth rate limits stored in Postgres (`rate_limit` table): sign-in 5/min, sign-up 5/5 min per IP, tested
-- [ ] Create website → production + development environments
-- [ ] Generate a public site key per environment
+- [x] Add website (`/dashboard/websites/new`): name, domain, timezone → production + development environments, tested end-to-end
+- [x] Public site key per environment (`pk_live_` / `pk_test_` + 24 random chars), shown with copy buttons on `/dashboard/websites/[id]`
 - [ ] Website settings page (domain allow-list, identified mode, retention)
 
 ## Phase 2: Ingestion

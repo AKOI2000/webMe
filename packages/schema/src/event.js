@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SITE_KEY_PATTERN } from "./website.js";
 
 /**
  * Wire format: what the browser SDK sends to the ingestion endpoint.
@@ -52,7 +53,7 @@ export const PropsSchema = z
 
 const baseEvent = {
   /** Public, per-environment site key (e.g. "pk_live_..."). */
-  site_key: z.string().min(8).max(64),
+  site_key: z.string().regex(SITE_KEY_PATTERN, "malformed site key"),
   url: httpUrl,
   referrer: httpUrl.optional(),
   title: z.string().max(300).optional(),
