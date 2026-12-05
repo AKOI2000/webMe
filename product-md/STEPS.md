@@ -30,6 +30,8 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] DB models + first migration: User, Session, Account, Verification, Workspace, Membership, Website, Environment, SiteKey
 - [x] Personal workspace created automatically on sign-up
 - [x] Protected `/dashboard` (proxy redirect + server-side session check)
+- [x] Reject breached passwords on sign-up (`haveIBeenPwned` plugin), tested
+- [x] Auth rate limits stored in Postgres (`rate_limit` table): sign-in 5/min, sign-up 5/5 min per IP, tested
 - [ ] Create website → production + development environments
 - [ ] Generate a public site key per environment
 - [ ] Website settings page (domain allow-list, identified mode, retention)
@@ -74,7 +76,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 
 ## Phase 7: Hardening
 - [ ] 30-day retention job (drop old partitions)
-- [ ] Rate limiting + abuse protection
+- [ ] Rate limiting + abuse protection for ingestion (auth endpoints already done in Phase 1)
 - [ ] Usage limits (5 sites, 100k events/month) + warnings
 - [ ] Data deletion (site/workspace)
 - [ ] Email verification + password reset (email provider, e.g. Resend)

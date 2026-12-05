@@ -46,6 +46,32 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-05: Auth hardening (breached passwords + rate limits)
+
+**Done**
+- **Breached-password check:** Better Auth's `haveIBeenPwned` plugin runs on sign-up (plus password change/reset once those exist). Only the first 5 characters of the password's SHA-1 hash leave the server (k-anonymity). The user sees: "This password has appeared in a data breach. Please choose a different one."
+- **Rate limits in Postgres:** new `rate_limit` table (migration `auth_rate_limit`), so counts are shared across serverless instances. Rules per IP:
+  - 100 requests / 10s overall.
+  - **sign-in 5 / 60s.**
+  - **sign-up 5 / 5 min.**
+  - Enabled in dev too, so we test what we ship.
+- `db:migrate` now also runs `prisma generate`.
+- **Tested** on a separate production build (port 3005):
+  - `password1234` is rejected with 400 `PASSWORD_COMPROMISED`.
+  - A strong password signs up fine (200).
+  - Sign-in attempts 1–5 get 401 and 6+ get 429. A different IP is unaffected.
+  - The form shows both error messages.
+  - Test user, workspace and rate-limit rows deleted afterwards. Lint and tests pass.
+
+**Gotchas caught**
+- **Prisma 7's `migrate dev` no longer regenerates the client.** Better Auth then reported "schema mismatch: missing table rateLimit" even though the table existed. Fixed by chaining `prisma generate` into `db:migrate`. A dev server that is already running must be restarted after any migration.
+- **Better Auth's built-in sign-in limit (3 / 10s) was too weak here.** Each attempt takes ~4s (scrypt hashing plus local → us-east-2 Neon round trips), so the window expired between attempts and allowed ~18 guesses/min. That's why the custom 60s / 5-min windows exist.
+- Client IP comes from `X-Forwarded-For` only when it holds a single value. A spoofed multi-hop chain is ignored, which is correct behind Vercel/Cloudflare. If we later sit behind multiple proxies, set `advanced.ipAddress.trustedProxies`.
+
+**Suggestions**
+- If the HIBP service is unreachable, sign-up fails rather than skipping the check. That's the safer default; revisit only if it causes real problems.
+- Later: add a short "try again in N seconds" message using the `X-Retry-After` header.
+
 ### 2026-12-05: Google sign-in live; styles layout settled
 
 **Done**

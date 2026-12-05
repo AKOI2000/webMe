@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { haveIBeenPwned } from "better-auth/plugins";
 import { prisma } from "@repo/db";
 
 /** Enable a social provider only when both of its env vars are set. */
@@ -38,6 +39,21 @@ export const auth = betterAuth({
     minPasswordLength: 10,
   },
   socialProviders,
+  // Counters live in Postgres so limits hold across serverless instances.
+  // Enabled in dev too, so we test the same behaviour we ship.
+  // Per IP: 100 requests / 10s overall (Better Auth default). Sign-in and
+  // sign-up get longer windows than the built-in 3 / 10s, because each
+  // attempt takes seconds (password hashing) and a 10s window resets almost
+  // immediately. The window slides from the last allowed attempt.
+  rateLimit: {
+    enabled: true,
+    storage: "database",
+    modelName: "rateLimit",
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/sign-up/email": { window: 300, max: 5 },
+    },
+  },
   account: {
     accountLinking: {
       enabled: true,
@@ -63,5 +79,13 @@ export const auth = betterAuth({
     },
   },
   // Must be last: lets server actions set auth cookies.
-  plugins: [nextCookies()],
+  plugins: [
+    // Rejects passwords found in known breaches (NIST 800-63B). Only the first
+    // 5 chars of the password's SHA-1 hash leave the server (k-anonymity).
+    haveIBeenPwned({
+      customPasswordCompromisedMessage:
+        "This password has appeared in a data breach. Please choose a different one.",
+    }),
+    nextCookies(),
+  ],
 });
