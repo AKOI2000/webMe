@@ -1,0 +1,143 @@
+# How we count
+
+This page defines every number the dashboard shows. If a metric isn't defined here, we don't show it.
+The goal is that a developer can predict our numbers and trust them.
+
+> Status: v1 draft (2026-12-05). These definitions drive the event schema, the database tables and the reports.
+> Changing one later means re-processing data, so changes are made deliberately and recorded here.
+
+---
+
+## Ground rules
+
+- **Server time is the truth.** Every event is stamped with the time our ingestion endpoint received it (UTC). The client's `timestamp` is used only to order events inside one batch, and only if it's within 24h of the server time.
+- **Times are stored in UTC.** Reports group days by the **website's timezone** (a website setting, default UTC).
+- **Environments are never mixed.** Production and development data are stored and reported separately.
+- **Excluded from every report:**
+  - Events flagged `debug: true`. They appear only in the live debug view.
+  - Known bots and crawlers, detected by user-agent and other bot signals.
+  - Events from hostnames not on the website's allow-list (when an allow-list is set).
+  - Events that fail validation. These are counted in the ingestion error log, never in reports.
+- **Closed periods are stable.** Once an hour has been aggregated, its numbers don't change unless we deliberately re-process, and a re-process produces the same result from the same raw events.
+
+---
+
+## Visitors
+
+A **visitor** is an anonymous identifier for "probably the same browser on the same website on the same day".
+
+### Default: cookieless mode
+
+```
+visitor_id = sha256(daily_salt + website_id + ip_address + user_agent)   (truncated)
+```
+
+- `daily_salt` is a random secret generated every day (UTC) and **deleted after 48 hours**. Once it's gone, nobody (including us) can link a visitor ID back to an IP address, or link a visitor across days.
+- The IP address is used only in memory to compute the hash. It is **never stored**.
+- Because `website_id` is part of the hash, the same person gets unrelated IDs on different websites. No cross-site profiles.
+
+**Consequences (stated honestly):**
+- The same person visiting on Monday and Tuesday counts as **2 visitors** for that two-day range. Visitor counts across multi-day ranges are therefore upper bounds.
+- Two people behind the same network with an identical browser on the same day may count as 1 visitor. This is rare in practice.
+- Changing networks (e.g. Wi-Fi to mobile data) mid-day creates a new visitor.
+
+### Optional: identified mode
+
+A website can opt in to identified mode (website setting). The SDK can then send a `visitor_id` (for example a first-party cookie value or the site's own user ID). Visitors are then deduplicated across days. The site owner is responsible for getting consent where the law requires it.
+
+### Unique visitors (metric)
+The number of distinct `visitor_id`s with at least one counted event in the selected period.
+
+---
+
+## Sessions
+
+A **session** is a run of events from the same visitor, on the same website and environment, with **no gap longer than 30 minutes** between consecutive events.
+
+- A new session starts when a visitor's previous event was more than 30 minutes ago.
+- In cookieless mode a session also ends at **midnight UTC**, because the visitor ID changes then. In identified mode sessions continue across midnight.
+- A session belongs to the time period in which it **started**.
+
+### Session duration
+`last event time − first event time`
+
+- A session with only one event has a duration of **0 seconds**. V1 has no "time on page" heartbeat, so we can't know how long someone read a single page. We'd rather show an honest 0 than invent a number.
+- **Average session duration** = total duration of all sessions ÷ number of sessions, **including** 0-second sessions.
+
+### Bounce
+A session is a **bounce** when it has **exactly one page view and no custom events**.
+
+**Bounce rate** = bounced sessions ÷ total sessions.
+
+### Views per session
+Total page views ÷ total sessions.
+
+---
+
+## Page views
+
+A **page view** is one `pageview` event. The SDK sends one:
+- on initial page load,
+- on every client-side route change in single-page apps (History API), **only if the path actually changed** (re-pushing the same URL doesn't count),
+- on reload (a reload is a new page view).
+
+### URL normalisation (applied at ingestion)
+- Hostname is lower-cased. The URL fragment (`#...`) is removed.
+- Trailing slash removed, except for the root path `/`.
+- **Query strings are removed by default.** They often contain tokens, emails or search terms. Campaign parameters (`utm_*`, `ref`) are extracted first (see Sources). A website setting can allow-list specific query parameters to keep.
+
+### Top pages
+Pages ranked by page views. Each row also shows unique visitors for that page.
+
+- **Entry page:** the first page view of a session.
+- **Exit page:** the last page view of a session.
+
+---
+
+## Sources (traffic acquisition)
+
+Each session gets **one** source, taken from its first page view, using the first rule that matches:
+
+1. `utm_source` query parameter, if present.
+2. `ref` or `source` query parameter, if present.
+3. The referrer's hostname (`www.` removed), if the referrer is a **different** website. Known hosts are grouped under friendly names (e.g. `google.com`, `google.co.uk` → **Google**).
+4. Otherwise **Direct / None**. This covers no referrer, typed URLs, bookmarks, and referrers stripped by the browser.
+
+- A referrer from the same website (internal navigation) never sets the source.
+- `utm_medium`, `utm_campaign`, `utm_content` and `utm_term` are stored with the session for campaign reports.
+- Only the referrer **hostname** is kept for reporting. The full referrer URL is not stored.
+
+---
+
+## Location
+
+- **Country** comes from Cloudflare's edge (`CF-IPCountry`), based on the request IP at ingestion time. The IP itself isn't stored.
+- V1 reports **country only**. No city or region, to keep collection minimal.
+- Unknown or anonymised locations (Tor, some VPNs) are shown as **Unknown**.
+
+---
+
+## Devices, browsers, operating systems
+
+- **Browser** and **OS** are parsed from the user-agent at ingestion and stored as name + major version (e.g. `Chrome 142`, `iOS 19`). The raw user-agent string is **not stored**.
+- **Device type** comes from the reported screen width (`screen_width`):
+  - Mobile: < 576px
+  - Tablet: 576–991px
+  - Desktop: ≥ 992px
+  - Unknown: not reported
+
+---
+
+## Custom events
+
+- A custom event is any `type: "custom"` event with a `name` (for example `signup_clicked`).
+- **Event count:** the number of times the event was received.
+- **Unique visitors:** distinct visitors who triggered it.
+- **Properties:** flat key → value pairs (string, number, boolean), shown as breakdowns in the event explorer.
+- A custom event makes its session **not a bounce**.
+
+---
+
+## Real-time
+
+**Current visitors** = distinct visitors with at least one counted event in the **last 5 minutes**. This view reads recent raw events directly, so it may briefly differ from hourly totals until aggregation catches up.

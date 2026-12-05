@@ -15,9 +15,9 @@ Newest entries go at the top of the log section.
 | Product spec | ✅ Written (v1 scope defined) |
 | Repo scaffold | ✅ Create Next App (Next.js 16.5, React 19.3, JS, React Compiler, `cacheComponents` on) |
 | Language | ✅ Plain JavaScript + Zod runtime validation |
-| Repo layout | ✅ npm workspaces monorepo (`apps/web`, `packages/schema`) |
-| Architecture decisions | 🟡 Mostly accepted; visitor/session definitions still to be written up |
-| Event schema | 🟡 Draft v1 in `packages/schema` (10 tests passing) |
+| Repo layout | ✅ npm workspaces monorepo (`apps/web`, `packages/schema`, `packages/db`) |
+| Architecture decisions | ✅ Accepted; every metric defined in [`docs/how-we-count.md`](../docs/how-we-count.md) |
+| Event schema | ✅ v1 approved (limits accepted by Alausa); 10 tests passing |
 | Ingestion endpoint (Worker) | ⬜ Not started |
 | Tracking SDK | ⬜ Not started |
 | Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`), no models yet |
@@ -28,7 +28,7 @@ Newest entries go at the top of the log section.
 
 ## Roadmap (follows spec §10 build priority)
 
-- **Phase 0: Foundations.** Lock open decisions, set up repo layout, TypeScript, DB, shared event schema.
+- **Phase 0: Foundations ✅.** Lock open decisions, set up repo layout, DB, shared event schema, metric definitions.
 - **Phase 1: Project creation.** Auth, workspaces, websites, environments, and per-environment site keys.
 - **Phase 2: Ingestion.** Cloudflare Worker endpoint: validate, enrich (geo/UA), write events.
 - **Phase 3: SDK.** Tiny script: auto page views, SPA route changes, `track()` custom events, debug mode.
@@ -44,6 +44,28 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: "How we count" written, Phase 0 complete
+
+**Decisions**
+- Alausa approved the event schema limits and gave Claude creative control over them, so the schema is now v1.
+- Every dashboard metric now has a written definition in [`docs/how-we-count.md`](../docs/how-we-count.md). Key choices:
+  - **Visitor (cookieless):** `sha256(daily_salt + website_id + ip + user_agent)`. Salts are deleted after 48h and IPs are never stored. Visitors therefore can't be deduplicated across days, and the doc says so openly.
+  - **Session:** a gap of more than 30 minutes ends it. In cookieless mode it also ends at midnight UTC. A session belongs to the period in which it started.
+  - **Session duration:** last event minus first event. Single-event sessions count as 0s (no heartbeat in V1), and averages include them.
+  - **Bounce:** exactly 1 page view and no custom events.
+  - **Sources:** `utm_source` → `ref`/`source` → external referrer hostname → "Direct / None", taken from the session's first page view.
+  - **Privacy at ingestion:** query strings stripped by default (after extracting UTMs). Only the referrer hostname, country, and browser/OS name + major version are kept. No raw user-agent, IP or city.
+  - **Devices:** classified by screen width (< 576 mobile, < 992 tablet, else desktop).
+  - **Server receive time is authoritative.** Reports group days by the website's timezone setting.
+
+**Suggestions**
+- Publish this page on the marketing site and in the docs later. It's a trust feature competitors rarely offer.
+- Revisit "time on page" after V1. A small engagement ping when a tab is hidden would give real durations for single-page sessions.
+
+**Next step: Phase 1 (accounts, workspaces, websites)**
+- Choose an auth library. Recommendation: **Better Auth**. It's open source, works with Prisma and Postgres out of the box, supports email/password plus GitHub/Google sign-in, and keeps the self-hosted option simple. Auth.js is now in maintenance mode under the Better Auth team.
+- Then add the first Prisma models and the first migration: User/Session/Account (from the auth library), Workspace, Membership, Website, Environment, SiteKey.
 
 ### 2026-12-05: GitHub, Neon & Prisma connected
 

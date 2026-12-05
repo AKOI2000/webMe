@@ -18,7 +18,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] First commit of the restructure
 - [x] Create a Neon project; `DATABASE_URL` in root `.env` (gitignored)
 - [x] Set up Prisma 7 in `packages/db` with the Neon adapter; connection verified from a script and from Next.js
-- [ ] Write the "How we count" definitions doc (visitor, session, bounce)
+- [x] Write the "How we count" definitions (`docs/how-we-count.md`)
 
 ## Phase 1: Accounts, workspaces & projects
 - [ ] Choose an auth approach (e.g. Auth.js / Better Auth) and add sign-up/sign-in
