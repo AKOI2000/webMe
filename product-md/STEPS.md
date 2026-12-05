@@ -23,7 +23,8 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 ## Phase 1: Accounts, workspaces & projects
 - [x] Choose auth: **Better Auth** with email/password, GitHub and Google
 - [x] Email/password sign-up, sign-in and sign-out, tested end-to-end
-- [ ] ⏸ GitHub sign-in: create an OAuth app and add `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` to `.env`
+- [x] GitHub sign-in: separate dev + prod OAuth apps; dev keys in `.env`, tested locally by Alausa
+- [ ] ⏸ GitHub prod app: set callback to the real domain once bought; prod keys go in the host's env settings
 - [ ] ⏸ Google sign-in: create an OAuth client and add `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` to `.env`
 - [x] DB models + first migration: User, Session, Account, Verification, Workspace, Membership, Website, Environment, SiteKey
 - [x] Personal workspace created automatically on sign-up

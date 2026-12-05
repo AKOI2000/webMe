@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn, signUp } from "@/lib/auth-client";
-import styles from "./auth.module.css";
+import styles from "./auth.module.scss";
 
 const PROVIDER_LABELS = { github: "GitHub", google: "Google" };
 const AFTER_AUTH = "/dashboard";

@@ -1,0 +1,28 @@
+@use "sass:map";
+@use "./variables" as *;
+
+// Desktop-first: styles apply at $breakpoint and below.
+@mixin respond($breakpoint) {
+  $size: map.get($breakpoints, $breakpoint);
+
+  @if $size {
+    @media (max-width: $size) {
+      @content;
+    }
+  } @else {
+    @warn "⚠️ Breakpoint '#{$breakpoint}' not found in \$breakpoints map.";
+  }
+}
+
+// Mobile-first: styles apply at $breakpoint and above.
+@mixin lgrespond($breakpoint) {
+  $size: map.get($breakpoints, $breakpoint);
+
+  @if $size {
+    @media (min-width: $size) {
+      @content;
+    }
+  } @else {
+    @warn "⚠️ Breakpoint '#{$breakpoint}' not found in \$breakpoints map.";
+  }
+}

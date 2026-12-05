@@ -45,6 +45,52 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-05: Switched styling from CSS to SCSS
+
+**Decisions**
+- Alausa chose **Sass/SCSS** over plain CSS, using their own breakpoint map and mixins.
+- Theme colours stay as CSS custom properties (`--accent` etc.), so dark mode still switches at runtime. Sass is for structure: nesting, mixins and breakpoints.
+
+**Done**
+- Installed `sass` (dev dependency of `apps/web`).
+- `apps/web/styles/variables.scss` holds the `$breakpoints` map (xs 360 → xxxl 2000).
+- `apps/web/styles/mixin.scss` holds `respond($bp)` (max-width, desktop-first) and `lgrespond($bp)` (min-width, mobile-first). These use `map.get` instead of the deprecated global `map-get`, so Dart Sass shows no warnings.
+- `next.config.mjs` uses `sassOptions.loadPaths` → `styles/`, so any file can write `@use "mixin" as *;` without relative paths.
+- Converted `globals`, `page`, `auth` and `dashboard` styles to `.scss` with nesting (git history kept via `git mv`).
+- First uses of the mixin, all at `respond(sm)` (≤ 480px): tighter landing padding, sign-in card top-aligned on phones, dashboard header stacks.
+- Build, lint and tests pass, and the compiled CSS contains the 480px media queries.
+
+**Suggestions**
+- Choose one direction per component (`respond` or `lgrespond`) so overrides don't fight each other.
+- `lg` (1024) and `lgl` (1025) are 1px apart, intended as a max/min pair. Use `respond(lg)` together with `lgrespond(lgl)` so the two never overlap.
+
+### 2026-12-05: GitHub sign-in live (dev)
+
+**Done**
+- Alausa created **two GitHub OAuth apps (dev and prod)** and tested GitHub sign-in locally with the dev app. It works.
+- Security review of the auth setup against the installed Better Auth 1.7.29 (the latest release):
+  - ✅ OAuth `state` + PKCE.
+  - ✅ scrypt password hashing (10–128 chars).
+  - ✅ httpOnly / SameSite=Lax / Secure-in-prod cookies.
+  - ✅ Origin check against cross-site request forgery.
+  - ✅ Linking a social login to an *unverified* email/password account is refused (`requireLocalEmailVerified` defaults to true), which blocks account pre-hijacking.
+
+**Decisions**
+- One OAuth app per environment. Dev keys live in local `.env`; prod keys live only in the hosting provider's env settings. The prod callback is `https://<domain>/api/auth/callback/github`, with `BETTER_AUTH_URL` set to the domain.
+
+**Suggestions**
+- **Expected behaviour:** someone who signed up with email/password can't sign in with Google/GitHub using the same email until email verification exists. This is intentional.
+- **Hardening still to do:**
+  1. Add the `haveIBeenPwned` plugin to reject known-breached passwords (NIST 800-63B).
+  2. Store the rate limit in the database instead of per-instance memory (memory storage is weak on serverless).
+  3. Email verification + password reset (needs Resend).
+  4. 2FA/passkeys after V1.
+- Publish the Google consent screen before launch. Until then only listed test users can sign in.
+- `.env` line 5 has a space before `=`. It works, but removing it is safer.
+
+**Next step**
+- Confirm Google sign-in works, then the "Add website" flow (or hardening items 1–2 first, at Alausa's choice).
+
 ### 2026-12-05: Phase 1 started (auth + data model)
 
 **Decisions**

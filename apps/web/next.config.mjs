@@ -24,6 +24,10 @@ const nextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  // Lets any .scss file write `@use "mixin" as *;` instead of a relative path.
+  sassOptions: {
+    loadPaths: [fileURLToPath(new URL("./styles", import.meta.url))],
+  },
 };
 
 export default nextConfig;

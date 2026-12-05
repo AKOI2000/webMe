@@ -1,6 +1,6 @@
 import { enabledSocialProviders } from "@/lib/auth";
 import AuthForm from "../AuthForm";
-import styles from "../auth.module.css";
+import styles from "../auth.module.scss";
 
 export const metadata = { title: "Sign in · Analytics" };
 

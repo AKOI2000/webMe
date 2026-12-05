@@ -1,6 +1,0 @@
-.main { flex: 1; width: 100%; max-width: 720px; margin: 0 auto; padding: 96px 16px; display: flex; flex-direction: column; gap: 20px; }
-.title { font-size: clamp(32px, 6vw, 48px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
-.lead { color: var(--muted); font-size: 18px; }
-.actions { display: flex; gap: 12px; flex-wrap: wrap; }
-.button { height: 42px; padding: 0 18px; display: inline-flex; align-items: center; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); font-weight: 500; font-size: 14px; }
-.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }

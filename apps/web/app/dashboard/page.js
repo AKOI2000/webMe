@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { prisma } from "@repo/db";
 import { requireSession } from "@/lib/session";
 import SignOutButton from "./SignOutButton";
-import styles from "./dashboard.module.css";
+import styles from "./dashboard.module.scss";
 
 export const metadata = { title: "Dashboard · Analytics" };
 
