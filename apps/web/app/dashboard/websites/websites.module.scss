@@ -341,6 +341,240 @@ $label-col: 220px;
   }
 }
 
+// ───────── Install guide ─────────
+
+.install {
+  @include panel;
+  overflow: hidden;
+}
+
+.installBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.tab {
+  position: relative;
+  height: 36px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+  @include focus-ring;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+      background: var(--surface-sunken);
+    }
+  }
+
+  &[aria-selected="true"] {
+    color: var(--foreground);
+
+    // Same amber rule as the current nav item: the person's selection.
+    &::after {
+      content: "";
+      position: absolute;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: -9px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}
+
+// Which key goes in the snippet: a two-option segmented control.
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+
+.segment {
+  position: relative;
+  height: 30px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+
+  input {
+    @include sr-only;
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  &:has(input:checked) {
+    background: var(--surface);
+    color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  &:has(input:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 40px;
+  }
+
+  @include respond(sm) {
+    padding: 0 var(--space-2);
+  }
+}
+
+.codePanel {
+  background: var(--surface-sunken);
+}
+
+.codeHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) 0 var(--space-5);
+
+  @include respond(sm) {
+    padding-left: var(--space-4);
+  }
+}
+
+.codeFile {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.code {
+  margin: 0;
+  padding: var(--space-3) var(--space-5) var(--space-5);
+  overflow-x: auto;
+  color: var(--ink-2);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  tab-size: 2;
+  // Wrap long lines (keys, URLs) instead of scrolling sideways; indentation is kept.
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  @include respond(sm) {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+}
+
+.installMore {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include respond(mdxl) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.moreItem {
+  @include panel;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.moreTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-md);
+  font-weight: 600;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+  }
+}
+
+.inlineCode {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+
+  code {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    padding: var(--space-2) var(--space-3);
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface-sunken);
+    color: var(--ink-2);
+    font-family: var(--font-code);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+  }
+}
+
+.codeWord {
+  padding: 1px 5px;
+  border-radius: var(--radius-chip);
+  background: var(--surface-sunken);
+  color: var(--foreground);
+  font-family: var(--font-code);
+  font-size: 0.92em;
+}
+
 // ───────── Forms ─────────
 
 .form {

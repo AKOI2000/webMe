@@ -46,6 +46,25 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-05: Install guide on the website page
+
+**Done**
+- New **Install** section on `/dashboard/websites/[id]` (`InstallGuide.js`), with the website's own key filled in:
+  - Tabs: **HTML** (one `<script>` tag for the `<head>`; also covers Vite, plain React, WordPress) and **Next.js** (`next/script` in `app/layout.js`). The tabs support arrow keys (ARIA tabs pattern).
+  - A **Live site / Local development** switch picks the production or development key.
+  - Copy buttons on every snippet; a custom-event snippet; a "check that it works" tip (`data-debug`).
+- The snippet address comes from `INGEST_URL` (added to `.env.example`), falling back to `http://localhost:8787` (wrangler dev) until the Worker is deployed.
+- Removed "The tracking script that uses them comes next" from the keys section.
+- Script: finds its own tag by selector if `document.currentScript` is ever empty (1,892 B gzipped).
+- npm isn't offered in the dashboard yet: `@repo/sdk` isn't published, so `npm install` would fail.
+
+**Verified**
+- Chrome, end to end: the snippet defaults to the live key and the ingest URL; the arrow key switches to Next.js; the development switch swaps the key; the copy button copies the exact snippet; that copied snippet, pasted into a page on localhost, stored a page view for the website (development). Light/dark/mobile screenshots checked; test user and rows removed.
+
+**Next**
+- Set `INGEST_URL` in `.env` (and in production) once the Worker is deployed.
+- "Waiting for first event" setup status on the website page.
+
 ### 2026-12-05: Phase 3 tracking script
 
 **Done**

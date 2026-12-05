@@ -9,7 +9,9 @@
 
 import { createTracker } from "./core.js";
 
-const script = document.currentScript;
+// currentScript is set while a classic script runs, including ones added later
+// (next/script); the selector is a fallback.
+const script = document.currentScript || document.querySelector("script[data-key][src*=\"/t.js\"]");
 const pending = window.analytics;
 
 if (script && !(pending && pending.flush)) {

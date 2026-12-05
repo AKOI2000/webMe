@@ -6,6 +6,7 @@ import { requireSession } from "@/lib/session";
 import { getWebsiteForUser } from "@/lib/websites";
 import Breadcrumbs from "../Breadcrumbs";
 import CopyButton from "./CopyButton";
+import InstallGuide from "./InstallGuide";
 import styles from "../websites.module.scss";
 
 export const metadata = { title: "Website · Analytics" };
@@ -81,8 +82,7 @@ async function WebsiteContent({ params, searchParams }) {
         <div className={styles.sectionHead}>
           <h2 id="keys-heading" className={styles.sectionTitle}>Site keys</h2>
           <p className={styles.hint}>
-            Keys are public: they only allow sending visits for this site, from its domain. The
-            tracking script that uses them comes next.
+            Keys are public: they only allow sending visits for this site, from its domain.
           </p>
         </div>
 
@@ -117,8 +117,19 @@ async function WebsiteContent({ params, searchParams }) {
           })}
         </ul>
       </section>
+
+      <InstallGuide ingestUrl={ingestUrl()} keys={keysByKind(website.environments)} />
     </>
   );
+}
+
+/** Where the tracking script is served: the ingestion Worker (INGEST_URL in .env). */
+function ingestUrl() {
+  return (process.env.INGEST_URL || "http://localhost:8787").replace(/\/+$/, "");
+}
+
+function keysByKind(environments) {
+  return Object.fromEntries(environments.map((env) => [env.kind, env.siteKeys[0]?.key]).filter(([, key]) => key));
 }
 
 function PageSkeleton() {

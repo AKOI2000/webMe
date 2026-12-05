@@ -71,7 +71,8 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [ ] Real-time activity (last 30 min)
 
 ## Phase 6: Developer tools
-- [ ] Installation guide + "setup status" (first event received?)
+- [x] Installation guide: copy-ready snippets (HTML, Next.js) with the site key filled in, on the website page
+- [ ] Setup status (first event received?)
 - [ ] Live debug view for incoming events
 - [ ] Event explorer with property breakdowns
 - [ ] Ingestion error log per site
