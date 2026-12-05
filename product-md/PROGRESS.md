@@ -46,6 +46,34 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-05: Auth pages reviewed with Hallmark + Emil design-engineering
+
+**Done**
+- Hallmark `sloplint` went from **4 FAIL + 8 REFLEX to clean**.
+  - Fixed: the focus ring faded in, so focus is now an instant `outline`.
+  - Fixed: disabled buttons used opacity only; they now change fill, ink and cursor.
+  - Fixed: `overflow-x: hidden` + `100vw` became `overflow-x: clip`.
+  - Fixed: the Hallmark stamp was missing.
+  - Fixed: spacing was off the 4px scale.
+- Judged gates fixed:
+  - Input borders were 1.3:1 against the page (WCAG asks 3:1). New `--field-edge` token: #8a8a8a light, #6b6b6b dark.
+  - Placeholders were faded below readable contrast.
+  - The font literal moved into `--font-body` / `--font-code` tokens.
+  - The sample name "Ada Lovelace" became "Your name".
+- Emil polish:
+  - Press scale 0.97.
+  - Spinner on the busy button.
+  - The password toggle keeps the cursor in the field.
+  - Errors drop in with `@starting-style` (200ms ease-out).
+  - The feed's tint flash moved to an opacity-only layer (no background animation).
+  - Reduced motion keeps fades and drops movement.
+  - All hover effects only on hover-capable devices.
+  - Autofill stays on theme. `::selection` and caret use the accent.
+
+**Notes**
+- Hallmark's render tier (puppeteer) isn't installed, so visual checks were done with headless Chrome screenshots (dark desktop, light 390px).
+- The Google "G" keeps its four brand colours as SVG fills. Google's brand rules require it, so it's an asset, not a theme colour.
+
 ### 2026-12-05: Sign-in / sign-up redesign
 
 **Done**

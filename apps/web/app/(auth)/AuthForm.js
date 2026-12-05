@@ -82,7 +82,11 @@ export default function AuthForm({ mode, providers }) {
                   aria-busy={pending === provider}
                   onClick={() => onSocial(provider)}
                 >
-                  {Icon && <Icon className={styles.providerIcon} />}
+                  {pending === provider ? (
+                    <span className={styles.spinner} aria-hidden="true" />
+                  ) : (
+                    Icon && <Icon className={styles.providerIcon} />
+                  )}
                   {pending === provider ? `Connecting to ${label}…` : `Continue with ${label}`}
                 </button>
               );
@@ -103,7 +107,7 @@ export default function AuthForm({ mode, providers }) {
               className={styles.input}
               name="name"
               autoComplete="name"
-              placeholder="Ada Lovelace"
+              placeholder="Your name"
               required
             />
           </div>
@@ -147,6 +151,8 @@ export default function AuthForm({ mode, providers }) {
             <button
               type="button"
               className={styles.reveal}
+              // Keep the cursor in the password field while toggling.
+              onMouseDown={(event) => event.preventDefault()}
               onClick={() => setShowPassword((v) => !v)}
               aria-pressed={showPassword}
               aria-controls="password"
@@ -168,6 +174,7 @@ export default function AuthForm({ mode, providers }) {
           disabled={busy}
           aria-busy={pending === "email"}
         >
+          {pending === "email" && <span className={styles.spinner} aria-hidden="true" />}
           {pending === "email"
             ? isSignUp ? "Creating account…" : "Signing in…"
             : isSignUp ? "Create account" : "Sign in"}
