@@ -14,10 +14,10 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Fix `.gitignore` for nested `node_modules` / `.next` and add `.wrangler/`
 - [x] Draft the v1 event wire schema (`packages/schema`) with 10 passing tests
 - [x] Verify the dashboard still builds and lints from the new location
-- [ ] ⏸ Rename git branch `master` → `main` (needs your OK)
-- [ ] ⏸ First commit of the restructure (needs your OK)
-- [ ] ⏸ Create a Neon project and share the connection string via a local `.env` (never committed)
-- [ ] Set up Prisma in `packages/db` and connect it to Neon
+- [x] Rename git branch `master` → `main`, connect GitHub remote (`AKOI2000/webMe`) and push
+- [x] First commit of the restructure
+- [x] Create a Neon project; `DATABASE_URL` in root `.env` (gitignored)
+- [x] Set up Prisma 7 in `packages/db` with the Neon adapter; connection verified from a script and from Next.js
 - [ ] Write the "How we count" definitions doc (visitor, session, bounce)
 
 ## Phase 1: Accounts, workspaces & projects

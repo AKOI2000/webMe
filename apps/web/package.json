@@ -9,7 +9,10 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@next/env": "16.5.0",
+    "@repo/db": "*",
     "@repo/schema": "*",
+    "dotenv": "^18.0.10",
     "next": "16.5.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

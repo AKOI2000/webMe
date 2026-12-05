@@ -1,0 +1,11 @@
+// Prisma schema for the analytics platform.
+// Models are added in Phase 1 (accounts/workspaces) and Phase 4 (events).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

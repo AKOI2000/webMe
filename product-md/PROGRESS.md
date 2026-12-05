@@ -20,7 +20,7 @@ Newest entries go at the top of the log section.
 | Event schema | 🟡 Draft v1 in `packages/schema` (10 tests passing) |
 | Ingestion endpoint (Worker) | ⬜ Not started |
 | Tracking SDK | ⬜ Not started |
-| Database / Prisma | ⬜ Not started |
+| Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`), no models yet |
 | Auth & workspaces | ⬜ Not started |
 | Dashboard | ⬜ Not started |
 
@@ -44,6 +44,34 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: GitHub, Neon & Prisma connected
+
+**Decisions**
+- **Prisma it is.** It's in the spec, and it's the right fit for the dashboard: models, relations, migrations and Prisma Studio. One caveat for later: the ingestion Worker's hot path may use raw batched SQL through the Neon driver rather than Prisma. Every millisecond and kilobyte counts there.
+- **Prisma 7** with the new `prisma-client` generator and the official `@prisma/adapter-neon` driver adapter.
+- One shared `.env` at the repo root, used by every app and package.
+
+**Done**
+- Renamed the branch `master` → `main`, added the GitHub remote `AKOI2000/webMe` and pushed the first commit.
+- Created `packages/db` (`@repo/db`):
+  - `prisma/schema.prisma` (no models yet) and `prisma.config.mjs` (reads the root `.env`).
+  - `src/index.js` exports `prisma`, which is created lazily on first use, so `next build` doesn't need a database. One client is reused across dev hot reloads.
+  - Scripts: `npm run db:check -w @repo/db` (connection test), `db:migrate`, `db:deploy`, `db:studio`, `generate`. A `postinstall` runs `prisma generate` automatically.
+  - Generated client goes to `packages/db/generated/` (gitignored).
+- `apps/web/next.config.mjs` now loads the root `.env`. Next only reads `.env` files inside `apps/web` by default. Real environment variables, such as ones set on a hosting platform, still take priority.
+- **Verified:** `db:check` connects to Neon (PostgreSQL 18.7). A temporary Next.js API route ran a query through `@repo/db` and returned `[{"ok":1}]` (route removed afterwards). Build, lint and tests all pass.
+
+**Notes / gotchas**
+- Prisma 7 generates its client as `.ts` files even in a JS project. That's fine: you never edit them, Next.js compiles them, and Node 22 runs them natively. All the code *we* write stays plain JS.
+- `npm audit` reports 3 "high" issues in `effect`, which the Prisma CLI's config loader depends on. The CLI is a dev-only tool and never ships to users. The suggested `audit fix --force` would downgrade to Prisma 6, so ignore it and update when Prisma releases a fix.
+
+**Suggestions**
+- In Neon, use the **pooled** connection string (host contains `-pooler`) for the app. When we start running migrations, add a second **direct** URL for them.
+- Create a separate Neon **branch** for development, so experiments never touch production data. Neon branches are free and instant.
+
+**Next step**
+- Write the "How we count" definitions, then start Phase 1: pick an auth library and add the first models (User, Workspace, Website, Environment, SiteKey).
 
 ### 2026-12-05: Phase 0 started (JS decision, monorepo, event schema)
 
