@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { WEBSITE_LIMITS } from "@repo/schema";
+import { WEBSITE_LIMITS } from "@whoslooking/schema";
 import { requireSession } from "@/lib/session";
 import { listWorkspaces } from "@/lib/websites";
 import { timezoneOptions } from "@/lib/timezones";
@@ -8,7 +8,7 @@ import Breadcrumbs from "../Breadcrumbs";
 import NewWebsiteForm from "./NewWebsiteForm";
 import styles from "../websites.module.scss";
 
-export const metadata = { title: "Add website · Analytics" };
+export const metadata = { title: "Add website" };
 
 export default function NewWebsitePage() {
   return (

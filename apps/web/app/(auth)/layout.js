@@ -14,7 +14,7 @@ export default function AuthLayout({ children }) {
     <div className={styles.shell}>
       <main className={styles.formSide}>
         <Link href="/" className={styles.brand}>
-          Analytics
+          whosLooking
         </Link>
         {children}
       </main>

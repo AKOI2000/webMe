@@ -35,7 +35,7 @@ export default function RootLayout({ children }) {
   };
 }
 
-const TRACK_SNIPPET = `window.analytics.track("signup", { plan: "pro" });`;
+const TRACK_SNIPPET = `window.whosLooking.track("signup", { plan: "pro" });`;
 
 /**
  * Copy-ready install snippets with the website's own key filled in.

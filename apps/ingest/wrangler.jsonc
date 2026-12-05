@@ -1,20 +1,20 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "analytics-ingest",
+  "name": "whoslooking-ingest",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "observability": { "enabled": true },
 
   // Events are queued, then written to Neon in batches.
   "queues": {
-    "producers": [{ "binding": "EVENTS", "queue": "analytics-events" }],
+    "producers": [{ "binding": "EVENTS", "queue": "whoslooking-events" }],
     "consumers": [
       {
-        "queue": "analytics-events",
+        "queue": "whoslooking-events",
         "max_batch_size": 100,
         "max_batch_timeout": 5,
         "max_retries": 5,
-        "dead_letter_queue": "analytics-events-dlq"
+        "dead_letter_queue": "whoslooking-events-dlq"
       }
     ]
   },

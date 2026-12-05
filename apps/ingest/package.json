@@ -4,13 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run build -w @repo/sdk && node scripts/dev-vars.mjs && wrangler dev",
-    "deploy": "npm run build -w @repo/sdk && wrangler deploy",
+    "dev": "npm run build -w @whoslooking/sdk && node scripts/dev-vars.mjs && wrangler dev",
+    "deploy": "npm run build -w @whoslooking/sdk && wrangler deploy",
     "test": "node --test"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
-    "@repo/schema": "*"
+    "@whoslooking/schema": "*"
   },
   "devDependencies": {
     "dotenv": "^18.0.10",

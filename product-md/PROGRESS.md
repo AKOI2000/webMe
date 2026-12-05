@@ -1,6 +1,6 @@
 # Progress Log & Suggestions
 
-Running log for the Developer-first Website Analytics Platform.
+Running log for **whosLooking**, the developer-first website analytics platform.
 Spec: [website-analytics-platform.md](./website-analytics-platform.md)
 
 Each entry records **what was done**, **what was decided**, and **suggestions for the next step**.
@@ -45,6 +45,19 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: Renamed to whosLooking
+
+**Done**
+- Product name **whosLooking** everywhere in the UI: top bar, auth pages, and every tab title (root `title.template` is `%s · whosLooking`; pages set only their own name).
+- Packages: `@repo/*` → `@whoslooking/schema`, `@whoslooking/db`, `@whoslooking/sdk`; root package `whoslooking`. App workspaces stay `web` and `ingest`.
+- Worker `whoslooking-ingest`, queues `whoslooking-events` / `whoslooking-events-dlq`.
+- Script: global `window.whosLooking`, console prefix `[whosLooking]`, opt-out `localStorage.whoslooking_ignore`. Install guide snippets updated.
+- Docs: spec and progress headings, SDK README, new root README (replaces the create-next-app text).
+- Not renamed: the repo folder (`web-analytics`) and the GitHub repo (`webMe`).
+
+**Verified**
+- All tests (9 + 22 + 8), lint and web build pass; the lockfile has no `@repo/` left. Browser test of the script against the local Worker: 10/10 under the new names.
 
 ### 2026-12-05: Install guide on the website page
 

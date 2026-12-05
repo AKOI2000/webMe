@@ -14,7 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "Analytics",
+  // Pages set their own title; the template adds the product name.
+  title: { default: "whosLooking", template: "%s · whosLooking" },
   description: "Developer-first, privacy-friendly website analytics.",
 };
 

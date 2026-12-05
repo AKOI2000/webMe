@@ -29,8 +29,8 @@ const ROUTE_DELAY = 100; // let the app update document.title after a route chan
 export function createTracker(options, win = window) {
   const o = { auto: true, debug: false, respectDnt: true, requireConsent: false, ...options };
   const con = win.console;
-  const log = (...args) => o.debug && con.log("[analytics]", ...args);
-  const warn = (...args) => con.warn("[analytics]", ...args);
+  const log = (...args) => o.debug && con.log("[whosLooking]", ...args);
+  const warn = (...args) => con.warn("[whosLooking]", ...args);
 
   const noop = () => {};
   const off = { pageview: noop, track: noop, identify: noop, consent: noop, flush: noop };
@@ -58,7 +58,7 @@ export function createTracker(options, win = window) {
       return "Do Not Track is on";
     }
     try {
-      if (win.localStorage.getItem("analytics_ignore") === "true") return "this browser is excluded (localStorage analytics_ignore)";
+      if (win.localStorage.getItem("whoslooking_ignore") === "true") return "this browser is excluded (localStorage whoslooking_ignore)";
     } catch {
       // storage blocked: not excluded
     }

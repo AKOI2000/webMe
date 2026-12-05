@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseIncoming } from "@repo/schema";
+import { parseIncoming } from "@whoslooking/schema";
 import { createTracker } from "../src/core.js";
 
 const KEY = "pk_test_AbCdEfGhIjKlMnOpQrStUvWx";
@@ -125,7 +125,7 @@ test("page hidden: delivered with sendBeacon", () => {
 });
 
 test("Do Not Track, Global Privacy Control and the opt-out flag send nothing", () => {
-  for (const options of [{ navigator: { doNotTrack: "1" } }, { navigator: { globalPrivacyControl: true } }, { storage: { analytics_ignore: "true" } }]) {
+  for (const options of [{ navigator: { doNotTrack: "1" } }, { navigator: { globalPrivacyControl: true } }, { storage: { whoslooking_ignore: "true" } }]) {
     const { win, sent } = fakeWindow(options);
     const t = createTracker({ key: KEY, endpoint: ENDPOINT }, win);
     t.track("signup");

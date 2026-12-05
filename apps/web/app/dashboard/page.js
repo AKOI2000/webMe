@@ -5,7 +5,7 @@ import { requireSession } from "@/lib/session";
 import { listWebsites } from "@/lib/websites";
 import styles from "./dashboard.module.scss";
 
-export const metadata = { title: "Websites · Analytics" };
+export const metadata = { title: "Websites" };
 
 export default function DashboardPage({ searchParams }) {
   return (

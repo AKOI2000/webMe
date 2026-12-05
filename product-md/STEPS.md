@@ -39,7 +39,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 
 ## Phase 2: Ingestion
 - [x] Scaffold `apps/ingest` Cloudflare Worker (wrangler)
-- [x] `POST /e` endpoint: CORS, size limit, validate with `@repo/schema`
+- [x] `POST /e` endpoint: CORS, size limit, validate with `@whoslooking/schema`
 - [x] Site key lookup + domain allow-list check (cached)
 - [x] Enrichment: country (CF headers), browser/OS/device (UA parse), referrer source
 - [x] Cookieless visitor ID (daily salt hash; IP never stored)

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { WEBSITE_LIMITS } from "@repo/schema";
+import { WEBSITE_LIMITS } from "@whoslooking/schema";
 import { requireSession } from "@/lib/session";
 import { getWebsiteForUser, getWebsiteRole } from "@/lib/websites";
 import { timezoneOptions } from "@/lib/timezones";
@@ -10,7 +10,7 @@ import SettingsForm from "./SettingsForm";
 import DeleteWebsite from "./DeleteWebsite";
 import styles from "../../websites.module.scss";
 
-export const metadata = { title: "Website settings · Analytics" };
+export const metadata = { title: "Website settings" };
 
 export default function SettingsPage({ params }) {
   return (

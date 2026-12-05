@@ -1,6 +1,6 @@
 // npm entry. One tracker per page:
 //
-//   import { init, track } from "@repo/sdk";
+//   import { init, track } from "@whoslooking/sdk";
 //   init({ key: "pk_live_…", endpoint: "https://<ingest>/e" });
 //   track("signup", { plan: "pro" });
 //
@@ -14,7 +14,7 @@ let tracker;
 export function init(options) {
   if (typeof window === "undefined") return;
   if (tracker) {
-    console.warn("[analytics] init() was already called; ignoring the second call.");
+    console.warn("[whosLooking] init() was already called; ignoring the second call.");
     return tracker;
   }
   tracker = createTracker(options, window);
@@ -23,7 +23,7 @@ export function init(options) {
 
 const call = (method) => (...args) => {
   if (tracker) return tracker[method](...args);
-  if (typeof window !== "undefined") console.warn(`[analytics] ${method}() called before init().`);
+  if (typeof window !== "undefined") console.warn(`[whosLooking] ${method}() called before init().`);
 };
 
 /** Send a page view now (only needed with `auto: false`). */

@@ -4,7 +4,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { haveIBeenPwned } from "better-auth/plugins";
-import { prisma } from "@repo/db";
+import { prisma } from "@whoslooking/db";
 
 /** Enable a social provider only when both of its env vars are set. */
 function provider(idVar, secretVar) {

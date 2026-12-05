@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@next/env": "16.5.0",
-    "@repo/db": "*",
-    "@repo/schema": "*",
+    "@whoslooking/db": "*",
+    "@whoslooking/schema": "*",
     "better-auth": "^1.7.29",
     "dotenv": "^18.0.10",
     "lucide-react": "^1.88.0",

@@ -9,7 +9,7 @@ import CopyButton from "./CopyButton";
 import InstallGuide from "./InstallGuide";
 import styles from "../websites.module.scss";
 
-export const metadata = { title: "Website · Analytics" };
+export const metadata = { title: "Website" };
 
 const ENVIRONMENT_COPY = {
   production: {

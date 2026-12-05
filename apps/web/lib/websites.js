@@ -1,7 +1,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { prisma } from "@repo/db";
-import { WEBSITE_LIMITS, siteKeyPrefix } from "@repo/schema";
+import { prisma } from "@whoslooking/db";
+import { WEBSITE_LIMITS, siteKeyPrefix } from "@whoslooking/schema";
 
 /** A new public site key: prefix + 24 URL-safe random chars (144 bits). */
 export function generateSiteKey(kind) {

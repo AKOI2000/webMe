@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { parseNewWebsite, parseWebsiteSettings } from "@repo/schema";
+import { parseNewWebsite, parseWebsiteSettings } from "@whoslooking/schema";
 import { getSession } from "@/lib/session";
 import { createWebsite, updateWebsite, deleteWebsite, WebsiteError } from "@/lib/websites";
 

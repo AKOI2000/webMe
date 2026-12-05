@@ -12,9 +12,9 @@ export default function DashboardLayout({ children }) {
     <div className={styles.shell}>
       <header className={styles.bar}>
         <div className={styles.barInner}>
-          <Link href="/dashboard" className={styles.brand} aria-label="Analytics, all websites">
+          <Link href="/dashboard" className={styles.brand} aria-label="whosLooking, all websites">
             <Logo className={styles.logo} />
-            <span>Analytics</span>
+            <span>whosLooking</span>
           </Link>
           <nav className={styles.nav} aria-label="Main">
             <Suspense

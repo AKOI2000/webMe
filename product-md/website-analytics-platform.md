@@ -1,4 +1,4 @@
-# Developer-first Website Analytics Platform
+# whosLooking: Developer-first Website Analytics Platform
 
 ## 1. Product vision
 
