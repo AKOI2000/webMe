@@ -21,7 +21,7 @@ Newest entries go at the top of the log section.
 | Ingestion endpoint (Worker) | ⬜ Not started |
 | Tracking SDK | ⬜ Not started |
 | Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`), no models yet |
-| Auth & workspaces | ⬜ Not started |
+| Auth & workspaces | 🟡 Better Auth live (email/password tested; GitHub + Google waiting on keys); personal workspace on sign-up |
 | Dashboard | ⬜ Not started |
 
 ---
@@ -44,6 +44,50 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-05: Phase 1 started (auth + data model)
+
+**Decisions**
+- **Better Auth** confirmed. Sign-in methods: **email/password, GitHub and Google** (Alausa: "why not all three?"). Each social provider switches on automatically once its keys are in `.env`, and the sign-in page only shows buttons for configured providers.
+- Minimum password length 10. Account linking is on only for GitHub/Google (both verify emails).
+- Every new user gets a **personal workspace** automatically, so the first-run path is sign up → add website.
+- Migrations use a **direct** (non-pooled) Neon connection, derived automatically from `DATABASE_URL` by removing `-pooler` (or set `DIRECT_URL`). Pooled connections can break migrations.
+
+**Done**
+- Prisma schema plus first migration `init_auth_workspaces`, applied to Neon:
+  - Auth tables: `user`, `session`, `account`, `verification` (Better Auth's core schema).
+  - `workspace`, `membership` (role `owner`/`member`).
+  - `website`: domain, timezone, `identifiedMode`, `allowedHostnames`, `keepQueryParams`, `retentionDays`.
+  - `environment` (one `production` and one `development` per website).
+  - `site_key`: several keys per environment, with `revokedAt` for rotation.
+- `apps/web`:
+  - `lib/auth.js` (server config), `lib/auth-client.js` (React client), `lib/session.js` (`getSession` / `requireSession`).
+  - `app/api/auth/[...all]` route handler.
+  - `/sign-in` and `/sign-up` pages (one shared form), plus a simple landing page in place of the starter page.
+  - `/dashboard`: lists your workspaces, with sign-out. The session is read inside `<Suspense>`, as Next 16 Cache Components requires, so the page is partially prerendered.
+  - `proxy.js` (Next 16's new name for middleware) sends visitors without a session cookie to `/sign-in` with a real 307.
+- `.env.example` documents every variable. `BETTER_AUTH_SECRET` was generated into your local `.env`.
+- **Verified end-to-end** against Neon:
+  - Sign-up works and creates the workspace automatically.
+  - Session lookup, sign-out and sign-in work.
+  - Too-short passwords and wrong passwords are rejected.
+  - `/dashboard` returns 307 when signed out, 200 when signed in, and falls back to sign-in for a bogus cookie.
+  - Test data deleted afterwards. Build, lint and tests all pass.
+
+**Gotcha caught**
+- An early version of the proxy also redirected signed-in users away from `/sign-in`. With an expired cookie, that would loop between the two pages forever. The proxy now only guards `/dashboard`, and real session validation stays on the server.
+
+**Suggestions**
+- **GitHub OAuth app** (github.com/settings/developers → New OAuth App):
+  - Homepage: `http://localhost:3000`
+  - Callback: `http://localhost:3000/api/auth/callback/github`
+- **Google** (console.cloud.google.com → Credentials → OAuth client ID → Web application):
+  - Redirect URI: `http://localhost:3000/api/auth/callback/google`
+- Create separate OAuth apps for production later, because the callback URLs differ.
+- Before launch, add email verification and password reset. Both need an email provider; Resend has a free tier. I'll add this to Phase 7.
+
+**Next step**
+- "Add website" flow: form (name + domain + timezone) → creates the website with production and development environments and a `pk_live_` / `pk_test_` key for each.
 
 ### 2026-12-05: "How we count" written, Phase 0 complete
 

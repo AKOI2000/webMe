@@ -21,9 +21,14 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Write the "How we count" definitions (`docs/how-we-count.md`)
 
 ## Phase 1: Accounts, workspaces & projects
-- [ ] Choose an auth approach (e.g. Auth.js / Better Auth) and add sign-up/sign-in
-- [ ] DB models: User, Workspace, Membership, Website, Environment, SiteKey
-- [ ] Create workspace → create website → production + development environments
+- [x] Choose auth: **Better Auth** with email/password, GitHub and Google
+- [x] Email/password sign-up, sign-in and sign-out, tested end-to-end
+- [ ] ⏸ GitHub sign-in: create an OAuth app and add `GITHUB_CLIENT_ID`/`GITHUB_CLIENT_SECRET` to `.env`
+- [ ] ⏸ Google sign-in: create an OAuth client and add `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` to `.env`
+- [x] DB models + first migration: User, Session, Account, Verification, Workspace, Membership, Website, Environment, SiteKey
+- [x] Personal workspace created automatically on sign-up
+- [x] Protected `/dashboard` (proxy redirect + server-side session check)
+- [ ] Create website → production + development environments
 - [ ] Generate a public site key per environment
 - [ ] Website settings page (domain allow-list, identified mode, retention)
 
@@ -70,4 +75,5 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [ ] Rate limiting + abuse protection
 - [ ] Usage limits (5 sites, 100k events/month) + warnings
 - [ ] Data deletion (site/workspace)
+- [ ] Email verification + password reset (email provider, e.g. Resend)
 - [ ] Load test ingestion; validate infra costs against free limits

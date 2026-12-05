@@ -1,5 +1,6 @@
 // Prisma schema for the analytics platform.
-// Models are added in Phase 1 (accounts/workspaces) and Phase 4 (events).
+// Phase 1: auth (Better Auth core tables) + workspaces, websites, environments, site keys.
+// Phase 4 will add events and rollup tables.
 
 generator client {
   provider = "prisma-client"
@@ -8,4 +9,157 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+// ───────────────────────── Auth (Better Auth core schema) ─────────────────────────
+// Field names must match what Better Auth expects. Don't rename them.
+
+model User {
+  id            String       @id
+  name          String
+  email         String       @unique
+  emailVerified Boolean      @default(false)
+  image         String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  memberships   Membership[]
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// ───────────────────────── Workspaces & websites ─────────────────────────
+
+enum MemberRole {
+  owner
+  member
+}
+
+model Workspace {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  memberships Membership[]
+  websites    Website[]
+
+  @@map("workspace")
+}
+
+model Membership {
+  id          String     @id @default(cuid())
+  role        MemberRole @default(member)
+  userId      String
+  workspaceId String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+
+  @@unique([userId, workspaceId])
+  @@index([workspaceId])
+  @@map("membership")
+}
+
+model Website {
+  id               String        @id @default(cuid())
+  workspaceId      String
+  workspace        Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  name             String
+  /// Primary domain, e.g. "example.com" (no protocol, no path).
+  domain           String
+  /// IANA timezone used to group days in reports (see docs/how-we-count.md).
+  timezone         String        @default("UTC")
+  /// Opt-in: accept SDK-provided visitor IDs (deduplicates visitors across days).
+  identifiedMode   Boolean       @default(false)
+  /// Extra hostnames allowed to send events. Empty = only `domain` and its subdomains.
+  allowedHostnames String[]      @default([])
+  /// Query parameters kept on page URLs. Everything else is stripped at ingestion.
+  keepQueryParams  String[]      @default([])
+  retentionDays    Int           @default(30)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  environments     Environment[]
+
+  @@index([workspaceId])
+  @@map("website")
+}
+
+enum EnvironmentKind {
+  production
+  development
+}
+
+model Environment {
+  id        String          @id @default(cuid())
+  websiteId String
+  website   Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  kind      EnvironmentKind
+  createdAt DateTime        @default(now())
+  siteKeys  SiteKey[]
+
+  @@unique([websiteId, kind])
+  @@map("environment")
+}
+
+/// Public key the SDK sends with every event. Several per environment allow key rotation.
+model SiteKey {
+  id            String      @id @default(cuid())
+  /// "pk_live_..." for production, "pk_test_..." for development.
+  key           String      @unique
+  environmentId String
+  environment   Environment @relation(fields: [environmentId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+  revokedAt     DateTime?
+
+  @@index([environmentId])
+  @@map("site_key")
 }
