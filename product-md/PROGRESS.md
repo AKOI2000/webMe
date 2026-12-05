@@ -46,6 +46,26 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-05: Sign-in / sign-up redesign
+
+**Done**
+- New shared `(auth)/layout.js`:
+  - Left side: the form, with a small "Analytics" link home.
+  - Right side (≥ 1024px only, via `lgrespond(lg)`): a product preview with a headline about cookieless counting and a sample "live visits" list. The newest row arrives once on load; reduced motion is respected.
+- Form improvements:
+  - Placeholders on every field.
+  - GitHub and Google brand icons (`(auth)/icons.js`).
+  - Show/hide password toggle and a "10+ characters" hint on sign-up.
+  - Only the button that was clicked shows its loading text ("Connecting to GitHub…", "Signing in…").
+  - Errors appear in a tinted box.
+  - Visible keyboard focus everywhere and a slight press effect on buttons. Hover effects only on devices that hover.
+- Colours and font unchanged: everything still reads the CSS variables, ready for re-theming.
+- Checked with screenshots at 1440, 1280 and 390px (phone), in dark mode.
+
+**Suggestions**
+- When the new colours/font land, the showcase panel is where the brand should show most. Keep the form side quiet.
+- Swap the sample visits for real ones from the user's site once ingestion exists? Probably not worth it on a sign-in page; keep them static.
+
 ### 2026-12-05: Auth hardening (breached passwords + rate limits)
 
 **Done**
