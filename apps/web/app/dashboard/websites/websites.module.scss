@@ -899,6 +899,55 @@ select.input {
   }
 }
 
+.scopeField {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: 0;
+  padding: 0;
+  margin: 0;
+
+  legend {
+    margin-bottom: var(--space-2);
+  }
+}
+
+.scopeOption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: border-color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+
+  input {
+    width: 16px;
+    height: 16px;
+    margin-top: 3px;
+    accent-color: var(--danger);
+    @include focus-ring;
+  }
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  &:has(input:checked) {
+    border-color: color-mix(in oklab, var(--danger) 45%, var(--border));
+    background: var(--danger-soft);
+  }
+}
+
 .dangerButton {
   @include button-danger(40px);
   padding: 0 var(--space-4);

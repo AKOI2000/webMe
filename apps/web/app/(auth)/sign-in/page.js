@@ -1,8 +1,24 @@
+import { Suspense } from "react";
 import { enabledSocialProviders } from "@/lib/auth";
 import AuthForm from "../AuthForm";
 
 export const metadata = { title: "Sign in" };
 
-export default function Page() {
-  return <AuthForm mode="sign-in" providers={enabledSocialProviders} />;
+const NOTICES = {
+  deleted: "Your account and its data were deleted.",
+};
+
+// The form is static; only the notice depends on the URL, so it streams in.
+export default function Page({ searchParams }) {
+  return (
+    <Suspense fallback={<AuthForm mode="sign-in" providers={enabledSocialProviders} />}>
+      <SignIn searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function SignIn({ searchParams }) {
+  const query = await searchParams;
+  const notice = query?.deleted === "1" ? NOTICES.deleted : "";
+  return <AuthForm mode="sign-in" providers={enabledSocialProviders} notice={notice} />;
 }

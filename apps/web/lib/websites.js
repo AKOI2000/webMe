@@ -172,3 +172,41 @@ export async function canViewWebsite(userId, websiteId) {
   });
   return Boolean(website);
 }
+
+/** What "Delete collected data" can clear. */
+export const DATA_SCOPES = {
+  development: ["development"],
+  production: ["production"],
+  all: ["production", "development"],
+};
+
+/**
+ * Delete a website's collected data for one or both environments: raw events,
+ * visits, hourly stats and turned-away counts. The website, its keys and its
+ * settings stay. Owner only, after typing the domain. Monthly usage isn't
+ * refunded: it counts events received.
+ * @returns {Promise<{ events: number }>}
+ */
+export async function clearWebsiteData(userId, websiteId, scope, confirmation) {
+  const environments = DATA_SCOPES[scope];
+  if (!environments) throw new WebsiteError("Choose which data to delete.", "scope");
+  const website = await prisma.website.findFirst({
+    where: { id: websiteId, workspace: { memberships: { some: { userId } } } },
+    select: { domain: true, workspace: { select: { memberships: { where: { userId }, select: { role: true } } } } },
+  });
+  if (!website) throw new WebsiteError("That website doesn't exist or you don't have access to it.");
+  if (website.workspace.memberships[0]?.role !== "owner") {
+    throw new WebsiteError("Only the workspace owner can delete collected data.", "confirm");
+  }
+  if (String(confirmation ?? "").trim().toLowerCase() !== website.domain) {
+    throw new WebsiteError(`Type ${website.domain} to confirm.`, "confirm");
+  }
+  const where = { websiteId, environment: { in: environments } };
+  const [events] = await prisma.$transaction([
+    prisma.event.deleteMany({ where }),
+    prisma.visitSession.deleteMany({ where }),
+    prisma.statsHourly.deleteMany({ where }),
+    prisma.ingestRejection.deleteMany({ where }),
+  ]);
+  return { events: events.count };
+}

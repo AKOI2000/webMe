@@ -47,6 +47,16 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Phase 7.4: data deletion
+
+**Done**
+- **Delete collected data** (website Settings, above "Delete website"): pick development (default), production or all, type the domain, and raw events, visits, hourly stats and turned-away counts for that choice are deleted in one transaction. The website, its keys and settings stay; tracking carries on. Owner only. It confirms with the number of events deleted.
+- **Account page** (`/dashboard/account`, linked from the account menu): name, email (verified or not), sign-in methods, join date, workspaces with website counts and roles.
+- **Delete account:** type your email; deletes you and every workspace only you belong to (websites, events, aggregates, keys, usage) in one transaction, clears the session cookies and lands on sign-in with "Your account and its data were deleted." If you own a workspace other people use, deletion is blocked with an explanation.
+- **Decision:** clearing data doesn't refund this month's usage count; the count measures what was stored.
+- Docs: how-we-count.md, "Retention" section.
+- **Tests:** end-to-end against a production build, 14 checks: development is the default, button disabled until the domain matches, 575 development events cleared with their visits and stats while production and keys stay, account page content, the shared-workspace guard, account deletion removing user, workspace, website, events, sessions and usage, no auth cookie left, dashboard redirects to sign-in. Screenshots reviewed. Test data removed.
+
 ### 2026-12-06: Phase 7.3: usage limits
 
 **Done**

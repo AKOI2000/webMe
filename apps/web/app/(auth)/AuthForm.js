@@ -15,9 +15,9 @@ const AFTER_AUTH = "/dashboard";
 const MIN_PASSWORD = 10;
 
 /**
- * @param {{ mode: "sign-in" | "sign-up", providers: string[] }} props
+ * @param {{ mode: "sign-in" | "sign-up", providers: string[], notice?: string }} props
  */
-export default function AuthForm({ mode, providers }) {
+export default function AuthForm({ mode, providers, notice = "" }) {
   const router = useRouter();
   const [error, setError] = useState("");
   // Which action is running: "email", a provider id, or null.
@@ -67,6 +67,12 @@ export default function AuthForm({ mode, providers }) {
             : "Welcome back. Your dashboards are waiting."}
         </p>
       </header>
+
+      {notice && (
+        <p className={styles.notice} role="status">
+          {notice}
+        </p>
+      )}
 
       {providers.length > 0 && (
         <>

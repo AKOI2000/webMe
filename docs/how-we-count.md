@@ -176,6 +176,8 @@ Each session gets **one** source, taken from its first page view, using the firs
 - **What needs raw events:** the event explorer's property breakdowns, the Events list, the Debug page and Right now. For dates older than the retention period these show nothing, while Reports still do.
 - **Salts:** deleted after 48 hours. **Turned-away counts:** 30 days.
 - Deleting a website deletes all of it at once: raw events, aggregates, keys and settings.
+- **Deleting collected data** (a website's Settings page) removes raw events, visits, hourly counts and turned-away counts for development, production or both, while the website, its keys and settings stay and tracking carries on. Events already counted toward this month's usage stay counted.
+- **Deleting your account** (Account page) deletes you and every workspace only you belong to, with all their websites and data. If you own a workspace other people use, you're asked to remove them first.
 
 ## Usage limits
 

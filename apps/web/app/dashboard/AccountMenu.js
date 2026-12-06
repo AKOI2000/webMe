@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, UserRound } from "lucide-react";
 import SignOutButton from "./SignOutButton";
 import styles from "./shell.module.scss";
 
@@ -56,6 +57,10 @@ export default function AccountMenu({ name, email }) {
             <p className={styles.menuName}>{name}</p>
             <p className={styles.menuEmail}>{email}</p>
           </div>
+          <Link href="/dashboard/account" className={styles.menuItem} onClick={() => setOpen(false)}>
+            <UserRound aria-hidden="true" />
+            Account
+          </Link>
           <SignOutButton className={styles.menuItem} />
         </div>
       )}

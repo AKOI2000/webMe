@@ -4,10 +4,11 @@ import { WEBSITE_LIMITS } from "@whoslooking/schema";
 import { requireSession } from "@/lib/session";
 import { getWebsiteForUser, getWebsiteRole } from "@/lib/websites";
 import { timezoneOptions } from "@/lib/timezones";
-import { updateWebsiteAction, deleteWebsiteAction } from "../../actions";
+import { updateWebsiteAction, deleteWebsiteAction, clearWebsiteDataAction } from "../../actions";
 import WebsiteHeader from "../WebsiteHeader";
 import SettingsForm from "./SettingsForm";
 import DeleteWebsite from "./DeleteWebsite";
+import ClearData from "./ClearData";
 import styles from "../../websites.module.scss";
 
 export const metadata = { title: "Website settings" };
@@ -46,6 +47,8 @@ async function SettingsContent({ params }) {
         timezones={timezoneOptions()}
         retentionDays={WEBSITE_LIMITS.retentionDays}
       />
+
+      <ClearData action={clearWebsiteDataAction.bind(null, website.id)} domain={website.domain} canDelete={role === "owner"} />
 
       <DeleteWebsite
         action={deleteWebsiteAction.bind(null, website.id)}

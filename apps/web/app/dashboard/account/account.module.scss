@@ -1,0 +1,63 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// Account page: profile facts and workspaces as label/value rows in one panel.
+
+.profile {
+  @include panel;
+  list-style: none;
+  overflow: hidden;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-4) var(--space-6);
+  font-size: var(--text-sm);
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    overflow-wrap: anywhere;
+  }
+
+  @include respond(sm) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+}
+
+.chip {
+  padding: 1px var(--space-2);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, var(--border));
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+
+  &[data-ok] {
+    border-color: color-mix(in oklab, var(--ok) 35%, var(--border));
+    background: var(--ok-soft);
+  }
+}
+
+.workspaceName {
+  font-weight: 600;
+}
+
+.workspaceMeta {
+  color: var(--muted);
+}

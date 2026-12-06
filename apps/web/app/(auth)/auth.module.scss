@@ -296,6 +296,15 @@ $field-height: 44px;
   animation: spin 600ms linear infinite;
 }
 
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in oklab, var(--ok) 35%, var(--border));
+  border-radius: var(--radius);
+  background: var(--ok-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
 .error {
   padding: 12px;
   border-radius: var(--radius);

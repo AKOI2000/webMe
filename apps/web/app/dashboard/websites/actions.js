@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { parseNewWebsite, parseWebsiteSettings } from "@whoslooking/schema";
 import { getSession } from "@/lib/session";
-import { createWebsite, updateWebsite, deleteWebsite, WebsiteError } from "@/lib/websites";
+import { createWebsite, updateWebsite, deleteWebsite, clearWebsiteData, WebsiteError } from "@/lib/websites";
 
 /**
  * Server Action behind the "Add website" form (used with useActionState).
@@ -95,4 +95,21 @@ export async function deleteWebsiteAction(websiteId, _prevState, formData) {
     return { errors: { confirm: "Couldn't delete the website. Try again." } };
   }
   redirect("/dashboard?deleted=1");
+}
+
+/** "Delete collected data". Bound to the website id. */
+export async function clearWebsiteDataAction(websiteId, _prevState, formData) {
+  const session = await getSession();
+  if (!session) redirect("/sign-in");
+  const scope = String(formData.get("scope") ?? "");
+  try {
+    const { events } = await clearWebsiteData(session.user.id, websiteId, scope, formData.get("confirm"));
+    revalidatePath(`/dashboard/websites/${websiteId}`, "layout");
+    const which = scope === "all" ? "all" : scope;
+    return { errors: {}, done: `Deleted ${which} data: ${events.toLocaleString("en-US")} events, with their visits and stats.` };
+  } catch (error) {
+    if (error instanceof WebsiteError) return { errors: { [error.field]: error.message } };
+    console.error("clearWebsiteData failed", error);
+    return { errors: { confirm: "Couldn't delete the data. Try again." } };
+  }
 }
