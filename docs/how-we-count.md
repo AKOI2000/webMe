@@ -19,6 +19,7 @@ The goal is that a developer can predict our numbers and trust them.
   - Events from hostnames not on the website's allow-list (when an allow-list is set).
   - Events that fail validation. These are counted in the ingestion error log, never in reports.
 - **Closed periods are stable.** Every 10 minutes the last 26 hours are rebuilt from raw events (26 hours covers every session that could still be going on). Older hours are closed: their numbers don't change unless we deliberately re-process, and a re-process produces the same result from the same raw events.
+- **How fresh the numbers are.** Totals, the chart and the breakdowns come from those rebuilds, so they can be up to 10 minutes behind; the Reports page says when they were last updated and refreshes itself after the next rebuild. "Right now", the Events page and the Debug page read raw events and are current within seconds. Running locally there's no scheduled rebuild: use **Rebuild now** on the Reports page (`npm run dev`, or `next start` with `ALLOW_MANUAL_REBUILD=true`) or `npm run rollup -w @whoslooking/db`.
 
 ---
 

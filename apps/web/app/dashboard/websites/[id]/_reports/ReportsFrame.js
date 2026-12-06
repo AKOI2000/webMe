@@ -13,9 +13,9 @@ const ENVIRONMENTS = [
 /**
  * The filter row (date range, environment) and the reports it scopes. Filters
  * live in the URL. While new numbers load, the old ones stay in place, dimmed.
- * Used by Reports and Events.
+ * Used by Reports and Events. `status` goes at the end of the row.
  */
-export default function ReportsFrame({ basePath, presets, preset, first, last, today, env, extra = {}, children }) {
+export default function ReportsFrame({ basePath, presets, preset, first, last, today, env, extra = {}, status, children }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [customOpen, setCustomOpen] = useState(preset === "custom");
@@ -75,6 +75,9 @@ export default function ReportsFrame({ basePath, presets, preset, first, last, t
         </div>
 
         {pending && <span className={styles.loading} role="status" aria-label="Loading reports" />}
+
+        {/* How fresh the numbers are (Freshness), at the end of the row. */}
+        {status}
       </div>
 
       {customOpen && (

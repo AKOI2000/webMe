@@ -346,3 +346,16 @@ test("consistency: sessions match the reference, and rollups add up to the raw c
   const window = (list) => list.filter((r) => new Date(r.hour) >= from && new Date(r.hour) < rollingRange(now).to).map((r) => ({ ...r, hour: iso(r) }));
   assert.deepEqual(window(after), window(first), "rebuilt hours match the full rebuild");
 });
+
+test("rollup_state: rolling runs mark reports fresh, backfills of past days don't", async () => {
+  await db.query(`DELETE FROM rollup_state`);
+  await rebuildRange(run, { from: new Date(T0), to: new Date(T0 + DAY) }); // 2026-12-01, in the past
+  assert.equal((await db.query(`SELECT * FROM rollup_state`)).rows.length, 0);
+
+  await run(rollupStatements(rollingRange(Date.now())));
+  const [first] = (await db.query(`SELECT "rebuiltAt" FROM rollup_state WHERE id = 'stats'`)).rows;
+  assert.ok(Math.abs(new Date(first.rebuiltAt).getTime() - Date.now()) < 60 * 1000);
+
+  await run(rollupStatements(rollingRange(Date.now())));
+  assert.equal((await db.query(`SELECT * FROM rollup_state`)).rows.length, 1, "one row, updated in place");
+});

@@ -68,6 +68,8 @@ export function rollupStatements({ from, to }) {
     { text: INSERT_SESSIONS, params: [...range, eventsUntil] },
     { text: `DELETE FROM stats_hourly WHERE hour >= $1::timestamptz AND hour < $2::timestamptz`, params: range },
     { text: INSERT_STATS, params: range },
+    // Only a range that reaches the present makes the reports fresh.
+    { text: MARK_REBUILT, params: [range[1]] },
   ];
 }
 
@@ -89,6 +91,12 @@ export async function rebuildRange(runInTransaction, { from, to }) {
   }
   return chunks;
 }
+
+// $1 to. Skipped for ranges entirely in the past (backfills).
+const MARK_REBUILT = `
+INSERT INTO rollup_state (id, "rebuiltAt")
+SELECT 'stats', now() WHERE $1::timestamptz > now()
+ON CONFLICT (id) DO UPDATE SET "rebuiltAt" = excluded."rebuiltAt"`;
 
 // Events in a stable order: server time, then the client clock (orders a
 // batch that arrived together), then insertion order.

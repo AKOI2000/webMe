@@ -6,12 +6,14 @@ import { requireSession } from "@/lib/session";
 import { getWebsiteForUser } from "@/lib/websites";
 import { PRESETS, resolveRange, describeRange } from "@/lib/range";
 import { getEventStatus, getOverview, getSeries, getBreakdowns, getLive } from "@/lib/reports";
+import { getRebuiltAt, manualRebuildAllowed, REBUILD_EVERY_MINUTES } from "@/lib/freshness";
 import WebsiteHeader from "./WebsiteHeader";
 import ReportsFrame from "./_reports/ReportsFrame";
 import Overview from "./_reports/Overview";
 import Breakdown from "./_reports/Breakdown";
 import LivePanel from "./_reports/LivePanel";
 import WaitingForFirstVisit from "./_reports/WaitingForFirstVisit";
+import Freshness from "./_reports/Freshness";
 import styles from "../websites.module.scss";
 import reports from "./_reports/reports.module.scss";
 
@@ -60,11 +62,12 @@ async function ReportsContent({ params, searchParams }) {
   const env = query.env === "development" || query.env === "production" ? query.env : status.production ? "production" : "development";
   const tz = website.timezone;
   const range = resolveRange(query, tz);
-  const [overview, series, lists, live] = await Promise.all([
+  const [overview, series, lists, live, rebuiltAt] = await Promise.all([
     getOverview(website.id, env, range),
     getSeries(website.id, env, range, tz),
     getBreakdowns(website.id, env, range),
     getLive(website.id, env),
+    getRebuiltAt(),
   ]);
 
   const points = series.map((p) => ({ ...p, ...bucketLabels(p.key, range.unit, range.days) }));
@@ -88,12 +91,15 @@ async function ReportsContent({ params, searchParams }) {
         last={range.last}
         today={range.today}
         env={env}
+        status={<Freshness websiteId={website.id} rebuiltAt={rebuiltAt} serverNow={range.now} every={REBUILD_EVERY_MINUTES} manual={manualRebuildAllowed()} />}
       >
         {!hasNumbers && (
           <p className={styles.notice} role="status">
             <Info aria-hidden="true" />
             {lastEvent > range.now - RECENT
-              ? "Visits are arriving. Reports update every 10 minutes; Right now shows them already."
+              ? manualRebuildAllowed()
+                ? "Visits are arriving. Running locally, reports update when you press Rebuild now; Right now shows them already."
+                : "Visits are arriving. Reports update every 10 minutes; Right now shows them already."
               : `No visits ${description === "today" || description === "yesterday" ? description : `in ${description}`} in ${env}.`}
           </p>
         )}

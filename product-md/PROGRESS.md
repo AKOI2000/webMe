@@ -47,6 +47,19 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Report freshness and "Rebuild now"
+
+Alausa noticed "Right now" showed a visit while the overview didn't. Cause: the overview comes from rollups rebuilt by the Worker's 10-minute cron, which doesn't run under `wrangler dev`.
+
+**Done**
+- **Freshness line** at the end of the Reports filter row: "Updated 4 min ago. Next update in about 6 min." Every rollup that reaches the present records its time in a new one-row table `rollup_state` (migration `20261206150000_rollup_state`, applied to Neon); backfills of past days don't touch it.
+- **Reports refresh themselves:** the page checks every 30 seconds (while visible) and refreshes in the background when a newer rebuild has landed. No reload needed.
+- **Rebuild now** (local only): shown under `next dev`, or `next start` with `ALLOW_MANUAL_REBUILD=true`; runs exactly what the cron runs and refreshes the page. Hidden, and refused by the API (403), in a deployed dashboard. The line then reads "Not automatic when running locally."
+- The "Visits are arriving" notice says to press Rebuild now when running locally.
+- API: `GET /api/websites/:id/rebuild` (last rebuild time), `POST` (rebuild, local only); signed-in members only.
+- Docs: how-we-count.md, "How fresh the numbers are".
+- **Tests:** rollup tests 10 (1 new: rolling runs mark reports fresh, backfills don't). End-to-end on production builds, 16 checks in both modes: events not counted before a rebuild; deployed mode shows the next update, no button, POST refused, and the page picks up a cron rebuild by itself (page views 0 → 3 without reload); local mode's Rebuild now gives page views 3 and visitors 2, keeps the filters in the URL, says "just now"; no sideways scroll at 390px. Screenshots reviewed (dark, light, phone). Lint and build clean. Test data removed.
+
 ### 2026-12-06: Consent banner
 
 **Done**

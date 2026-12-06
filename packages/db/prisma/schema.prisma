@@ -371,3 +371,13 @@ model IngestRejection {
   @@index([hour])
   @@map("ingest_rejection")
 }
+
+/// When reports were last rebuilt (one row, id "stats"). Written by every
+/// rollup whose range reaches the present, so the dashboard can say how fresh
+/// the numbers are. Backfills of past days don't touch it.
+model RollupState {
+  id        String   @id
+  rebuiltAt DateTime @db.Timestamptz(3)
+
+  @@map("rollup_state")
+}
