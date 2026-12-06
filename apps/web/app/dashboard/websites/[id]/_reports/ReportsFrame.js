@@ -13,15 +13,17 @@ const ENVIRONMENTS = [
 /**
  * The filter row (date range, environment) and the reports it scopes. Filters
  * live in the URL. While new numbers load, the old ones stay in place, dimmed.
+ * Used by Reports and Events.
  */
-export default function ReportsFrame({ basePath, presets, preset, first, last, today, env, children }) {
+export default function ReportsFrame({ basePath, presets, preset, first, last, today, env, extra = {}, children }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [customOpen, setCustomOpen] = useState(preset === "custom");
   const rangeParams = preset === "custom" ? { from: first, to: last } : { range: preset };
 
   function go(params) {
-    startTransition(() => router.push(`${basePath}?${new URLSearchParams(params)}`, { scroll: false }));
+    // `extra` keeps page-specific params (e.g. the selected event) across filter changes.
+    startTransition(() => router.push(`${basePath}?${new URLSearchParams({ ...params, ...extra })}`, { scroll: false }));
   }
 
   function applyCustom(event) {

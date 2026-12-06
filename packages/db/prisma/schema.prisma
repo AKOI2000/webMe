@@ -143,6 +143,7 @@ model Website {
   events           Event[]
   visitSessions    VisitSession[]
   statsHourly      StatsHourly[]
+  rejections       IngestRejection[]
 
   // One entry per domain per workspace.
   @@unique([workspaceId, domain])
@@ -335,4 +336,38 @@ model StatsHourly {
   @@id([websiteId, environment, hour, dimension, value])
   @@index([hour])
   @@map("stats_hourly")
+}
+
+enum RejectionReason {
+  /// The key is fine but the event doesn't match the schema.
+  invalid_event
+  /// Production key used from a hostname not on the website's list.
+  domain_not_allowed
+  revoked_key
+  /// The user agent looks like a bot or crawler (headless browsers included).
+  bot
+}
+
+/// Events the ingestion Worker turned away, counted per website, hour, reason
+/// and detail (the hostname, or the first validation error). Shown on the
+/// website's Debug page so a developer can see why nothing arrives. Unknown
+/// keys can't be tied to a website and aren't recorded. Kept 30 days.
+/// No visitor data: no IP, no user agent, no URL beyond the hostname.
+model IngestRejection {
+  websiteId   String
+  website     Website         @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  environment EnvironmentKind
+  /// Start of the UTC hour.
+  hour        DateTime        @db.Timestamptz(3)
+  reason      RejectionReason
+  /// Hostname for domain_not_allowed, the first error for invalid_event, "" otherwise.
+  detail      String
+  count       Int
+  lastAt      DateTime        @db.Timestamptz(3)
+  /// The message the Worker sent back, so the dashboard says exactly what the browser saw.
+  message     String
+
+  @@id([websiteId, environment, hour, reason, detail])
+  @@index([hour])
+  @@map("ingest_rejection")
 }

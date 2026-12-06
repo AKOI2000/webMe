@@ -73,9 +73,9 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 ## Phase 6: Developer tools
 - [x] Installation guide: copy-ready snippets (HTML, Next.js) with the site key filled in, on the website page
 - [x] Setup status ("Waiting for your first visit", refreshes itself when it arrives)
-- [ ] Live debug view for incoming events
-- [ ] Event explorer with property breakdowns
-- [ ] Ingestion error log per site
+- [x] Live debug view for incoming events (Debug page: last 24h, debug or all, by environment, every field)
+- [x] Event explorer with property breakdowns (Events page)
+- [x] Ingestion error log per site ("Turned away" on the Debug page, recorded by the Worker)
 
 ## Phase 7: Hardening
 - [ ] 30-day retention job (drop old partitions)

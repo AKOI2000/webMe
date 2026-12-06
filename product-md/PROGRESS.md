@@ -47,6 +47,19 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Phase 6: developer tools
+
+**Done**
+- **Debug page** (new section under each website): incoming events from the last 24 hours, newest first, polled every 3 seconds while the tab is visible. Debug events or all, both environments or one, pause/resume. Open any row for every stored field: page, referrer, campaign, short visitor ID, country, device, browser, OS, properties, and whether it counts in reports.
+- **Turned away** (on the Debug page): the Worker now records rejections it can tie to a website (domain not allowed, with the hostname; revoked key; invalid event, with the first validation error; filtered as a bot) in `ingest_rejection`, counted per hour, reason and detail, after the response (`waitUntil`) so it never slows or breaks ingestion. Listed with the exact message the browser got. No visitor data stored; 30-day cleanup in the daily cron.
+- **Events page:** custom events in the selected range with count and unique visitors; pick one to see each property's top values (with "(not set)" for events without it). Same filters as reports; the selected event survives range changes.
+- Sections are now Reports, Events, Debug, Install, Settings.
+- **Tests:** Worker 14 (5 new for rejections). End-to-end with the local Worker and the production dashboard, 18 checks: empty states; real events sent to the Worker (debug page view and custom event with properties, a normal page view, a disallowed domain twice, a bot, an invalid event) get 202/403/400 as expected; the stream updates without reloading and shows only debug events; Turned away lists all three reasons with hostname, field and counts; event details show properties; All / Production filters; debug events stay out of the rollups; the explorer's plan breakdown equals a direct database count; the selected event survives a range change; no sideways scroll at 390px. Screenshots reviewed (light, dark, mobile); the mobile Turned away table was fixed after review. All 53 unit tests pass, lint clean. Test data removed.
+
+**Suggestions for next step**
+- **Deploy** (Phase 7 hardening can follow): Cloudflare login, create the queues, set the Worker's `DATABASE_URL` secret, deploy the dashboard, pick the ingest domain (and set `INGEST_URL`), production OAuth callbacks.
+- Raw event retention (delete after `retentionDays`) is still to build; it belongs with deploy.
+
 ### 2026-12-06: Phase 5: reports
 
 **Done**

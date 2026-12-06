@@ -1,17 +1,19 @@
 import Link from "next/link";
-import { ChartColumn, Clock, Code, Globe, Settings } from "lucide-react";
+import { Bug, ChartColumn, Clock, Code, Globe, MousePointerClick, Settings } from "lucide-react";
 import Breadcrumbs from "../Breadcrumbs";
 import styles from "../websites.module.scss";
 
 const SECTIONS = [
   { id: "reports", label: "Reports", path: "", Icon: ChartColumn },
+  { id: "events", label: "Events", path: "/events", Icon: MousePointerClick },
+  { id: "debug", label: "Debug", path: "/debug", Icon: Bug },
   { id: "install", label: "Install", path: "/install", Icon: Code },
   { id: "settings", label: "Settings", path: "/settings", Icon: Settings },
 ];
 
 /**
  * Title, domain, timezone and the website's sections. Shared by its screens.
- * @param {{ website: { id: string, name: string, domain: string, timezone: string }, current: "reports" | "install" | "settings" }} props
+ * @param {{ website: { id: string, name: string, domain: string, timezone: string }, current: "reports" | "events" | "debug" | "install" | "settings" }} props
  */
 export default function WebsiteHeader({ website, current }) {
   const base = `/dashboard/websites/${website.id}`;

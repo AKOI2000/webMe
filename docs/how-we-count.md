@@ -152,3 +152,9 @@ Each session gets **one** source, taken from its first page view, using the firs
 - Each headline number is compared with the period just before, of the same length. A range that runs to now (today, the last 7 days…) is compared with the same elapsed time: today until 14:00 against yesterday until 14:00.
 - Bounce rate changes are shown in percentage points; other metrics in percent.
 - On the chart, the hour or day that is still in progress is drawn faded and labelled "so far".
+
+## Debugging: what developers can see
+
+- **Debug events** (`data-debug` / `debug: true`) are stored like any other event but never counted. The website's Debug page lists the last 24 hours of them as they arrive.
+- **Turned away:** when the ingestion endpoint refuses events it can tie to a website (domain not allowed, revoked key, invalid event, filtered as a bot), it adds them to an hourly count with the reason, the hostname or the first validation error, and the message it sent back. Nothing about the visitor is kept: no IP, no user agent, no page beyond the hostname. Counts are deleted after 30 days. Events with an unknown key belong to no website and aren't recorded.
+- **Event properties** in the event explorer come from raw events, so they're available for the website's retention period.

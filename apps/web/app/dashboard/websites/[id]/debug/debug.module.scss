@@ -1,0 +1,371 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// Debug page: the incoming-event stream and the turned-away log.
+// Tokens from styles/globals.scss.
+
+.srOnly {
+  @include sr-only;
+}
+
+.intro p {
+  max-width: 72ch;
+}
+
+.inline {
+  padding: 1px 5px;
+  border-radius: var(--radius-chip);
+  background: var(--surface-sunken);
+  font-family: var(--font-code);
+  font-size: 0.9em;
+}
+
+.panel {
+  @include panel;
+  min-width: 0;
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  @include respond(sm) {
+    padding: var(--space-4);
+  }
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-4);
+}
+
+.title {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.hint {
+  max-width: 64ch;
+  margin-top: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+
+.segment {
+  height: 28px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  @include pressable;
+  @include focus-ring(1px);
+
+  &[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--foreground);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 40px;
+  }
+
+  @include respond(sm) {
+    padding: 0 var(--space-2);
+  }
+}
+
+.pause {
+  @include button-base(34px);
+}
+
+// ───────── Stream: one row per event, open it for every field ─────────
+
+$columns: 92px minmax(0, 1.1fr) minmax(0, 1.4fr) 112px minmax(0, 1fr);
+
+.stream {
+  list-style: none;
+  font-size: var(--text-sm);
+}
+
+.streamHead,
+.event summary {
+  display: grid;
+  grid-template-columns: $columns;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2);
+
+  @include respond(md) {
+    grid-template-columns: 76px minmax(0, 1fr) minmax(0, 1fr);
+
+    > :nth-child(4),
+    > :nth-child(5) {
+      display: none;
+    }
+  }
+}
+
+.streamHead {
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.event {
+  border-bottom: 1px solid var(--border);
+  transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  summary {
+    list-style: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    @include focus-ring(-2px);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        background: var(--surface-sunken);
+      }
+    }
+  }
+
+  details[open] summary {
+    background: var(--surface-sunken);
+  }
+
+  summary > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.what {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  code {
+    font-family: var(--font-code);
+    font-size: 0.92em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.flag {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: var(--radius-chip);
+  background: var(--accent-soft);
+  color: var(--foreground);
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.page {
+  color: var(--ink-2);
+}
+
+.env {
+  color: var(--muted);
+
+  &[data-kind="production"] {
+    color: var(--foreground);
+  }
+}
+
+.browser {
+  color: var(--muted);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-6);
+  padding: var(--space-3) var(--space-2) var(--space-4);
+
+  @include respond(sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.field,
+.propsField {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-3);
+
+  dt {
+    color: var(--muted);
+  }
+
+  dd {
+    overflow-wrap: anywhere;
+  }
+}
+
+.propsField {
+  grid-column: 1 / -1;
+
+  pre {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius);
+    background: var(--surface-sunken);
+    font-family: var(--font-code);
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.empty {
+  padding: var(--space-4) var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+// ───────── Turned away ─────────
+
+.rejections {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+
+  thead th {
+    padding: 0 var(--space-2) var(--space-2);
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tbody th,
+  tbody td {
+    padding: var(--space-3) var(--space-2);
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  tbody th {
+    font-weight: 400;
+
+    strong {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+      font-weight: 600;
+    }
+
+    code {
+      padding: 1px 6px;
+      border-radius: var(--radius-chip);
+      background: var(--surface-sunken);
+      font-family: var(--font-code);
+      font-size: 0.9em;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+
+    span {
+      display: block;
+      max-width: 60ch;
+      margin-top: var(--space-1);
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  }
+
+  @include respond(sm) {
+    table-layout: fixed;
+
+    thead th:nth-child(2),
+    tbody td:nth-child(2) {
+      display: none;
+    }
+
+    // Narrow, wrapping number columns so the reason gets the width.
+    thead th:nth-child(3) {
+      width: 56px;
+    }
+
+    thead th:nth-child(4) {
+      width: 72px;
+    }
+
+    .when {
+      white-space: normal;
+    }
+  }
+}
+
+.count {
+  font-variant-numeric: tabular-nums;
+}
+
+.when {
+  color: var(--muted);
+  white-space: nowrap;
+}
