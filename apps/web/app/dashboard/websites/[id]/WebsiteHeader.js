@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bug, ChartColumn, Clock, Code, Globe, MousePointerClick, Settings } from "lucide-react";
+import { Bug, ChartColumn, Clock, Code, Globe, KeyRound, MousePointerClick, Settings } from "lucide-react";
 import Breadcrumbs from "../Breadcrumbs";
 import styles from "../websites.module.scss";
 
@@ -8,12 +8,13 @@ const SECTIONS = [
   { id: "events", label: "Events", path: "/events", Icon: MousePointerClick },
   { id: "debug", label: "Debug", path: "/debug", Icon: Bug },
   { id: "install", label: "Install", path: "/install", Icon: Code },
+  { id: "api", label: "API", path: "/api", Icon: KeyRound },
   { id: "settings", label: "Settings", path: "/settings", Icon: Settings },
 ];
 
 /**
  * Title, domain, timezone and the website's sections. Shared by its screens.
- * @param {{ website: { id: string, name: string, domain: string, timezone: string }, current: "reports" | "events" | "debug" | "install" | "settings" }} props
+ * @param {{ website: { id: string, name: string, domain: string, timezone: string }, current: "reports" | "events" | "debug" | "install" | "api" | "settings" }} props
  */
 export default function WebsiteHeader({ website, current }) {
   const base = `/dashboard/websites/${website.id}`;

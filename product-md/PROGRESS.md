@@ -47,6 +47,21 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Stats API
+
+**Done**
+- **Secret API keys per website** on a new **API** page (in the website's sections, between Install and Settings): name a key, create it, copy it from a highlighted panel that says it won't be shown again. Listed by name with its first characters (`sk_AbCdEf…`), created and last-used times. Revoke asks first and takes effect at once. Up to 10 active keys per website. Only a SHA-256 hash is stored (`api_key`, migration `20261206170000_stats_api_keys`, applied to Neon).
+- **Endpoints** under `/api/v1` (GET, `Authorization: Bearer sk_…`; the key picks the website): `/stats` (with the previous period), `/timeseries` (hour or day, local dates, zeros filled, current bucket marked partial), `/breakdown/<dimension>` (11 dimensions, `limit`), `/realtime`, `/events`, `/events/<name>/properties`. Same queries as the dashboard, so the numbers match. Filters: `range`, `from`/`to`, `env`, plus `limit` and `interval`.
+- **Strict and explanatory:** unknown parameters, bad dates, mixed range/from, and too-long hourly ranges get 400 with a message saying what to fix; a `pk_` site key gets "that's a public key"; unknown dimensions list the valid ones.
+- **Servers only:** requests carrying `Origin` or `Sec-Fetch-Site` (every browser) get 403, so keys don't end up in page source. No CORS headers.
+- **Rate limit:** 120 requests a minute per key, counted in Postgres (`api_rate_limit`, old windows cleaned up as it goes), with X-RateLimit headers and 429 + Retry-After.
+- **Docs:** on the API page (curl and Next.js server-component examples with the real base URL, endpoints, parameters, an example answer, limits and errors) and in [docs/stats-api.md](../docs/stats-api.md).
+- **Tests:** end-to-end on a production build with 30 days of demo data, 44 checks: nav, empty state, name required, key shown once and focused, only the start listed, only the hash stored, gone after reload; 401s (none, public key, unknown key, revoked), 403 for an Origin header and for a real in-page fetch; `/stats` visitors and page views equal the dashboard tiles (1,774 and 5,619); production empty while demo data is development; timeseries sums to stats, 30 daily rows, last partial, 24 local hourly rows for yesterday; breakdown limit/sorting, top page equals the database; countries, realtime, events, properties; parameter errors; 429 after 120 requests; last used shown; revoke confirm and focus. Light, dark and phone screenshots reviewed. Lint and build clean. Test data removed.
+
+**Suggestions for next step**
+- **Deploy** (Cloudflare queues, Worker `DATABASE_URL` secret, dashboard hosting, ingest domain and `INGEST_URL`, production OAuth). The API's base URL comes from `BETTER_AUTH_URL`, so it's right once the dashboard has its domain.
+- Later for the API: an npm client (`@whoslooking/api`) and filters by page or source.
+
 ### 2026-12-06: Report freshness and "Rebuild now"
 
 Alausa noticed "Right now" showed a visit while the overview didn't. Cause: the overview comes from rollups rebuilt by the Worker's 10-minute cron, which doesn't run under `wrangler dev`.

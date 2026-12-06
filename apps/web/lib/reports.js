@@ -12,6 +12,11 @@ import { prisma } from "@whoslooking/db";
 const q = (text, ...params) => prisma.$queryRawUnsafe(text, ...params.map((p) => (p instanceof Date ? p.toISOString() : p)));
 const ENV = `$2::"EnvironmentKind"`;
 const TOP = 10;
+/** A LIMIT is interpolated, so it must be a small positive integer. */
+const int = (n) => {
+  if (!Number.isInteger(n) || n < 1 || n > 1000) throw new Error(`reports: bad limit ${n}`);
+  return n;
+};
 
 /** When each environment last received an event (debug included): drives the setup state. */
 export async function getEventStatus(websiteId) {
@@ -83,13 +88,13 @@ export async function getSeries(websiteId, env, range, timeZone) {
 }
 
 /** Top values of a stats_hourly dimension, by one of its columns. */
-function topStats(websiteId, env, range, dimension, column) {
+function topStats(websiteId, env, range, dimension, column, limit = TOP) {
   return q(
     `SELECT value AS label, sum("${column}")::float8 AS value
      FROM stats_hourly
      WHERE "websiteId" = $1 AND environment = ${ENV} AND dimension = $5::"StatsDimension" AND hour >= $3::timestamptz AND hour < $4::timestamptz
      GROUP BY 1 HAVING sum("${column}") > 0
-     ORDER BY 2 DESC, 1 LIMIT ${TOP}`,
+     ORDER BY 2 DESC, 1 LIMIT ${int(limit)}`,
     websiteId, env, range.from, range.to, dimension
   );
 }
@@ -107,14 +112,14 @@ const SESSION_COLUMNS = {
 };
 
 /** Top values of a session attribute, by unique visitors. */
-function topVisitors(websiteId, env, range, key, { skipEmpty = false } = {}) {
+function topVisitors(websiteId, env, range, key, { skipEmpty = false, limit = TOP } = {}) {
   const column = SESSION_COLUMNS[key];
   return q(
     `SELECT coalesce(${column}, '') AS label, count(DISTINCT "visitorId")::float8 AS value
      FROM visit_session
      WHERE "websiteId" = $1 AND environment = ${ENV} AND "startedAt" >= $3::timestamptz AND "startedAt" < $4::timestamptz
        ${skipEmpty ? `AND coalesce(${column}, '') <> ''` : ""}
-     GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ${TOP}`,
+     GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ${int(limit)}`,
     websiteId, env, range.from, range.to
   );
 }
@@ -138,10 +143,29 @@ export async function getBreakdowns(websiteId, env, range) {
 }
 
 /**
+ * One breakdown, by name, for the stats API. Each has the metric it's ranked by:
+ * page views for pages, visits for entry and exit pages, event count for
+ * custom events, unique visitors for everything about the visit.
+ */
+export const BREAKDOWNS = {
+  pages: { metric: "pageviews", get: (w, e, r, limit) => topStats(w, e, r, "page", "pageviews", limit) },
+  "entry-pages": { metric: "visits", get: (w, e, r, limit) => topStats(w, e, r, "page", "entries", limit) },
+  "exit-pages": { metric: "visits", get: (w, e, r, limit) => topStats(w, e, r, "page", "exits", limit) },
+  sources: { metric: "visitors", get: (w, e, r, limit) => topVisitors(w, e, r, "source", { limit }) },
+  "utm-mediums": { metric: "visitors", get: (w, e, r, limit) => topVisitors(w, e, r, "medium", { skipEmpty: true, limit }) },
+  "utm-campaigns": { metric: "visitors", get: (w, e, r, limit) => topVisitors(w, e, r, "campaign", { skipEmpty: true, limit }) },
+  countries: { metric: "visitors", get: (w, e, r, limit) => topVisitors(w, e, r, "country", { limit }) },
+  devices: { metric: "visitors", get: (w, e, r, limit) => topVisitors(w, e, r, "device", { limit }) },
+  browsers: { metric: "visitors", get: (w, e, r, limit) => topVisitors(w, e, r, "browser", { limit }) },
+  "operating-systems": { metric: "visitors", get: (w, e, r, limit) => topVisitors(w, e, r, "os", { limit }) },
+  events: { metric: "count", get: (w, e, r, limit) => topStats(w, e, r, "event", "customEvents", limit) },
+};
+
+/**
  * Real-time, from raw events (debug excluded): visitors in the last 5 minutes
  * and the pages they've viewed in the last 30.
  */
-export async function getLive(websiteId, env) {
+export async function getLive(websiteId, env, { pages: pageLimit = 5 } = {}) {
   const [[now], pages, status] = await Promise.all([
     q(
       `SELECT count(DISTINCT "visitorId")::int AS visitors FROM event
@@ -152,7 +176,7 @@ export async function getLive(websiteId, env) {
       `SELECT path AS label, count(*)::int AS value FROM event
        WHERE "websiteId" = $1 AND environment = ${ENV} AND NOT debug AND type = 'pageview'
          AND "receivedAt" >= now() - interval '30 minutes'
-       GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 5`,
+       GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ${int(pageLimit)}`,
       websiteId, env
     ),
     getEventStatus(websiteId),

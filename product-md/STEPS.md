@@ -80,7 +80,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 ## MVP additions (requested after Phase 6)
 - [x] Consent banner: `data-consent="banner"`, asks once, remembered, Do Not Track never asked, `showConsent()` to reopen; install-guide switch
 - [x] Report freshness: "Updated x min ago, next in y", self-refresh after the cron, "Rebuild now" locally
-- [ ] Stats API: read-only secret keys per website, `/api/v1` stats/timeseries/breakdown/realtime/event properties, docs page
+- [x] Stats API: read-only secret keys per website, `/api/v1` stats/timeseries/breakdown/realtime/event properties, docs page
 
 ## Phase 7: Hardening
 - [ ] 30-day retention job (drop old partitions)

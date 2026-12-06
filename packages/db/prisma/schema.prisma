@@ -144,6 +144,7 @@ model Website {
   visitSessions    VisitSession[]
   statsHourly      StatsHourly[]
   rejections       IngestRejection[]
+  apiKeys          ApiKey[]
 
   // One entry per domain per workspace.
   @@unique([workspaceId, domain])
@@ -380,4 +381,42 @@ model RollupState {
   rebuiltAt DateTime @db.Timestamptz(3)
 
   @@map("rollup_state")
+}
+
+// ───────────────────────── Stats API ─────────────────────────
+
+/// Secret, read-only key for the stats API (/api/v1), scoped to one website.
+/// Only a SHA-256 hash is stored: the key is shown once, when it's created.
+model ApiKey {
+  id         String         @id @default(cuid())
+  websiteId  String
+  website    Website        @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  /// Chosen by the user, e.g. "Marketing site".
+  name       String
+  /// The key's first characters ("sk_AbCdEf"), to tell keys apart in the list.
+  start      String
+  /// sha256(key), hex.
+  hash       String         @unique
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  /// Updated at most once a minute.
+  lastUsedAt DateTime?      @db.Timestamptz(3)
+  revokedAt  DateTime?      @db.Timestamptz(3)
+  rateLimits ApiRateLimit[]
+
+  @@index([websiteId])
+  @@map("api_key")
+}
+
+/// Requests per key per minute, for the stats API's rate limit. Rows older
+/// than an hour are deleted as new ones are written.
+model ApiRateLimit {
+  keyId  String
+  key    ApiKey   @relation(fields: [keyId], references: [id], onDelete: Cascade)
+  /// Start of the UTC minute.
+  window DateTime @db.Timestamptz(3)
+  count  Int
+
+  @@id([keyId, window])
+  @@index([window])
+  @@map("api_rate_limit")
 }

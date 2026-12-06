@@ -1,0 +1,231 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// API page: secret keys (create, show once, list, revoke) and the reference.
+// Shared pieces (ledger, key well, code panels, fields) come from websites.module.scss.
+
+.keys {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+// The one moment the full key exists on screen: framed in the selection colour.
+.reveal {
+  @include panel;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-color: color-mix(in oklab, var(--accent) 55%, var(--border));
+  background: color-mix(in oklab, var(--accent-soft) 60%, var(--surface));
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  @include respond(sm) {
+    padding: var(--space-4);
+  }
+}
+
+.revealTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-weight: 600;
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    color: var(--accent);
+  }
+}
+
+.empty {
+  @include panel;
+  padding: var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.keyItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-4) var(--space-6);
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  @include respond(sm) {
+    padding: var(--space-4);
+  }
+}
+
+.keyInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.keyName {
+  font-size: var(--text-md);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.keyMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.revoke,
+.cancel {
+  @include button-base(34px);
+}
+
+.revoke {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: color-mix(in oklab, var(--danger) 50%, var(--border));
+      color: var(--danger);
+    }
+  }
+}
+
+.revokeConfirm {
+  @include button-danger(34px);
+  padding: 0 var(--space-3);
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.confirmText {
+  margin-right: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.create {
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.createRow {
+  display: flex;
+  gap: var(--space-2);
+
+  > input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  @include respond(sm) {
+    flex-direction: column;
+
+    > button {
+      align-self: flex-start;
+    }
+  }
+}
+
+// ───────── Reference ─────────
+
+.reference {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-4);
+
+  @include respond(mdxl) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.refBlock {
+  @include panel;
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+
+  @include respond(sm) {
+    padding: var(--space-4);
+  }
+}
+
+.refTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.defs {
+  display: flex;
+  flex-direction: column;
+}
+
+.def {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  dt code {
+    color: var(--cool);
+    font-family: var(--font-code);
+    font-size: 0.95em;
+    overflow-wrap: anywhere;
+  }
+
+  dd {
+    color: var(--ink-2);
+  }
+
+  @include respond(sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  max-width: 80ch;
+}

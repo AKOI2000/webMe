@@ -57,6 +57,17 @@ export function getCustomEvents(websiteId, env, range) {
   );
 }
 
+/** How many times one custom event was sent in the range (debug excluded). */
+export async function countEvent(websiteId, env, range, name) {
+  const [row] = await q(
+    `SELECT count(*)::float8 AS n FROM event
+     WHERE "websiteId" = $1 AND environment = $2::"EnvironmentKind" AND type = 'custom' AND NOT debug
+       AND name = $5 AND "receivedAt" >= $3::timestamptz AND "receivedAt" < $4::timestamptz`,
+    websiteId, env, range.from, range.to, name
+  );
+  return row.n;
+}
+
 /**
  * One custom event's properties: for each key, how often it was set and its
  * top values. Events without the key are counted as "(not set)".
