@@ -1,4 +1,6 @@
-// Batched insert of enriched events into the `event` table.
+// Batched insert of enriched events into the `event` table, and the monthly
+// usage count that goes with it (same transaction: a retried batch is either
+// fully stored and counted, or neither).
 
 const COLUMNS = [
   ["websiteId", ""],
@@ -34,12 +36,12 @@ const COLUMNS = [
 const ROWS_PER_STATEMENT = 1000;
 
 /**
- * @param {(text: string, params: unknown[]) => Promise<any[]>} query
+ * The INSERT statements for these rows, 1,000 rows each.
  * @param {Record<string, unknown>[]} rows  enriched events (see index.js toRow)
- * @returns {Promise<number>} rows inserted
+ * @returns {{ text: string, params: unknown[] }[]}
  */
-export async function insertEvents(query, rows) {
-  let inserted = 0;
+export function insertStatements(rows) {
+  const statements = [];
   for (let start = 0; start < rows.length; start += ROWS_PER_STATEMENT) {
     const chunk = rows.slice(start, start + ROWS_PER_STATEMENT);
     const params = [];
@@ -52,8 +54,40 @@ export async function insertEvents(query, rows) {
       return `(${placeholders.join(", ")})`;
     });
     const columnList = COLUMNS.map(([column]) => `"${column}"`).join(", ");
-    await query(`INSERT INTO event (${columnList}) VALUES ${tuples.join(", ")}`, params);
-    inserted += chunk.length;
+    statements.push({ text: `INSERT INTO event (${columnList}) VALUES ${tuples.join(", ")}`, params });
   }
-  return inserted;
+  return statements;
+}
+
+/**
+ * Add these rows to their workspaces' monthly usage (UTC month of receivedAt).
+ * @param {Record<string, unknown>[]} rows
+ */
+export function usageStatement(rows) {
+  const counts = new Map();
+  for (const row of rows) {
+    const key = `${row.websiteId}|${String(row.receivedAt).slice(0, 7)}-01`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const entries = [...counts].map(([key, n]) => [...key.split("|"), n]);
+  return {
+    text: `INSERT INTO usage_monthly ("workspaceId", month, events)
+           SELECT w."workspaceId", c.month, sum(c.n)::int
+           FROM unnest($1::text[], $2::date[], $3::int[]) AS c (website_id, month, n)
+           JOIN website w ON w.id = c.website_id
+           GROUP BY 1, 2
+           ON CONFLICT ("workspaceId", month) DO UPDATE
+             SET events = usage_monthly.events + excluded.events, "updatedAt" = now()`,
+    params: [entries.map((e) => e[0]), entries.map((e) => e[1]), entries.map((e) => e[2])],
+  };
+}
+
+/**
+ * Insert and count, one statement at a time (for tests and simple callers).
+ * The queue consumer runs the same statements in one transaction.
+ * @param {(text: string, params: unknown[]) => Promise<any[]>} query
+ */
+export async function insertEvents(query, rows) {
+  for (const { text, params } of [...insertStatements(rows), usageStatement(rows)]) await query(text, params);
+  return rows.length;
 }

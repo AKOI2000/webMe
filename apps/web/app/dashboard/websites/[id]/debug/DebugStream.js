@@ -13,6 +13,7 @@ const REASONS = {
   invalid_event: "Invalid event",
   bot: "Filtered as a bot",
   rate_limited: "Rate limited",
+  over_limit: "Monthly limit reached",
 };
 
 const time = (iso) => new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });

@@ -176,3 +176,10 @@ Each session gets **one** source, taken from its first page view, using the firs
 - **What needs raw events:** the event explorer's property breakdowns, the Events list, the Debug page and Right now. For dates older than the retention period these show nothing, while Reports still do.
 - **Salts:** deleted after 48 hours. **Turned-away counts:** 30 days.
 - Deleting a website deletes all of it at once: raw events, aggregates, keys and settings.
+
+## Usage limits
+
+- Each workspace can store **100,000 events a month** on the free plan (UTC months), across all its websites and both environments, debug events included: they're stored like any other.
+- Events are counted as they're stored, in the same database transaction, so the count is exact.
+- From **80%**, every dashboard page shows a warning. At **100%**, the ingestion endpoint refuses new events for that workspace until the 1st of the next month (403 `usage_limit_reached`), and the Debug page lists them as "Monthly limit reached". The Worker checks usage at most once a minute, so a workspace can go slightly past its limit.
+- Websites: up to 5 per workspace.

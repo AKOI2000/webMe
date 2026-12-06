@@ -125,14 +125,18 @@ test("site lookups are cached, misses too", async () => {
   assert.equal(calls, 3, "unknown key cached");
 });
 
-test("batched insert builds one statement per 1000 rows", async () => {
+test("batched insert: one statement per 1000 rows, then the monthly usage count", async () => {
   const statements = [];
   const query = async (text, params) => statements.push({ text, params });
-  const row = { websiteId: "w1", environment: "production", type: "custom", props: { plan: "pro" }, debug: false };
-  assert.equal(await insertEvents(query, Array(1001).fill(row)), 1001);
-  assert.equal(statements.length, 2);
+  const row = { websiteId: "w1", environment: "production", receivedAt: "2026-12-06T10:00:00.000Z", type: "custom", props: { plan: "pro" }, debug: false };
+  const rows = [...Array(1001).fill(row), { ...row, websiteId: "w2" }, { ...row, receivedAt: "2027-01-01T00:00:01.000Z" }];
+  assert.equal(await insertEvents(query, rows), 1003);
+  assert.equal(statements.length, 3);
+  const usage = statements[2];
+  assert.ok(usage.text.includes("usage_monthly"));
+  assert.deepEqual(usage.params, [["w1", "w2", "w1"], ["2026-12-01", "2026-12-01", "2027-01-01"], [1001, 1, 1]], "grouped by website and UTC month");
   assert.equal(statements[0].params.length, 27 * 1000);
-  assert.equal(statements[1].params.length, 27);
+  assert.equal(statements[1].params.length, 27 * 3);
   assert.ok(statements[1].text.includes('$26::jsonb'));
   assert.equal(statements[1].params[25], '{"plan":"pro"}');
   assert.equal(statements[1].params[3], null, "missing values become null");
@@ -151,4 +155,22 @@ test("rate limits: allowed() follows the binding and fails open", async () => {
   console.error = () => {};
   assert.equal(await allowed({ limit: async () => { throw new Error("down"); } }, "a"), true, "binding error: allowed");
   console.error = errors;
+});
+
+test("monthly limit: checked against usage_monthly, cached a minute, new month starts fresh", async () => {
+  const { overMonthlyLimit, clearUsageCache, nextMonthLabel } = await import("../src/limits.js");
+  clearUsageCache();
+  let events = 99_999;
+  const calls = [];
+  const query = async (text, params) => (calls.push(params), [{ events }]);
+  const site = { workspaceId: "ws1", monthlyEventLimit: 100_000 };
+  const t = Date.parse("2026-12-20T12:00:00Z");
+  assert.equal(await overMonthlyLimit(query, site, t), false);
+  events = 100_000;
+  assert.equal(await overMonthlyLimit(query, site, t + 30_000), false, "cached for a minute");
+  assert.equal(await overMonthlyLimit(query, site, t + 61_000), true, "limit reached");
+  assert.deepEqual(calls.at(-1), ["ws1", "2026-12-01"]);
+  events = 0;
+  assert.equal(await overMonthlyLimit(query, site, Date.parse("2027-01-01T00:00:05Z")), false, "a new month re-reads at once");
+  assert.equal(nextMonthLabel(t), "1 January");
 });

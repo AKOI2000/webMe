@@ -103,6 +103,10 @@ model Workspace {
   updatedAt   DateTime     @updatedAt
   memberships Membership[]
   websites    Website[]
+  /// Events a month across the workspace's websites (all environments, debug
+  /// included). The Worker refuses events past it until the next UTC month.
+  monthlyEventLimit Int            @default(100000)
+  usage             UsageMonthly[]
 
   @@map("workspace")
 }
@@ -348,6 +352,8 @@ enum RejectionReason {
   /// The user agent looks like a bot or crawler (headless browsers included).
   bot
   rate_limited
+  /// The workspace used its monthly event allowance.
+  over_limit
 }
 
 /// Events the ingestion Worker turned away, counted per website, hour, reason
@@ -420,4 +426,18 @@ model ApiRateLimit {
   @@id([keyId, window])
   @@index([window])
   @@map("api_rate_limit")
+}
+
+/// Events stored per workspace per UTC month, counted by the Worker in the
+/// same transaction that inserts them (so queue retries can't double count).
+model UsageMonthly {
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  /// First day of the UTC month.
+  month       DateTime  @db.Date
+  events      Int
+  updatedAt   DateTime  @default(now()) @db.Timestamptz(3)
+
+  @@id([workspaceId, month])
+  @@map("usage_monthly")
 }

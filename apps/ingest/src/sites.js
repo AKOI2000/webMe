@@ -10,7 +10,7 @@ const cache = new Map();
 /**
  * @typedef {{ key: string, revoked: boolean, environment: "production"|"development",
  *   websiteId: string, domain: string, allowedHostnames: string[],
- *   keepQueryParams: string[], identifiedMode: boolean }} Site
+ *   keepQueryParams: string[], identifiedMode: boolean, workspaceId: string, monthlyEventLimit: number }} Site
  */
 
 /**
@@ -24,10 +24,12 @@ export async function lookupSite(query, key, now = Date.now()) {
 
   const rows = await query(
     `SELECT k."revokedAt" IS NOT NULL AS revoked, e.kind AS environment,
-            w.id AS "websiteId", w.domain, w."allowedHostnames", w."keepQueryParams", w."identifiedMode"
+            w.id AS "websiteId", w.domain, w."allowedHostnames", w."keepQueryParams", w."identifiedMode",
+            w."workspaceId", ws."monthlyEventLimit"
        FROM site_key k
        JOIN environment e ON e.id = k."environmentId"
        JOIN website w ON w.id = e."websiteId"
+       JOIN workspace ws ON ws.id = w."workspaceId"
       WHERE k.key = $1`,
     [key]
   );

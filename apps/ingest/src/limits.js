@@ -29,3 +29,40 @@ export async function allowed(limiter, key) {
     return true;
   }
 }
+
+// ───────── Monthly usage ─────────
+// The workspace's events this UTC month, cached a minute per isolate, so a
+// workspace can go slightly past its limit before the Worker notices.
+
+const USAGE_TTL_MS = 60_000;
+/** @type {Map<string, { events: number, month: string, expires: number }>} */
+const usageCache = new Map();
+
+/**
+ * Has this site's workspace used its monthly allowance?
+ * @param {(text: string, params: unknown[]) => Promise<any[]>} query
+ * @param {{ workspaceId: string, monthlyEventLimit: number }} site
+ */
+export async function overMonthlyLimit(query, site, now = Date.now()) {
+  const month = new Date(now).toISOString().slice(0, 7) + "-01";
+  let hit = usageCache.get(site.workspaceId);
+  if (!hit || hit.expires <= now || hit.month !== month) {
+    const rows = await query(`SELECT events FROM usage_monthly WHERE "workspaceId" = $1 AND month = $2::date`, [site.workspaceId, month]);
+    hit = { events: rows[0]?.events ?? 0, month, expires: now + USAGE_TTL_MS };
+    if (usageCache.size >= 5000) usageCache.delete(usageCache.keys().next().value);
+    usageCache.set(site.workspaceId, hit);
+  }
+  return hit.events >= site.monthlyEventLimit;
+}
+
+/** For tests. */
+export function clearUsageCache() {
+  usageCache.clear();
+}
+
+/** "1 January" for the message: when the allowance resets (UTC). */
+export function nextMonthLabel(now = Date.now()) {
+  const d = new Date(now);
+  const next = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1));
+  return next.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+}

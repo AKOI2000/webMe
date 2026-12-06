@@ -85,7 +85,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 ## Phase 7: Hardening
 - [x] 30-day retention job (daily batched delete of raw events past each website's `retentionDays` + 1 day; aggregates kept)
 - [x] Rate limiting + abuse protection for ingestion (per IP and per key at the edge, max 5 keys per request; auth endpoints done in Phase 1)
-- [ ] Usage limits (5 sites, 100k events/month) + warnings
+- [x] Usage limits (5 sites, 100k events/month per workspace, counted at insert, refused past it) + warnings (80% banner, meter)
 - [ ] Data deletion (site/workspace)
 - [ ] Email verification + password reset (email provider, e.g. Resend)
 - [ ] Load test ingestion; validate infra costs against free limits

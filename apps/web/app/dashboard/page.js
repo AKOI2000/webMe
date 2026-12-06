@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ChevronRight, CircleCheck, Globe, Plus } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { listWebsites } from "@/lib/websites";
+import { getUsageForUser } from "@/lib/usage";
+import UsageMeter from "./UsageMeter";
 import styles from "./dashboard.module.scss";
 
 export const metadata = { title: "Websites" };
@@ -19,7 +21,7 @@ export default function DashboardPage({ searchParams }) {
 
 async function DashboardContent({ searchParams }) {
   const [{ user }, query] = await Promise.all([requireSession(), searchParams]);
-  const websites = await listWebsites(user.id);
+  const [websites, usage] = await Promise.all([listWebsites(user.id), getUsageForUser(user.id)]);
 
   return (
     <>
@@ -40,6 +42,8 @@ async function DashboardContent({ searchParams }) {
           </Link>
         )}
       </header>
+
+      {websites.length > 0 && <UsageMeter usage={usage} />}
 
       {query?.deleted === "1" && (
         <p className={styles.notice} role="status">

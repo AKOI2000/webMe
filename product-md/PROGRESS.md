@@ -47,6 +47,16 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Phase 7.3: usage limits
+
+**Done**
+- **Counting:** the queue consumer now inserts events and adds them to `usage_monthly` (workspace × UTC month) in **one transaction**, so a retried batch can't be counted twice. Migration `20261206200000_usage_limits` (applied) also backfilled this month's count from stored events.
+- **Limit:** `workspace.monthlyEventLimit` (default 100,000; can be raised per workspace without a code change). All environments and debug events count. Past it, the Worker refuses events (403 `usage_limit_reached`, message says when it resets) and records them as "Monthly limit reached" on the Debug page (new `over_limit` reason). Usage is cached a minute per Worker isolate.
+- **Dashboard:** a meter on the websites list ("85,000 of 100,000 events in December · Resets 1 January", amber, red when reached; `role="meter"`). From 80% a banner shows under the top bar on every signed-in page; at 100% it turns red (`role="alert"`).
+- **Decision:** hard stop at 100% with warnings from 80%, rather than silently going over: predictable for a free plan. Email warnings come with step 7.5 (email).
+- Docs: how-we-count.md, "Usage limits".
+- **Tests:** Worker unit tests 16 (usage statement grouped by website and UTC month; limit check, its 1-minute cache and the month rollover). End-to-end with the local Worker and a production build: meter at 0, 3 real events counted exactly with the insert, warning banner and meter at 85% (also on website pages), refusal with 403 once the limit is reached, recorded on the Debug page, red banner, no sideways scroll at 390px. Screenshots reviewed (light, dark, phone). Test data removed.
+
 ### 2026-12-06: Phase 7.2: ingestion rate limits
 
 **Done**

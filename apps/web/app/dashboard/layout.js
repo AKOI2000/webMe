@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/session";
 import Logo from "./Logo";
 import NavLink from "./NavLink";
 import AccountMenu from "./AccountMenu";
+import UsageBanner from "./UsageBanner";
 import styles from "./shell.module.scss";
 
 // Shell for every signed-in screen: one top bar, then the page.
@@ -32,6 +33,9 @@ export default function DashboardLayout({ children }) {
           </Suspense>
         </div>
       </header>
+      <Suspense fallback={null}>
+        <UsageBanner />
+      </Suspense>
       {children}
     </div>
   );
