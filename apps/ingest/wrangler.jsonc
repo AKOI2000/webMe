@@ -19,6 +19,12 @@
     ]
   },
 
+  // Abuse protection (src/limits.js): requests per minute, counted at the edge.
+  "ratelimits": [
+    { "name": "IP_LIMITER", "namespace_id": "1001", "simple": { "limit": 600, "period": 60 } },
+    { "name": "KEY_LIMITER", "namespace_id": "1002", "simple": { "limit": 6000, "period": 60 } }
+  ],
+
   // Every 10 minutes: rollups (sessions, hourly stats).
   // Daily 00:15 UTC: old salts, old rejection counts, raw events past retention.
   "triggers": { "crons": ["*/10 * * * *", "15 0 * * *"] }

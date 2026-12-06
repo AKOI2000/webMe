@@ -165,7 +165,8 @@ Each session gets **one** source, taken from its first page view, using the firs
 ## Debugging: what developers can see
 
 - **Debug events** (`data-debug` / `debug: true`) are stored like any other event but never counted. The website's Debug page lists the last 24 hours of them as they arrive.
-- **Turned away:** when the ingestion endpoint refuses events it can tie to a website (domain not allowed, revoked key, invalid event, filtered as a bot), it adds them to an hourly count with the reason, the hostname or the first validation error, and the message it sent back. Nothing about the visitor is kept: no IP, no user agent, no page beyond the hostname. Counts are deleted after 30 days. Events with an unknown key belong to no website and aren't recorded.
+- **Turned away:** when the ingestion endpoint refuses events it can tie to a website (domain not allowed, revoked key, invalid event, filtered as a bot, rate limited), it adds them to an hourly count with the reason, the hostname or the first validation error, and the message it sent back. Nothing about the visitor is kept: no IP, no user agent, no page beyond the hostname. Counts are deleted after 30 days. Events with an unknown key belong to no website and aren't recorded.
+- **Rate limits:** the ingestion endpoint accepts up to 600 requests a minute from one IP address and 6,000 a minute for one site key (a request carries up to 50 events), and up to 5 site keys per request. Past that it answers 429 for a minute. Real sites stay far below; these stop floods, not traffic.
 - **Event properties** in the event explorer come from raw events, so they're available for the website's retention period.
 
 ## Retention: what's kept, and for how long

@@ -47,6 +47,15 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Phase 7.2: ingestion rate limits
+
+**Done**
+- Cloudflare rate-limit bindings on the Worker (`ratelimits` in wrangler.jsonc, `src/limits.js`): **600 requests a minute per IP**, checked before the body is read, and **6,000 a minute per site key**, checked after parsing. Past either: 429 with `Retry-After: 60`. Per-key refusals appear on the Debug page as "Rate limited" (new `rate_limited` reason, migration `20261206190000_rejection_rate_limited`, applied).
+- **Max 5 site keys per request** (400 `too_many_keys`): random-key floods can't turn into database lookups. Unknown keys were already cached as misses.
+- Both limiters **fail open**: a missing or failing binding never blocks analytics.
+- Existing protections, for the record: 64 KB body, 50 events per request, strict schema, bot filter, allowed domains, unknown-key cache, auth endpoints rate-limited (Phase 1), stats API 120/min per key.
+- **Tests:** unit test for `allowed()` (counts per key, fails open without a binding or on error). Real run on the local Worker with a low-limit config: 6 keys → 400; per key 5 × 202 then 429 with Retry-After; the refusals recorded as rate_limited; per IP, junk requests count too and get 429 before parsing. All 58 tests pass.
+
 ### 2026-12-06: Phase 7.1: retention
 
 **Done**

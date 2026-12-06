@@ -347,6 +347,7 @@ enum RejectionReason {
   revoked_key
   /// The user agent looks like a bot or crawler (headless browsers included).
   bot
+  rate_limited
 }
 
 /// Events the ingestion Worker turned away, counted per website, hour, reason

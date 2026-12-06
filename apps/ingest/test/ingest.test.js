@@ -137,3 +137,18 @@ test("batched insert builds one statement per 1000 rows", async () => {
   assert.equal(statements[1].params[25], '{"plan":"pro"}');
   assert.equal(statements[1].params[3], null, "missing values become null");
 });
+
+test("rate limits: allowed() follows the binding and fails open", async () => {
+  const { allowed } = await import("../src/limits.js");
+  const counts = new Map();
+  const limiter = { limit: async ({ key }) => ({ success: (counts.set(key, (counts.get(key) ?? 0) + 1).get(key)) <= 2 }) };
+  assert.equal(await allowed(limiter, "a"), true);
+  assert.equal(await allowed(limiter, "a"), true);
+  assert.equal(await allowed(limiter, "a"), false, "third in the window");
+  assert.equal(await allowed(limiter, "b"), true, "keys are counted apart");
+  assert.equal(await allowed(undefined, "a"), true, "no binding: allowed");
+  const errors = console.error;
+  console.error = () => {};
+  assert.equal(await allowed({ limit: async () => { throw new Error("down"); } }, "a"), true, "binding error: allowed");
+  console.error = errors;
+});
