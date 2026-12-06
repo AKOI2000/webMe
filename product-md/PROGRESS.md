@@ -5,6 +5,7 @@ Spec: [website-analytics-platform.md](./website-analytics-platform.md)
 
 Each entry records **what was done**, **what was decided**, and **suggestions for the next step**.
 Newest entries go at the top of the log section.
+Before deploying, work through [REMINDERS.md](./REMINDERS.md) (Resend domain, deploy steps, costs).
 
 ---
 
