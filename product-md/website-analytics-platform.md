@@ -105,7 +105,7 @@ The product is intended to be free to start with. A possible initial
 allowance discussed:
 
 -   Up to 5 websites
--   Up to 100,000 events per month
+-   Up to 50,000 events per month (lowered from 100,000 while running on free Cloudflare and Neon tiers)
 -   30-day event retention
 
 These are working limits, not final promises. Validate them against

@@ -181,7 +181,7 @@ Each session gets **one** source, taken from its first page view, using the firs
 
 ## Usage limits
 
-- Each workspace can store **100,000 events a month** on the free plan (UTC months), across all its websites and both environments, debug events included: they're stored like any other.
+- Each workspace can store **50,000 events a month** on the free plan (UTC months), across all its websites and both environments, debug events included: they're stored like any other.
 - Events are counted as they're stored, in the same database transaction, so the count is exact.
 - From **80%**, every dashboard page shows a warning. At **100%**, the ingestion endpoint refuses new events for that workspace until the 1st of the next month (403 `usage_limit_reached`), and the Debug page lists them as "Monthly limit reached". The Worker checks usage at most once a minute, so a workspace can go slightly past its limit.
 - **Emails:** the workspace's owners get one email when it passes 80% and one when it reaches the limit, at most once each per month (checked every 10 minutes).

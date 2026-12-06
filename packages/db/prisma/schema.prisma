@@ -105,7 +105,7 @@ model Workspace {
   websites    Website[]
   /// Events a month across the workspace's websites (all environments, debug
   /// included). The Worker refuses events past it until the next UTC month.
-  monthlyEventLimit Int            @default(100000)
+  monthlyEventLimit Int            @default(50000)
   usage             UsageMonthly[]
 
   @@map("workspace")

@@ -48,6 +48,12 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Free plan lowered to 50,000 events a month
+
+**Done**
+- Default `workspace.monthlyEventLimit` is now **50,000** (was 100,000), to fit the free Cloudflare Queues (10,000 operations/day) and Neon allowances while we run on them. Migration `20261206220000_lower_event_limit` changes the default and moves workspaces still on 100,000 down; limits raised by hand are kept. The meter, banners, emails and Worker read the limit from the database, so no other code changed.
+- Docs: how-we-count.md "Usage limits", spec §free plan. Launch reminders added in [REMINDERS.md](./REMINDERS.md).
+
 ### 2026-12-06: Phase 7.5: email (verification, password reset, usage warnings)
 
 **Done**
