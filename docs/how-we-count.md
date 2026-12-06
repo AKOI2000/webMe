@@ -184,4 +184,12 @@ Each session gets **one** source, taken from its first page view, using the firs
 - Each workspace can store **100,000 events a month** on the free plan (UTC months), across all its websites and both environments, debug events included: they're stored like any other.
 - Events are counted as they're stored, in the same database transaction, so the count is exact.
 - From **80%**, every dashboard page shows a warning. At **100%**, the ingestion endpoint refuses new events for that workspace until the 1st of the next month (403 `usage_limit_reached`), and the Debug page lists them as "Monthly limit reached". The Worker checks usage at most once a minute, so a workspace can go slightly past its limit.
+- **Emails:** the workspace's owners get one email when it passes 80% and one when it reaches the limit, at most once each per month (checked every 10 minutes).
 - Websites: up to 5 per workspace.
+
+## Accounts and email
+
+- **Confirming your email:** sign-up sends a link (valid 24 hours). Until it's used you can sign in and look around, but not add a website: that keeps throwaway accounts from creating sites to send events to. A banner offers "Resend email". GitHub and Google accounts arrive confirmed.
+- **Forgotten password:** "Forgot password?" on the sign-in page emails a link that works once, for 1 hour. The answer is the same whether or not an account exists, so the form can't be used to find out who has one. Choosing a new password signs out every device and emails a "password changed" notice.
+- **Limits:** 3 reset or confirmation emails per 5 minutes from one network.
+- Emails are sent through Resend. Without `RESEND_API_KEY` (local development) they're printed in the server's terminal instead.

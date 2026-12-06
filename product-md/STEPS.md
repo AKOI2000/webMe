@@ -87,5 +87,5 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Rate limiting + abuse protection for ingestion (per IP and per key at the edge, max 5 keys per request; auth endpoints done in Phase 1)
 - [x] Usage limits (5 sites, 100k events/month per workspace, counted at insert, refused past it) + warnings (80% banner, meter)
 - [x] Data deletion (site/workspace): per-environment "Delete collected data" on website settings; account page with account deletion
-- [ ] Email verification + password reset (email provider, e.g. Resend)
+- [x] Email verification + password reset (email provider, e.g. Resend): soft verification (needed to add websites), forgot/reset password, password-changed notice, usage emails at 80% / 100%
 - [ ] Load test ingestion; validate infra costs against free limits

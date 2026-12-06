@@ -3,7 +3,7 @@ import { WEBSITE_LIMITS } from "@whoslooking/schema";
 import { requireSession } from "@/lib/session";
 import { listWorkspaces } from "@/lib/websites";
 import { timezoneOptions } from "@/lib/timezones";
-import { AlertCircle } from "lucide-react";
+import { AlertCircle, MailWarning } from "lucide-react";
 import Breadcrumbs from "../Breadcrumbs";
 import NewWebsiteForm from "./NewWebsiteForm";
 import styles from "../websites.module.scss";
@@ -30,6 +30,17 @@ export default function NewWebsitePage() {
 
 async function NewWebsiteContent() {
   const { user } = await requireSession();
+  if (!user.emailVerified) {
+    return (
+      <p className={styles.notice} role="status">
+        <MailWarning aria-hidden="true" />
+        <span>
+          Confirm your email to add a website. Open the link we sent to <strong>{user.email}</strong>, or
+          use Resend email in the banner above.
+        </span>
+      </p>
+    );
+  }
   const workspaces = await listWorkspaces(user.id);
   // Workspaces with room for another website.
   const open = workspaces

@@ -13,6 +13,8 @@ const PROVIDERS = {
 };
 const AFTER_AUTH = "/dashboard";
 const MIN_PASSWORD = 10;
+// Where the confirmation link in the sign-up email lands.
+const VERIFIED_URL = "/dashboard?verified=1";
 
 /**
  * @param {{ mode: "sign-in" | "sign-up", providers: string[], notice?: string }} props
@@ -35,7 +37,7 @@ export default function AuthForm({ mode, providers, notice = "" }) {
     const password = String(form.get("password"));
 
     const { error } = isSignUp
-      ? await signUp.email({ name: String(form.get("name")).trim(), email, password })
+      ? await signUp.email({ name: String(form.get("name")).trim(), email, password, callbackURL: VERIFIED_URL })
       : await signIn.email({ email, password });
 
     if (error) {
@@ -136,10 +138,14 @@ export default function AuthForm({ mode, providers, notice = "" }) {
         <div className={styles.field}>
           <div className={styles.labelRow}>
             <label className={styles.label} htmlFor="password">Password</label>
-            {isSignUp && (
+            {isSignUp ? (
               <span id="password-hint" className={styles.hint}>
                 {MIN_PASSWORD}+ characters
               </span>
+            ) : (
+              <Link href="/forgot-password" className={styles.inlineLink}>
+                Forgot password?
+              </Link>
             )}
           </div>
           <div className={styles.passwordWrap}>

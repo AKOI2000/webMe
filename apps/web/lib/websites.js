@@ -68,6 +68,12 @@ export class WebsiteError extends Error {
 export async function createWebsite(userId, workspaceId, data) {
   try {
     return await prisma.$transaction(async (tx) => {
+      // A confirmed email keeps throwaway accounts from creating sites to send events to.
+      const user = await tx.user.findUnique({ where: { id: userId }, select: { emailVerified: true } });
+      if (!user?.emailVerified) {
+        throw new WebsiteError("Confirm your email before adding a website: use the link we emailed you, or resend it from the banner above.");
+      }
+
       const membership = await tx.membership.findUnique({
         where: { userId_workspaceId: { userId, workspaceId } },
         select: { id: true },

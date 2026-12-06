@@ -5,6 +5,7 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { haveIBeenPwned } from "better-auth/plugins";
 import { prisma } from "@whoslooking/db";
+import { sendEmail, verifyEmailMessage, resetPasswordMessage, passwordChangedMessage } from "./email";
 
 /** Enable a social provider only when both of its env vars are set. */
 function provider(idVar, secretVar) {
@@ -37,6 +38,35 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     minPasswordLength: 10,
+    // Reset links last an hour, work once, and sign out every device.
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({ to: user.email, ...resetPasswordMessage({ name: user.name, url }) });
+    },
+    onPasswordReset: async ({ user }) => {
+      const url = new URL("/forgot-password", process.env.BETTER_AUTH_URL || "http://localhost:3000").toString();
+      await sendEmail({ to: user.email, ...passwordChangedMessage({ name: user.name, url }) }).catch((error) =>
+        console.error("password-changed email failed", error)
+      );
+    },
+  },
+  // Soft verification: unverified accounts can sign in and look around, but
+  // need a confirmed email to add a website (see lib/websites.js). GitHub and
+  // Google accounts arrive verified.
+  emailVerification: {
+    sendOnSignUp: true,
+    autoSignInAfterVerification: true,
+    expiresIn: 24 * 60 * 60,
+    sendVerificationEmail: async ({ user, url }, request) => {
+      const send = sendEmail({ to: user.email, ...verifyEmailMessage({ name: user.name, url }) });
+      // A failed email must not fail sign-up: the dashboard offers "Resend".
+      if (request && new URL(request.url).pathname.endsWith("/sign-up/email")) {
+        await send.catch((error) => console.error("verification email failed", error));
+      } else {
+        await send;
+      }
+    },
   },
   socialProviders,
   // Counters live in Postgres so limits hold across serverless instances.
@@ -52,6 +82,9 @@ export const auth = betterAuth({
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 300, max: 5 },
+      // Each sends an email: keep them rare per IP.
+      "/request-password-reset": { window: 300, max: 3 },
+      "/send-verification-email": { window: 300, max: 3 },
     },
   },
   account: {

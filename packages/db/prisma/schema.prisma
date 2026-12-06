@@ -436,6 +436,8 @@ model UsageMonthly {
   /// First day of the UTC month.
   month       DateTime  @db.Date
   events      Int
+  /// Highest usage email sent to the owners this month: 0, 80 or 100 (percent of the limit).
+  notifiedLevel Int     @default(0) @db.SmallInt
   updatedAt   DateTime  @default(now()) @db.Timestamptz(3)
 
   @@id([workspaceId, month])

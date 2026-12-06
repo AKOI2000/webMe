@@ -299,6 +299,16 @@
     color: var(--accent);
   }
 
+  > span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
   &[data-level="reached"] {
     border-color: color-mix(in oklab, var(--danger) 40%, var(--border));
     background: var(--danger-soft);
@@ -306,5 +316,31 @@
     svg {
       color: var(--danger);
     }
+  }
+
+  &[data-level="ok"] {
+    border-color: color-mix(in oklab, var(--ok) 35%, var(--border));
+    background: var(--ok-soft);
+
+    svg {
+      color: var(--ok);
+    }
+  }
+
+  @include respond(sm) {
+    flex-wrap: wrap;
+  }
+}
+
+// A banner's one action ("Resend email"): sits at the end, wraps under the text on phones.
+.bannerAction {
+  @include button-base(30px);
+  flex-shrink: 0;
+  margin: -4px 0;
+  padding: 0 var(--space-3);
+  font-size: var(--text-sm);
+
+  @include respond(sm) {
+    margin: 0 0 0 26px;
   }
 }

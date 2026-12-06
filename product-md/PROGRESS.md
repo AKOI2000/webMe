@@ -47,6 +47,19 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Phase 7.5: email (verification, password reset, usage warnings)
+
+**Done**
+- **Provider:** Resend over its HTTP API (no SDK). `RESEND_API_KEY` and `EMAIL_FROM` go in `.env` only; without a key, emails are printed in the dev server's terminal, so every flow works locally. In production a missing key logs an error and never prints links.
+- **Email confirmation (soft):** sign-up sends a link (24 h). Unconfirmed accounts can sign in and browse, but adding a website needs a confirmed email (checked in `createWebsite` and explained on the Add website page). A banner under the top bar names the address and offers "Resend email"; a bad or expired link says so and offers a new one; arriving from the link shows "Email confirmed". GitHub/Google accounts arrive confirmed.
+- **Password reset:** "Forgot password?" on sign-in → `/forgot-password` (same answer whether or not the account exists) → email link (1 h, single use) → `/reset-password` → back to sign-in with "Password changed". Every other session is revoked and a "password changed" email is sent. Used or expired links land on the forgot page with an explanation.
+- **Rate limits:** 3 reset / confirmation emails per 5 minutes per IP (Better Auth, Postgres-backed).
+- **Usage emails:** the Worker's 10-minute cron emails workspace owners at 80% and at 100% of the monthly limit, once each per month. The email is claimed in one UPDATE (`usage_monthly.notifiedLevel`, migration `20261206210000_usage_notifications`) before sending, so overlapping runs can't double-send; a failed send undoes the claim. Worker reads `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` (`npm run dev` copies them into `.dev.vars`).
+- **Decision:** soft verification instead of blocking sign-in: people can look around immediately; only the step that creates ingestion capacity needs a confirmed address.
+- Docs: how-we-count.md, "Accounts and email" and "Usage limits"; `.env.example`.
+- **Tests:** Worker unit tests 21 (email wording and escaping, nothing claimed without a key, failed send undoes its claim once). End-to-end, production build with emails captured from the server log, 21 checks: confirmation email on sign-up, banner, Add website blocked, Resend, bad link, real link confirms, banner gone, form available; forgot password for an unknown address (same answer, no email) and a real one, reset link opens the form, new password saved, notice, password-changed email, other device signed out, old password refused, new one works, used link refused, 4th request in 5 minutes gets 429, phone layout. Usage emails through the real Worker cron on Neon, 8 checks: nothing under 80%, one email at 85%, not repeated, one at 100%, not repeated. Screenshots reviewed. Test data removed.
+- **Note:** email/password accounts created before this step aren't confirmed yet; they keep their websites but need to confirm (link in the terminal locally) before adding another.
+
 ### 2026-12-06: Phase 7.4: data deletion
 
 **Done**

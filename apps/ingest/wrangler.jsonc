@@ -30,6 +30,7 @@
   "triggers": { "crons": ["*/10 * * * *", "15 0 * * *"] }
 
   // Secret (not in this file): DATABASE_URL
+  // Optional, for usage emails: RESEND_API_KEY (secret), EMAIL_FROM and APP_URL (the dashboard address)
   //   local: apps/ingest/.dev.vars (generated from the root .env by `npm run dev`)
   //   deployed: `npx wrangler secret put DATABASE_URL`
 }
