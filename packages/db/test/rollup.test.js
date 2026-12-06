@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { rollupStatements, rebuildRange, rollingRange, floorHour } from "../src/rollup.js";
+import { deleteExpiredEvents } from "../src/retention.js";
 
 const MIN = 60 * 1000;
 const HOUR = 60 * MIN;
@@ -358,4 +359,34 @@ test("rollup_state: rolling runs mark reports fresh, backfills of past days don'
 
   await run(rollupStatements(rollingRange(Date.now())));
   assert.equal((await db.query(`SELECT * FROM rollup_state`)).rows.length, 1, "one row, updated in place");
+});
+
+test("retention: raw events past the website's retention (+1 day) are deleted, in batches; rollups stay", async () => {
+  const short = await newSite();
+  const long = await newSite();
+  await db.query(`UPDATE website SET "retentionDays" = 30 WHERE id = $1`, [short]);
+  await db.query(`UPDATE website SET "retentionDays" = 90 WHERE id = $1`, [long]);
+  const daysAgo = (d) => new Date(Date.now() - d * DAY);
+  const v = newVisitor();
+  await insert([
+    { site: short, visitor: v, at: daysAgo(40) }, // expired
+    { site: short, visitor: v, at: daysAgo(32) }, // expired
+    { site: short, visitor: v, at: daysAgo(30.5) }, // inside the 1-day margin: kept
+    { site: short, visitor: v, at: daysAgo(1) },
+    { site: long, visitor: v, at: daysAgo(40) }, // its retention is 90 days: kept
+  ]);
+  const from = floorHour(daysAgo(41));
+  await rebuildRange(run, { from, to: floorHour(daysAgo(31)) });
+  const statsBefore = await rows(`SELECT count(*)::int AS n FROM stats_hourly WHERE "websiteId" = $1`, [short]);
+
+  const query = async (text, params) => (await db.query(text, params)).rows;
+  const deleted = await deleteExpiredEvents(query, { batch: 1 }); // batch of 1: proves the loop
+  assert.equal(deleted, 2);
+  const left = await rows(`SELECT "websiteId", count(*)::int AS n FROM event WHERE "websiteId" IN ($1, $2) GROUP BY 1 ORDER BY 1`, [short, long]);
+  const byId = Object.fromEntries(left.map((r) => [r.websiteId, r.n]));
+  assert.deepEqual([byId[short], byId[long]], [2, 1]); // short: 30.5 and 1 day old remain
+  const statsAfter = await rows(`SELECT count(*)::int AS n FROM stats_hourly WHERE "websiteId" = $1`, [short]);
+  assert.equal(statsAfter[0].n, statsBefore[0].n, "aggregates are kept");
+  assert.ok(statsAfter[0].n > 0);
+  assert.equal(await deleteExpiredEvents(query), 0, "nothing left to delete");
 });

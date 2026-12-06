@@ -19,8 +19,8 @@
     ]
   },
 
-  // Daily at 00:15 UTC: delete visitor-ID salts older than 48 hours.
-  // Every 10 minutes: rollups (sessions, hourly stats). Daily 00:15 UTC: old salts.
+  // Every 10 minutes: rollups (sessions, hourly stats).
+  // Daily 00:15 UTC: old salts, old rejection counts, raw events past retention.
   "triggers": { "crons": ["*/10 * * * *", "15 0 * * *"] }
 
   // Secret (not in this file): DATABASE_URL

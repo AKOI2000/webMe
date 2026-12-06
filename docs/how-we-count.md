@@ -167,3 +167,11 @@ Each session gets **one** source, taken from its first page view, using the firs
 - **Debug events** (`data-debug` / `debug: true`) are stored like any other event but never counted. The website's Debug page lists the last 24 hours of them as they arrive.
 - **Turned away:** when the ingestion endpoint refuses events it can tie to a website (domain not allowed, revoked key, invalid event, filtered as a bot), it adds them to an hourly count with the reason, the hostname or the first validation error, and the message it sent back. Nothing about the visitor is kept: no IP, no user agent, no page beyond the hostname. Counts are deleted after 30 days. Events with an unknown key belong to no website and aren't recorded.
 - **Event properties** in the event explorer come from raw events, so they're available for the website's retention period.
+
+## Retention: what's kept, and for how long
+
+- **Raw events** (one row per page view or custom event, with its page, referrer host, campaign, country, browser and properties) are kept for the website's retention period: **30 days** on the free plan, plus one day so a "last 30 days" report never loses its first day to timezones. A daily job deletes older ones.
+- **Aggregates** (visits and hourly counts) are kept as long as the website exists. They're what reports, charts and the stats API read, so long date ranges keep working after the raw events are gone. They contain counts and daily visitor hashes; the salt behind those hashes is deleted after 48 hours, so they can't be linked back to anyone.
+- **What needs raw events:** the event explorer's property breakdowns, the Events list, the Debug page and Right now. For dates older than the retention period these show nothing, while Reports still do.
+- **Salts:** deleted after 48 hours. **Turned-away counts:** 30 days.
+- Deleting a website deletes all of it at once: raw events, aggregates, keys and settings.

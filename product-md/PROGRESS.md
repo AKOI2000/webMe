@@ -47,6 +47,13 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-06: Phase 7.1: retention
+
+**Done**
+- The Worker's daily cron (00:15 UTC) now deletes raw events older than each website's `retentionDays` (30) plus one day, in batches of 5,000 so no statement runs long (`@whoslooking/db/retention`). It also clears old stats API rate-limit rows.
+- **Decision:** aggregates (`visit_session`, `stats_hourly`) are kept for the website's lifetime: reports and the API need them for long ranges, and they can't be linked to anyone once the 48-hour salt is gone. The event explorer, Events list and Debug page (raw events) show nothing past retention. Written up in how-we-count.md, "Retention".
+- **Tests:** PGlite test (expired events go, the margin day stays, a 90-day website keeps its 40-day-old event, batch size 1 proves the loop, aggregates untouched). Real run: the local Worker's daily cron against Neon deleted a 45-day-old event and kept a 2-day-old one. All tests pass.
+
 ### 2026-12-06: Stats API
 
 **Done**

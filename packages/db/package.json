@@ -15,7 +15,8 @@
   },
   "exports": {
     ".": "./src/index.js",
-    "./rollup": "./src/rollup.js"
+    "./rollup": "./src/rollup.js",
+    "./retention": "./src/retention.js"
   },
   "scripts": {
     "generate": "prisma generate",

@@ -83,7 +83,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Stats API: read-only secret keys per website, `/api/v1` stats/timeseries/breakdown/realtime/event properties, docs page
 
 ## Phase 7: Hardening
-- [ ] 30-day retention job (drop old partitions)
+- [x] 30-day retention job (daily batched delete of raw events past each website's `retentionDays` + 1 day; aggregates kept)
 - [ ] Rate limiting + abuse protection for ingestion (auth endpoints already done in Phase 1)
 - [ ] Usage limits (5 sites, 100k events/month) + warnings
 - [ ] Data deletion (site/workspace)
