@@ -77,6 +77,10 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Event explorer with property breakdowns (Events page)
 - [x] Ingestion error log per site ("Turned away" on the Debug page, recorded by the Worker)
 
+## MVP additions (requested after Phase 6)
+- [x] Consent banner: `data-consent="banner"`, asks once, remembered, Do Not Track never asked, `showConsent()` to reopen; install-guide switch
+- [ ] Stats API: read-only secret keys per website, `/api/v1` stats/timeseries/breakdown/realtime/event properties, docs page
+
 ## Phase 7: Hardening
 - [ ] 30-day retention job (drop old partitions)
 - [ ] Rate limiting + abuse protection for ingestion (auth endpoints already done in Phase 1)

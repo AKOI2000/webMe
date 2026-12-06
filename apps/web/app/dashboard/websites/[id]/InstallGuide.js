@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { Code2, FlaskConical, Globe, LaptopMinimal } from "lucide-react";
+import { Code2, FlaskConical, Globe, LaptopMinimal, ShieldCheck } from "lucide-react";
 import CopyButton from "./CopyButton";
 import styles from "../websites.module.scss";
 
@@ -10,12 +10,13 @@ const PLATFORMS = [
   { id: "next", label: "Next.js" },
 ];
 
-function snippets(ingestUrl, key) {
+function snippets(ingestUrl, key, consent) {
   const src = `${ingestUrl}/t.js`;
+  const extra = consent ? ` data-consent="banner"` : "";
   return {
     html: {
       file: "In the <head> of every page",
-      code: `<script defer src="${src}" data-key="${key}"></script>`,
+      code: `<script defer src="${src}" data-key="${key}"${extra}></script>`,
     },
     next: {
       file: "app/layout.js",
@@ -26,7 +27,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body>
         {children}
-        <Script src="${src}" data-key="${key}" strategy="afterInteractive" />
+        <Script src="${src}" data-key="${key}"${extra} strategy="afterInteractive" />
       </body>
     </html>
   );
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
 }
 
 const TRACK_SNIPPET = `window.whosLooking.track("signup", { plan: "pro" });`;
+const CONSENT_SNIPPET = `window.whosLooking.showConsent();`;
 
 /**
  * Copy-ready install snippets with the website's own key filled in.
@@ -44,10 +46,11 @@ const TRACK_SNIPPET = `window.whosLooking.track("signup", { plan: "pro" });`;
 export default function InstallGuide({ ingestUrl, keys }) {
   const [env, setEnv] = useState(keys.production ? "production" : "development");
   const [platform, setPlatform] = useState("html");
+  const [consent, setConsent] = useState(false);
   const baseId = useId();
   const key = keys[env];
   if (!key) return null;
-  const all = snippets(ingestUrl, key);
+  const all = snippets(ingestUrl, key, consent);
   const current = all[platform];
 
   function onTabKey(event) {
@@ -113,6 +116,17 @@ export default function InstallGuide({ ingestUrl, keys }) {
           </div>
         </div>
 
+        <label className={styles.installOption}>
+          <input type="checkbox" className={styles.checkbox} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <span>
+            <strong>Ask visitors for consent first</strong>
+            <span className={styles.hint}>
+              Shows a small banner. Nothing is sent until the visitor chooses Allow, and their answer is
+              remembered on their device.
+            </span>
+          </span>
+        </label>
+
         <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${platform}`} className={styles.codePanel}>
           <div className={styles.codeHead}>
             <span className={styles.codeFile}>{current.file}</span>
@@ -146,6 +160,30 @@ export default function InstallGuide({ ingestUrl, keys }) {
             of your reports.
           </p>
         </div>
+        {consent && (
+          <div className={`${styles.moreItem} ${styles.moreWide}`}>
+            <h3 className={styles.moreTitle}>
+              <ShieldCheck aria-hidden="true" />
+              The consent banner
+            </h3>
+            <p className={styles.hint}>
+              It borrows your site&apos;s font and follows the visitor&apos;s light or dark mode.
+              Visitors with Do Not Track on are never asked. Change the wording with{" "}
+              <code className={styles.codeWord}>data-consent-title</code>,{" "}
+              <code className={styles.codeWord}>-text</code>, <code className={styles.codeWord}>-accept</code> and{" "}
+              <code className={styles.codeWord}>-decline</code>; link your policy with{" "}
+              <code className={styles.codeWord}>data-consent-policy</code>; match your brand with{" "}
+              <code className={styles.codeWord}>data-consent-accent</code>; move it with{" "}
+              <code className={styles.codeWord}>data-consent-position=&quot;bottom-left&quot;</code> or{" "}
+              <code className={styles.codeWord}>&quot;bottom&quot;</code>. To let visitors change their mind, call this
+              from a &quot;Privacy settings&quot; link:
+            </p>
+            <div className={styles.inlineCode}>
+              <code>{CONSENT_SNIPPET}</code>
+              <CopyButton value={CONSENT_SNIPPET} label="Copy privacy settings snippet" />
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

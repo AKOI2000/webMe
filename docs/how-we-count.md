@@ -45,6 +45,14 @@ visitor_id = sha256(daily_salt + website_id + ip_address + user_agent)   (trunca
 
 A website can opt in to identified mode (website setting). The SDK can then send a `visitor_id` (for example a first-party cookie value or the site's own user ID). Visitors are then deduplicated across days. The site owner is responsible for getting consent where the law requires it.
 
+### Optional: asking for consent
+
+A website can ask visitors before counting them (`data-consent="banner"` for the built-in banner, or `data-consent="required"` with its own). Until the visitor chooses Allow, the script sends nothing at all: no page views, no events. Declining drops anything not yet sent.
+
+The answer is stored in the visitor's own browser, in `localStorage.whoslooking_consent`, holding only `"granted"` or `"denied"`. It's a preference, not an identifier: it's never sent to us, and it's the same value for every visitor who gave the same answer. Visitors with Do Not Track or Global Privacy Control on are never asked and never counted.
+
+**Consequence:** with consent on, reports count only visitors who said yes, so numbers are lower than the site's real traffic.
+
 ### Unique visitors (metric)
 The number of distinct `visitor_id`s with at least one counted event in the selected period. In practice: distinct visitors among the sessions that **started** in the period (a session belongs to the period it started in).
 

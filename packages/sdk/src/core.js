@@ -10,6 +10,9 @@ const MAX_BATCH = 50;
 const MAX_BODY = 60000; // bytes; the endpoint accepts 64 KB
 const FLUSH_DELAY = 1000;
 const ROUTE_DELAY = 100; // let the app update document.title after a route change
+// The visitor's answer, kept on their device so they're only asked once.
+// A preference, not tracking: it holds "granted" or "denied", nothing else.
+export const CONSENT_KEY = "whoslooking_consent";
 
 /**
  * @typedef {{
@@ -18,7 +21,7 @@ const ROUTE_DELAY = 100; // let the app update document.title after a route chan
  *   auto?: boolean,           send page views automatically, SPA routes included (default true)
  *   debug?: boolean,          log every event and response; events are flagged debug (default false)
  *   respectDnt?: boolean,     send nothing when Do Not Track / Global Privacy Control is on (default true)
- *   requireConsent?: boolean, send nothing until consent(true) (default false)
+ *   requireConsent?: boolean, send nothing until consent(true); the answer is remembered (default false)
  * }} TrackerOptions
  */
 
@@ -33,9 +36,9 @@ export function createTracker(options, win = window) {
   const warn = (...args) => con.warn("[whosLooking]", ...args);
 
   const noop = () => {};
-  const off = { pageview: noop, track: noop, identify: noop, consent: noop, flush: noop };
+  const off = { pageview: noop, track: noop, identify: noop, consent: noop, flush: noop, blocked: () => "off" };
   if (!KEY_RE.test(o.key || "")) {
-    warn("Missing or malformed site key. Copy it from the website's page (pk_live_… or pk_test_…).");
+    warn("Missing or malformed site key (pk_live_… or pk_test_…): copy it from your website's page.");
     return off;
   }
   if (!o.endpoint) {
@@ -48,20 +51,33 @@ export function createTracker(options, win = window) {
   let queue = [];
   let timer = 0;
   let visitorId;
-  let consented = !o.requireConsent;
+  // The visitor's stored answer: "granted", "denied" or nothing yet.
+  // Blocked storage just means asking again.
+  let answer;
+  try {
+    answer = win.localStorage.getItem(CONSENT_KEY);
+  } catch {
+    // storage blocked
+  }
+  let consented = !o.requireConsent || answer === "granted";
   let lastPage;
   let firstPageview = true;
 
+  /**
+   * Why nothing is sent right now ("" = sending). Consent is checked last, so
+   * "waiting for consent" means the visitor hasn't answered and nothing else
+   * (Do Not Track, opt-out) stops tracking: the moment to show a banner.
+   */
   function blocked() {
-    if (!consented) return "waiting for consent";
     if (o.respectDnt && (nav.doNotTrack === "1" || win.doNotTrack === "1" || nav.globalPrivacyControl === true)) {
       return "Do Not Track is on";
     }
     try {
-      if (win.localStorage.getItem("whoslooking_ignore") === "true") return "this browser is excluded (localStorage whoslooking_ignore)";
+      if (win.localStorage.getItem("whoslooking_ignore") === "true") return "excluded by localStorage whoslooking_ignore";
     } catch {
       // storage blocked: not excluded
     }
+    if (!consented) return answer ? "consent denied" : "waiting for consent"; // a stored "granted" means consented
     return "";
   }
 
@@ -172,9 +188,19 @@ export function createTracker(options, win = window) {
     else warn("identify(): the ID must be a string of 1-128 characters.");
   }
 
+  /** consent(true) starts sending (and sends this page view); consent(false) stops and drops anything queued. Remembered on this device. */
   function consent(granted) {
     consented = granted !== false;
-    if (consented && o.auto) pageview();
+    answer = consented ? "granted" : "denied";
+    try {
+      win.localStorage.setItem(CONSENT_KEY, answer);
+    } catch {
+      // storage blocked: the answer lasts for this page only
+    }
+    // Declining drops anything queued (a pending flush then sends nothing).
+    // Granting sends this page view, unless it was already sent.
+    if (!consented) queue = [];
+    else if (o.auto) pageview();
   }
 
   // Deliver what's queued when the page is hidden or closed.
@@ -197,5 +223,5 @@ export function createTracker(options, win = window) {
     pageview();
   }
 
-  return { pageview, track, identify, consent, flush };
+  return { pageview, track, identify, consent, flush, blocked };
 }

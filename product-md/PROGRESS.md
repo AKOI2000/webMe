@@ -19,7 +19,7 @@ Newest entries go at the top of the log section.
 | Architecture decisions | ✅ Accepted; every metric defined in [`docs/how-we-count.md`](../docs/how-we-count.md) |
 | Event schema | ✅ v1 approved (limits accepted by Alausa); 10 tests passing |
 | Ingestion endpoint (Worker) | 🟡 Built and tested locally against Neon (9 unit tests, 10 end-to-end cases). Not deployed yet |
-| Tracking SDK | ✅ Script tag + npm, 1.85 KB gzipped, tested end-to-end locally (served by the Worker at /t.js) |
+| Tracking SDK | ✅ Script tag + npm, 2.0 KB gzipped, tested end-to-end locally (served by the Worker at /t.js); optional consent banner (2.2 KB, /consent.js, loaded only when used) |
 | Styling | ✅ SCSS modules + shared `styles/` (globals, breakpoints, `respond`/`lgrespond` mixins) |
 | Database / Prisma | ✅ Prisma 7 + Neon connected (`packages/db`); auth + workspace models migrated |
 | Auth & workspaces | 🟡 Email/password, GitHub and Google sign-in all tested locally; personal workspace on sign-up. Websites + site keys next |
@@ -46,6 +46,21 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 ## Log
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
+
+### 2026-12-06: Consent banner
+
+**Done**
+- **Built-in consent banner.** Add `data-consent="banner"` to the script tag (or `consent: "banner"` with npm). A small card in the corner asks "Count your visit?" with "No thanks" and "Allow" side by side at the same size. Nothing at all is sent until the visitor allows it; declining drops anything queued.
+- **Asks once.** The answer is kept in the visitor's browser (`localStorage.whoslooking_consent`, only "granted" or "denied"). A visitor who allowed is counted straight away on later visits; one who declined isn't asked again. Visitors with Do Not Track or Global Privacy Control are never asked and never counted. `whosLooking.showConsent()` reopens it from a "Privacy settings" link.
+- **Looks like part of the site:** shadow DOM (the site's CSS can't break it), borrows the site's font, follows light/dark mode, fits phones. Site owners can change the title, text, button labels, policy link (only `https://` or `/` URLs), position (bottom-right, bottom-left, bottom), accent colour and theme with `data-consent-*` attributes. All text is set as text, never HTML.
+- **Size:** the banner is a separate bundle (`consent.js`, 2.2 KB gzipped) served by the Worker and loaded only on sites that use it, and only until the visitor answers. `t.js` stays under its 2 KB budget (2041 B).
+- **Install guide:** an "Ask visitors for consent first" switch adds `data-consent="banner"` to the HTML and Next.js snippets and explains the options and the privacy settings call.
+- `whosLooking.blocked()` now also says "consent denied", so the banner isn't shown again to someone who said no.
+- Docs: SDK README (banner section, attributes, npm usage) and how-we-count.md ("Optional: asking for consent": what's stored, why it's a preference not an identifier, and that reports then count only visitors who said yes).
+- **Tests:** SDK unit tests 12 (4 new: answer remembered, declining drops the queue and is remembered, Do Not Track beats a stored grant, blocked storage). Browser end-to-end in real Chrome, 27 checks: banner on first visit, nothing sent before an answer, site font, equal buttons, keyboard, decline (closes, sends nothing, not asked again), Privacy settings reopens it (once), Allow sends the page view, next visit counted without asking, Do Not Track (no banner, no consent.js), dark mode, custom title/policy/accent/position, `javascript:` policy URL refused, phone width. Install-guide switch end-to-end on a production build (HTML and Next.js snippets, keyboard, no sideways scroll at 390px). Worker serves /consent.js with the same headers as /t.js. All 57 unit tests pass, lint and build clean. Test data removed.
+
+**Suggestions for next step**
+- **Stats API** (agreed next): per-website read-only keys, `/api/v1/stats`, `/timeseries`, `/breakdown/<dimension>`, `/realtime`, event properties, with docs in the dashboard.
 
 ### 2026-12-06: Phase 6: developer tools
 

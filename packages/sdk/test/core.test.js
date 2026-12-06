@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { parseIncoming } from "@whoslooking/schema";
-import { createTracker } from "../src/core.js";
+import { createTracker, CONSENT_KEY } from "../src/core.js";
 
 const KEY = "pk_test_AbCdEfGhIjKlMnOpQrStUvWx";
 const ENDPOINT = "https://ingest.example.com/e";
@@ -31,7 +31,7 @@ function fakeWindow({ href = "https://example.com/pricing?plan=pro#faq", referre
         win.location.href = new URL(url, win.location.href).href;
       },
     },
-    localStorage: { getItem: (k) => storage[k] ?? null },
+    localStorage: { getItem: (k) => storage[k] ?? null, setItem: (k, v) => (storage[k] = String(v)) },
     console: { log() {}, warn: (...a) => warnings.push(a.join(" ")) },
     addEventListener: (type, fn) => (listeners[type] = fn),
     fetch: async (url, init) => {
@@ -166,4 +166,64 @@ test("debug flag, identify, and a bad key", () => {
   off.flush();
   assert.equal(sent.length, 1);
   assert.match(warnings.join("\n"), /malformed site key/);
+});
+
+test("consent: the answer is remembered on the device", () => {
+  const storage = {};
+  const first = fakeWindow({ storage });
+  createTracker({ key: KEY, endpoint: ENDPOINT, requireConsent: true }, first.win).consent(true);
+  assert.equal(storage[CONSENT_KEY], "granted");
+
+  // Next visit: no banner needed, page view sent straight away.
+  const next = fakeWindow({ storage });
+  const t = createTracker({ key: KEY, endpoint: ENDPOINT, requireConsent: true }, next.win);
+  assert.equal(t.blocked(), "");
+  t.flush();
+  assert.equal(events(next.sent).length, 1);
+});
+
+test("consent: declining drops anything queued and is remembered", async () => {
+  const storage = {};
+  const { win, sent } = fakeWindow({ storage });
+  const t = createTracker({ key: KEY, endpoint: ENDPOINT, requireConsent: true }, win);
+  assert.equal(t.blocked(), "waiting for consent");
+  t.consent(true);
+  t.track("signup");
+  t.consent(false);
+  await sleep(1100); // past the flush delay
+  t.flush();
+  assert.equal(sent.length, 0, "queued events dropped");
+  assert.equal(storage[CONSENT_KEY], "denied");
+  t.track("later");
+  t.flush();
+  assert.equal(sent.length, 0);
+
+  const next = createTracker({ key: KEY, endpoint: ENDPOINT, requireConsent: true }, fakeWindow({ storage }).win);
+  assert.equal(next.blocked(), "consent denied", "not 'waiting', so the banner isn't shown again");
+});
+
+test("consent: Do Not Track wins over the banner, and over a stored grant", () => {
+  const storage = { [CONSENT_KEY]: "granted" };
+  const { win, sent } = fakeWindow({ storage, navigator: { doNotTrack: "1" } });
+  const t = createTracker({ key: KEY, endpoint: ENDPOINT, requireConsent: true }, win);
+  assert.equal(t.blocked(), "Do Not Track is on");
+  t.flush();
+  assert.equal(sent.length, 0);
+});
+
+test("consent: blocked storage asks again but still works for the page", () => {
+  const { win, sent } = fakeWindow();
+  win.localStorage = {
+    getItem() {
+      throw new Error("SecurityError");
+    },
+    setItem() {
+      throw new Error("SecurityError");
+    },
+  };
+  const t = createTracker({ key: KEY, endpoint: ENDPOINT, requireConsent: true }, win);
+  assert.equal(t.blocked(), "waiting for consent");
+  t.consent(true);
+  t.flush();
+  assert.equal(events(sent).length, 1);
 });

@@ -535,6 +535,35 @@ $label-col: 220px;
   }
 }
 
+// Option between the bar and the snippet, e.g. the consent banner switch.
+.installOption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  strong {
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .hint {
+    margin: 0;
+  }
+
+  @include respond(sm) {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
 .codePanel {
   background: var(--surface-sunken);
 }
@@ -590,6 +619,10 @@ $label-col: 220px;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+}
+
+.moreWide {
+  grid-column: 1 / -1;
 }
 
 .moreTitle {
