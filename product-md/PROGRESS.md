@@ -48,6 +48,13 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-07: Admins land on the admin dashboard after email sign-in
+
+- **Done:** signing in with email and password now checks the account on the server (`app/(auth)/actions.js`, `afterSignInPath`). An admin (email in `ADMIN_EMAILS` and confirmed) goes to `/dashboard/admin`; everyone else goes to `/dashboard` as before. Sign-up and GitHub/Google sign-in are unchanged.
+- **Tested:** a production build on :3005: the admin's email sign-in landed on `/dashboard/admin` and a member's on `/dashboard`. Test accounts removed afterwards.
+- **Found:** the GitHub/Google sign-in errors were not from the code. This machine's DNS server (10.208.49.159) sometimes fails to look up the Neon database hosts (`EAI_AGAIN`), while public DNS (1.1.1.1, 8.8.8.8) finds them. Social sign-in writes to the database before it sends you to GitHub/Google, so it fails when that lookup fails.
+- **Next:** the UI redesign.
+
 ### 2026-12-07: Phase 8: operator (admin) dashboard
 
 **Done**

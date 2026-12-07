@@ -97,4 +97,5 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 - [x] Workspaces: usage vs limit; change the monthly limit (0 pauses ingestion)
 - [x] Websites: last event, events in 30 days, turned away in 24 h
 - [x] Audit log of operator changes (who, what, before/after, when)
+- [x] Admins signing in with email and password land on `/dashboard/admin`; everyone else on `/dashboard`
 - [ ] ⏸ Later: suspend/ban accounts, sign in as a user for support, Cloudflare/Neon usage via their APIs
