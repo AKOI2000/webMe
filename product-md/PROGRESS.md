@@ -48,6 +48,17 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-07: Phase 7.6: load test, cost check, and letting the database sleep
+
+**Done**
+- **Load test script:** `npm run load-test -w @whoslooking/ingest -- --key pk_test_…` sends realistic page views and custom events at a chosen concurrency to the Worker, waits for the queue to drain, and checks the database stored exactly what was accepted (each run tags its pages, so counts are exact). Reports throughput, latency, statuses, queue operations, and bytes per event.
+- **Results** (local Worker → Neon): bursts of 300 and 500 requests and a 3,000-request sustained run; after the fix below, every accepted event stored, none doubled. Warm latency p50 12 ms, p95 19 ms; ~210 bytes per stored event with indexes.
+- **Bug found and fixed:** the daily salt was created by whichever request came first; concurrent first requests raced and the losers crashed (500), which would happen every day at 00:00 UTC under traffic. Now one lookup is shared per Worker instance, and a lost race re-reads the winner. Unit test added.
+- **Cron change (database can sleep):** the 10-minute rollup only touches the database when events arrived since its last run. The queue consumer sets a flag in Workers KV (`STATE` binding), the cron clears it and rebuilds; a failed rebuild sets it again; and it rebuilds at least every 6 hours as a safety net (KV reads can lag). Without the binding it behaves as before. Usage emails run with the rebuild (usage only changes when events arrive).
+- **Dashboard:** Reports say **"Up to date."** when no events arrived since the last rebuild (instead of "Updated 3 h ago" looking stale), and switch to "Updated … ago. Next update in …" when a visit is waiting (polled). Docs updated (how-we-count, stats API).
+- **Cost write-up:** [COSTS.md](./COSTS.md). Free Queues (10,000 operations/day, 3 per page view) is the first limit: ~3,300 page views/day across all users. Neon compute is second: free covers ~13 h awake/day, fine while building, not for sites with all-day traffic. Upgrade triggers recorded.
+- **Tests:** Worker unit tests 28 (rollup gate: skip when idle, rerun after events, single write per flag, safety net, KV failure, write budget for a busy day; salt race). Through the real Worker: cron rebuilds once, then skips; one event → rebuild → skip. Dashboard (production build), 4 checks: "Up to date" when idle, a new event switches it to "Updated … ago", Rebuild now returns it to "Up to date". Test data removed.
+
 ### 2026-12-06: Free plan lowered to 50,000 events a month
 
 **Done**

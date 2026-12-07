@@ -17,12 +17,12 @@ Related: [STEPS.md](./STEPS.md) (build checklist), [PROGRESS.md](./PROGRESS.md) 
 
 ## 2. Code work left before deploying
 
-- [ ] **Phase 7.6: load test + cost check.** Send realistic traffic through the local Worker, check no events are dropped (compare sent vs. stored counts), and measure:
+- [x] **Phase 7.6: load test + cost check.** Done: see [COSTS.md](./COSTS.md). Send realistic traffic through the local Worker, check no events are dropped (compare sent vs. stored counts), and measure:
   - Queue operations per event (Cloudflare free: 10,000 operations/day; each message is roughly write + read + delete).
   - Database growth per event (Neon free: 1 GB per project).
   - Compute time (Neon free: 100 CU-hours/month).
   - Then write up what free covers and when to upgrade.
-- [ ] **Let Neon sleep.** The rollup cron runs every 10 minutes, which keeps the database awake all month (~180 CU-hours, more than the free 100). Skip the rollup when no new events arrived, or run it less often.
+- [x] **Let Neon sleep.** Done: the cron skips when no events arrived (flag in Workers KV, safety rebuild every 6 h). The rollup cron runs every 10 minutes, which keeps the database awake all month (~180 CU-hours, more than the free 100). Skip the rollup when no new events arrived, or run it less often.
 - [ ] **Phase 7 "how to test it yourself" walkthrough** (retention, rate limits, usage limits, deletion, email).
 
 ## 3. Decisions to make
@@ -61,10 +61,11 @@ Until this is done, password reset, email confirmation and usage warnings can't 
 1. [ ] `npx wrangler login` (in `apps/ingest`).
 2. [ ] Create the queues: `npx wrangler queues create whoslooking-events` and `npx wrangler queues create whoslooking-events-dlq`.
 3. [ ] Secrets: `npx wrangler secret put DATABASE_URL`, then `RESEND_API_KEY` (§4).
-4. [ ] Vars: `EMAIL_FROM` and `APP_URL` (e.g. `https://app.yourdomain.com`). Set them as secrets too, or add a `vars` block in `wrangler.jsonc` (they aren't secret).
-5. [ ] `npm run deploy` (in `apps/ingest`).
-6. [ ] Attach the custom domain (`t.yourdomain.com`) to the Worker in the Cloudflare dashboard (Workers → your Worker → Domains & Routes).
-7. [ ] Check: `https://t.yourdomain.com/t.js` returns the script, and both crons appear under the Worker's triggers (every 10 min, and daily at 00:15 UTC).
+4. [ ] KV namespace for the rollup flag (`STATE` in `wrangler.jsonc`): `wrangler deploy` creates it on first deploy. If it doesn't, run `npx wrangler kv namespace create STATE` and put the printed id in `wrangler.jsonc`.
+5. [ ] Vars: `EMAIL_FROM` and `APP_URL` (e.g. `https://app.yourdomain.com`). Set them as secrets too, or add a `vars` block in `wrangler.jsonc` (they aren't secret).
+6. [ ] `npm run deploy` (in `apps/ingest`).
+7. [ ] Attach the custom domain (`t.yourdomain.com`) to the Worker in the Cloudflare dashboard (Workers → your Worker → Domains & Routes).
+8. [ ] Check: `https://t.yourdomain.com/t.js` returns the script, and both crons appear under the Worker's triggers (every 10 min, and daily at 00:15 UTC).
 
 ### c. Dashboard
 Set these env vars on the host (production values, not the local ones):
@@ -93,6 +94,9 @@ Then deploy and attach `app.yourdomain.com`.
 - [ ] Check the Worker logs (`npx wrangler tail`) for errors.
 
 ## 6. Costs to watch after launch
+
+Numbers and upgrade triggers: [COSTS.md](./COSTS.md).
+
 
 - [ ] **Cloudflare Workers Paid ($5/month)** as soon as real sites send traffic: the free Queues allowance (10,000 operations/day) is the first limit to hit, at roughly 3,000 events a day across all users. Past it, events are lost.
 - [ ] **Neon:** watch CU-hours and storage in the Neon console each week for the first month.

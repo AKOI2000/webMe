@@ -1,8 +1,8 @@
 import { auth } from "@/lib/auth";
 import { canViewWebsite } from "@/lib/websites";
-import { getRebuiltAt, manualRebuildAllowed, rebuildNow } from "@/lib/freshness";
+import { getFreshness, manualRebuildAllowed, rebuildNow } from "@/lib/freshness";
 
-// GET  /api/websites/:id/rebuild   { rebuiltAt }: polled so reports refresh themselves after the cron
+// GET  /api/websites/:id/rebuild   { rebuiltAt, waiting }: polled so reports refresh themselves after the cron
 // POST /api/websites/:id/rebuild   rebuild now (local development only, see lib/freshness.js)
 
 async function allowed(request, params) {
@@ -18,7 +18,8 @@ const noStore = { "Cache-Control": "no-store" };
 export async function GET(request, { params }) {
   const refused = await allowed(request, params);
   if (refused) return refused;
-  return Response.json({ rebuiltAt: await getRebuiltAt() }, { headers: noStore });
+  const { id } = await params;
+  return Response.json(await getFreshness(id), { headers: noStore });
 }
 
 export async function POST(request, { params }) {
@@ -28,7 +29,9 @@ export async function POST(request, { params }) {
     return Response.json({ error: "Reports rebuild automatically every 10 minutes here." }, { status: 403 });
   }
   try {
-    return Response.json({ rebuiltAt: await rebuildNow() }, { headers: noStore });
+    await rebuildNow();
+    const { id } = await params;
+    return Response.json(await getFreshness(id), { headers: noStore });
   } catch (error) {
     console.error("manual rebuild failed", error);
     return Response.json({ error: "The rebuild failed. Check the server log." }, { status: 500 });

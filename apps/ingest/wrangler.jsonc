@@ -25,7 +25,11 @@
     { "name": "KEY_LIMITER", "namespace_id": "1002", "simple": { "limit": 6000, "period": 60 } }
   ],
 
-  // Every 10 minutes: rollups (sessions, hourly stats).
+  // Flags for the cron (src/rollup-gate.js): whether events arrived since the last rollup.
+  // Created on first deploy if it doesn't exist yet.
+  "kv_namespaces": [{ "binding": "STATE" }],
+
+  // Every 10 minutes, if events arrived since the last run: rollups (sessions, hourly stats).
   // Daily 00:15 UTC: old salts, old rejection counts, raw events past retention.
   "triggers": { "crons": ["*/10 * * * *", "15 0 * * *"] }
 

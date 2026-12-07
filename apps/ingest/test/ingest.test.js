@@ -174,3 +174,18 @@ test("monthly limit: checked against usage_monthly, cached a minute, new month s
   assert.equal(await overMonthlyLimit(query, site, Date.parse("2027-01-01T00:00:05Z")), false, "a new month re-reads at once");
   assert.equal(nextMonthLabel(t), "1 January");
 });
+
+test("daily salt: concurrent first requests share one lookup, and a lost insert race reads the winner", async () => {
+  const { getDailySalt } = await import("../src/salt.js");
+  let calls = 0;
+  const raced = async (text) => {
+    calls++;
+    // The insert+select statement sees nothing (the other isolate's insert wasn't committed yet).
+    return text.includes("INSERT") ? [] : [{ salt: "winner" }];
+  };
+  const day = Date.parse("2031-03-03T10:00:00Z");
+  const [a, b] = await Promise.all([getDailySalt(raced, day), getDailySalt(raced, day)]);
+  assert.equal(a, "winner");
+  assert.equal(b, "winner");
+  assert.equal(calls, 2); // one insert attempt + one re-read, shared by both requests
+});

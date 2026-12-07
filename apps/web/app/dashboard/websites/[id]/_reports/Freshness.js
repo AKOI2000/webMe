@@ -19,13 +19,18 @@ function ago(ms) {
 
 /**
  * How fresh the reports are, next to the filters. Reports come from rollups
- * rebuilt every `every` minutes; when a newer rebuild lands, the page refreshes
- * itself. Locally (no cron) it offers "Rebuild now" instead.
- * @param {{ websiteId: string, rebuiltAt: string | null, serverNow: number, every: number, manual: boolean }} props
+ * rebuilt every `every` minutes when there's something new; when a newer
+ * rebuild lands, the page refreshes itself. With nothing waiting, they're up
+ * to date however long ago the last rebuild was. Locally (no cron) it offers
+ * "Rebuild now" instead.
+ * @param {{ websiteId: string, rebuiltAt: string | null, waiting: boolean, serverNow: number, every: number, manual: boolean }} props
  */
-export default function Freshness({ websiteId, rebuiltAt, serverNow, every, manual }) {
+export default function Freshness({ websiteId, rebuiltAt, waiting: initiallyWaiting, serverNow, every, manual }) {
   const router = useRouter();
   const [now, setNow] = useState(serverNow);
+  // New events since the last rebuild (polled: a visit can arrive while the page is open).
+  const [polledWaiting, setPolledWaiting] = useState(null);
+  const waiting = polledWaiting ?? initiallyWaiting;
   const [building, setBuilding] = useState(false);
   const [error, setError] = useState("");
   const [refreshing, startRefresh] = useTransition();
@@ -43,7 +48,10 @@ export default function Freshness({ websiteId, rebuiltAt, serverNow, every, manu
         try {
           const res = await fetch(`/api/websites/${websiteId}/rebuild`, { cache: "no-store", signal: controller.signal });
           const data = res.ok ? await res.json() : null;
-          if (data?.rebuiltAt && data.rebuiltAt !== rebuiltAt) startRefresh(() => router.refresh());
+          if (data?.rebuiltAt && data.rebuiltAt !== rebuiltAt) {
+            setPolledWaiting(null); // the refreshed page brings its own
+            startRefresh(() => router.refresh());
+          } else if (data) setPolledWaiting(Boolean(data.waiting));
         } catch {
           // offline or aborted: try again next time
         }
@@ -76,6 +84,7 @@ export default function Freshness({ websiteId, rebuiltAt, serverNow, every, manu
 
   let text;
   if (!rebuiltAt) text = "Reports haven't been built yet.";
+  else if (!waiting) text = "Up to date.";
   else {
     text = `Updated ${ago(now - Date.parse(rebuiltAt))}.`;
     if (!manual) {

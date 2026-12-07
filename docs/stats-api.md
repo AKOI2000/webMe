@@ -6,7 +6,7 @@ Read a website's reports from your own app: the same numbers as the dashboard.
 - **Auth:** `Authorization: Bearer sk_…`. Create keys on the website's **API** page. A key reads one website (it picks the website; no id in the URL), is shown once, and can be revoked at any time. Only a SHA-256 hash is stored.
 - **Servers only.** Requests from browsers (anything sending `Origin` or `Sec-Fetch-Site`) get `403 browser_not_allowed`, so a key can't end up in page source. Call it from a server component, route handler or backend, and send your page the numbers.
 - **Rate limit:** 120 requests a minute per key. Every answer has `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` (Unix seconds); past the limit, `429 rate_limited` with `Retry-After`.
-- **Freshness:** stats, timeseries and breakdowns come from the rollups rebuilt every 10 minutes; `updatedAt` says when. Realtime and events read raw events and are live.
+- **Freshness:** stats, timeseries and breakdowns come from the rollups, rebuilt within 10 minutes of new events arriving; `updatedAt` says when the last rebuild ran (with no new events since, the numbers are current however old it is). Realtime and events read raw events and are live.
 
 ## Parameters
 

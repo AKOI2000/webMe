@@ -6,7 +6,7 @@ import { requireSession } from "@/lib/session";
 import { getWebsiteForUser } from "@/lib/websites";
 import { PRESETS, resolveRange, describeRange } from "@/lib/range";
 import { getEventStatus, getOverview, getSeries, getBreakdowns, getLive } from "@/lib/reports";
-import { getRebuiltAt, manualRebuildAllowed, REBUILD_EVERY_MINUTES } from "@/lib/freshness";
+import { getFreshness, manualRebuildAllowed, REBUILD_EVERY_MINUTES } from "@/lib/freshness";
 import WebsiteHeader from "./WebsiteHeader";
 import ReportsFrame from "./_reports/ReportsFrame";
 import Overview from "./_reports/Overview";
@@ -62,12 +62,12 @@ async function ReportsContent({ params, searchParams }) {
   const env = query.env === "development" || query.env === "production" ? query.env : status.production ? "production" : "development";
   const tz = website.timezone;
   const range = resolveRange(query, tz);
-  const [overview, series, lists, live, rebuiltAt] = await Promise.all([
+  const [overview, series, lists, live, freshness] = await Promise.all([
     getOverview(website.id, env, range),
     getSeries(website.id, env, range, tz),
     getBreakdowns(website.id, env, range),
     getLive(website.id, env),
-    getRebuiltAt(),
+    getFreshness(website.id),
   ]);
 
   const points = series.map((p) => ({ ...p, ...bucketLabels(p.key, range.unit, range.days) }));
@@ -91,7 +91,7 @@ async function ReportsContent({ params, searchParams }) {
         last={range.last}
         today={range.today}
         env={env}
-        status={<Freshness websiteId={website.id} rebuiltAt={rebuiltAt} serverNow={range.now} every={REBUILD_EVERY_MINUTES} manual={manualRebuildAllowed()} />}
+        status={<Freshness websiteId={website.id} rebuiltAt={freshness.rebuiltAt} waiting={freshness.waiting} serverNow={range.now} every={REBUILD_EVERY_MINUTES} manual={manualRebuildAllowed()} />}
       >
         {!hasNumbers && (
           <p className={styles.notice} role="status">

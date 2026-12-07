@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "npm run build -w @whoslooking/sdk && node scripts/dev-vars.mjs && wrangler dev",
     "deploy": "npm run build -w @whoslooking/sdk && wrangler deploy",
-    "test": "node --test"
+    "test": "node --test",
+    "load-test": "node scripts/load-traffic.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",
