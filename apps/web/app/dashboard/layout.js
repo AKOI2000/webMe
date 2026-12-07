@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { requireSession } from "@/lib/session";
+import { isAdmin } from "@/lib/admin";
 import Logo from "./Logo";
 import NavLink from "./NavLink";
 import AccountMenu from "./AccountMenu";
@@ -47,5 +48,5 @@ export default function DashboardLayout({ children }) {
 
 async function Account() {
   const { user } = await requireSession();
-  return <AccountMenu name={user.name} email={user.email} />;
+  return <AccountMenu name={user.name} email={user.email} admin={isAdmin(user)} />;
 }

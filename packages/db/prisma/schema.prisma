@@ -443,3 +443,23 @@ model UsageMonthly {
   @@id([workspaceId, month])
   @@map("usage_monthly")
 }
+
+/// Changes made from the operator (admin) dashboard: who, what, before/after, when.
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  /// Kept as text too, so the record survives the admin's account being deleted.
+  actorId    String?
+  actorEmail String
+  /// e.g. "workspace.limit"
+  action     String
+  targetType String
+  targetId   String
+  /// Human-readable target at the time (e.g. the workspace name).
+  targetName String
+  before     Json?
+  after      Json?
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("admin_audit_log")
+}

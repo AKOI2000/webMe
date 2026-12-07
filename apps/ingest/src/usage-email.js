@@ -26,6 +26,7 @@ WITH due AS (
   FROM usage_monthly u
   JOIN workspace w ON w.id = u."workspaceId"
   WHERE u.month = date_trunc('month', now() AT TIME ZONE 'UTC')::date
+    AND w."monthlyEventLimit" > 0 -- 0: paused by an operator, not a usage matter
     AND u.events * 100 >= w."monthlyEventLimit" * ${WARN_LEVEL}
 ), claimed AS (
   UPDATE usage_monthly u SET "notifiedLevel" = d.level

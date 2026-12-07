@@ -81,6 +81,36 @@ and properly consented to.
 -   Useful error and ingestion feedback
 -   Reliable event processing and reporting
 
+### Operator (admin) dashboard
+
+For whoever runs the hosted service (not customers). While the service runs
+on free infrastructure tiers, the operator needs to see who is using it, how
+much, and how close the platform is to its provider limits, without opening
+the database console.
+
+-   **Access:** only accounts whose email is listed in `ADMIN_EMAILS`
+    (server environment, never in code) and confirmed. Everyone else gets a
+    plain 404, so the page's existence isn't revealed.
+-   **Overview:** users (total, new this week, confirmed), workspaces,
+    websites, events this month and today, and capacity against the free
+    tiers: today's page views vs. the free queue budget (~3,300/day),
+    this month's events, database storage vs. 1 GB. Links to the Cloudflare
+    and Neon usage pages for numbers only they have (compute hours, queue
+    operations).
+-   **Users:** search by name or email; joined, confirmed, sign-in methods,
+    workspaces, events this month.
+-   **Workspaces:** owner, members, websites, usage vs. limit. The operator
+    can change a workspace's monthly limit (raise it for a trusted user, or set
+    it to 0 to pause ingestion for abuse).
+-   **Websites:** domain, workspace, last event received, events in the last
+    30 days, events turned away in the last 24 hours (signals misconfigured
+    installs and abuse).
+-   **Accountability:** every operator change (e.g. a limit) is recorded with
+    who, what, before/after and when.
+-   **Later:** suspend/ban accounts, sign in as a user for support,
+    Cloudflare/Neon usage pulled in through their APIs, plan changes once
+    billing exists.
+
 ## 5. Proposed technical direction
 
 The current preferred direction is:

@@ -12,6 +12,7 @@ Related: [STEPS.md](./STEPS.md) (build checklist), [PROGRESS.md](./PROGRESS.md) 
 
 - [ ] **Fix `INGEST_URL` in `.env`.** It points at `http://localhost:3000`; locally the Worker runs on `http://localhost:8787`. The install snippets use this value.
 - [ ] **Restart `npm run dev`** after any schema change (otherwise the dashboard keeps an old Prisma client and errors like "Cannot read properties of undefined (reading 'findUnique')" appear).
+- [ ] **Add `ADMIN_EMAILS=<your email>` to `.env`** and restart `npm run dev`; then **Admin** appears in the account menu (the account must be confirmed).
 - [ ] **Confirm your own account's email.** Email/password accounts made before Phase 7.5 aren't confirmed, so they can't add new websites. Sign in, click **Resend email** in the banner, and copy the link from the terminal running the dashboard (no Resend key locally means emails are printed there).
 - [ ] `.env.example` has a local change (`INGEST_URL` commented out) that has never been committed. Decide whether to keep it or discard it.
 
@@ -76,6 +77,7 @@ Set these env vars on the host (production values, not the local ones):
 - [ ] `INGEST_URL=https://t.yourdomain.com`
 - [ ] `RESEND_API_KEY`, `EMAIL_FROM` (§4)
 - [ ] `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` (production apps, §d)
+- [ ] `ADMIN_EMAILS`: your email, so you can open the admin dashboard (`/dashboard/admin`, also in the account menu). The account must be confirmed.
 - [ ] **Do not set** `ALLOW_MANUAL_REBUILD` or `EMAIL_TO_CONSOLE` in production (local testing only).
 
 Then deploy and attach `app.yourdomain.com`.

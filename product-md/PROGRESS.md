@@ -48,6 +48,17 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-07: Phase 8: operator (admin) dashboard
+
+**Done**
+- **Spec + steps:** new "Operator (admin) dashboard" section in the spec (§4) and Phase 8 in STEPS.md.
+- **Access:** `ADMIN_EMAILS` (comma-separated, `.env` / host env only) and a confirmed email. Checked in `proxy.js` before anything renders (asks Better Auth's `/api/auth/get-session` over HTTP, only for `/dashboard/admin`), so everyone else gets a real 404; the pages check again on the server. An **Admin** item appears in the account menu for admins only.
+- **Pages** (`/dashboard/admin`): **Overview** (users with new this week and confirmed, workspaces, websites with active this week, events this month and today; free-tier capacity meters for events today vs ~3,300, events this month vs ~100,000, storage vs 1 GB; links to Cloudflare Queues and Neon usage; turned-away events by reason, 24 h). **Users** (search by name/email; confirmed, sign-in methods, workspaces, events this month, joined, last active). **Workspaces** (busiest first; usage meter; change the monthly limit, 0 pauses ingestion). **Websites** (last event, events in 30 days, turned away in 24 h). **Audit log** (who, target, before → after, when).
+- **Audit log:** new `admin_audit_log` table (migration `20261207100000_admin_audit_log`, applied); limit changes are written in the same transaction as the change.
+- **Paused workspaces (limit 0):** the Worker refuses with "Event collection for this workspace is paused" (instead of "used its 0 events"), usage emails skip them, and the owner sees a red "paused" banner and meter.
+- **Found while testing:** pages with a prerendered shell send it (status 200) before the server can check access, so the check had to move to the proxy to give non-admins a true 404.
+- **Tests:** lint and production build clean; Worker unit tests 28. End-to-end against a production build, verified across runs: unconfirmed admin email, non-admin and non-admin sub-page all 404; Admin link only for admins; overview totals match the database; capacity meters; user search and no-match; bad limit refused; a saved limit writes the audit entry. **Not yet confirmed end to end** (the internet connection kept dropping the database's WebSocket connections and every later run failed before reaching them): the "Paused" confirmation, the member's paused banner, the audit page, the websites page and the phone layout. Re-run before deploying.
+
 ### 2026-12-07: Phase 7.6: load test, cost check, and letting the database sleep
 
 **Done**

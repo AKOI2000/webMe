@@ -2,12 +2,12 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, UserRound } from "lucide-react";
+import { ChevronDown, ShieldCheck, UserRound } from "lucide-react";
 import SignOutButton from "./SignOutButton";
 import styles from "./shell.module.scss";
 
 /** The signed-in person: initials button, and a menu with their email and sign out. */
-export default function AccountMenu({ name, email }) {
+export default function AccountMenu({ name, email, admin = false }) {
   const [open, setOpen] = useState(false);
   const root = useRef(null);
   const menuId = useId();
@@ -61,6 +61,12 @@ export default function AccountMenu({ name, email }) {
             <UserRound aria-hidden="true" />
             Account
           </Link>
+          {admin && (
+            <Link href="/dashboard/admin" className={styles.menuItem} onClick={() => setOpen(false)}>
+              <ShieldCheck aria-hidden="true" />
+              Admin
+            </Link>
+          )}
           <SignOutButton className={styles.menuItem} />
         </div>
       )}

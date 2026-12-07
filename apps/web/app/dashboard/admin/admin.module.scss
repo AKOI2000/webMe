@@ -1,0 +1,402 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// Operator (admin) dashboard. Functional first: the UI redesign restyles it
+// with the rest of the app.
+
+.page {
+  @include page-container;
+}
+
+.srOnly {
+  @include sr-only;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.lead {
+  max-width: 62ch;
+  color: var(--muted);
+}
+
+// ───────── Tabs (mirrors the website sections) ─────────
+
+.sections {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: calc(var(--space-2) * -1);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sectionLink {
+  position: relative;
+  height: 40px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+  @include focus-ring(-2px);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+      background: var(--surface-sunken);
+    }
+  }
+
+  &[aria-current="page"] {
+    color: var(--foreground);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: -1px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+
+  @include respond(sm) {
+    padding: 0 var(--space-2);
+  }
+}
+
+// ───────── Overview ─────────
+
+.sectionTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+
+  @include respond(mdxl) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  @include panel;
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+
+  @include respond(sm) {
+    padding: var(--space-4);
+  }
+}
+
+.tileLabel {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.tileValue {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.tileNote {
+  color: var(--muted);
+  font-size: var(--text-xs, 12px);
+}
+
+// Capacity against the free tiers: one row per budget.
+.capacity {
+  @include panel;
+  display: flex;
+  flex-direction: column;
+}
+
+.capacityRow {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) minmax(0, 12rem);
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-sm);
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  @include respond(sm) {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-4);
+  }
+}
+
+.capacityName {
+  font-weight: 600;
+}
+
+.capacityFigure {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+
+  @include respond(sm) {
+    text-align: left;
+  }
+}
+
+.meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--border);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: inherit;
+    background: var(--accent);
+  }
+
+  &[data-level="reached"] span {
+    background: var(--danger);
+  }
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  font-size: var(--text-sm);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-strong);
+    border-radius: 2px;
+    @include focus-ring;
+
+    svg {
+      width: 14px;
+      height: 14px;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--foreground);
+        text-decoration-color: currentColor;
+      }
+    }
+  }
+}
+
+.empty {
+  @include panel;
+  padding: var(--space-5);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+// ───────── Tables ─────────
+
+.tableWrap {
+  @include panel;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+
+  th {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border-strong);
+    color: var(--muted);
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+    color: var(--ink-2);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.primaryCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 12rem;
+
+  strong {
+    color: var(--foreground);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-sunken);
+  color: var(--ink-2);
+  font-size: 12px;
+  white-space: nowrap;
+
+  &[data-tone="ok"] {
+    border-color: color-mix(in oklab, var(--ok) 35%, var(--border));
+    background: var(--ok-soft);
+    color: var(--ok);
+  }
+
+  &[data-tone="warn"] {
+    border-color: color-mix(in oklab, var(--accent) 45%, var(--border));
+    background: var(--accent-soft);
+    color: var(--ink-2);
+  }
+
+  &[data-tone="danger"] {
+    border-color: color-mix(in oklab, var(--danger) 40%, var(--border));
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.usageCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 10rem;
+  font-variant-numeric: tabular-nums;
+}
+
+// ───────── Search and the limit form ─────────
+
+.search {
+  display: flex;
+  gap: var(--space-2);
+  max-width: 520px;
+
+  input {
+    @include field;
+    flex: 1;
+    min-width: 0;
+  }
+
+  button {
+    @include button-base(38px);
+  }
+}
+
+.limitForm {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  input {
+    @include field;
+    width: 9rem;
+    height: 34px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    @include button-base(34px);
+    padding: 0 var(--space-3);
+  }
+}
+
+.formStatus {
+  margin-top: var(--space-1);
+  font-size: 12px;
+  color: var(--muted);
+
+  &[data-tone="error"] {
+    color: var(--danger);
+  }
+
+  &[data-tone="ok"] {
+    color: var(--ok);
+  }
+}
+
+.code {
+  font-family: var(--font-code);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+}

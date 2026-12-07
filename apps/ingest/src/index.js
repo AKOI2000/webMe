@@ -226,7 +226,10 @@ async function handleEvents(request, env, ctx) {
       continue;
     }
     if (await overMonthlyLimit(query, site)) {
-      const message = `This workspace has used its ${site.monthlyEventLimit.toLocaleString("en-US")} events for this month. Events are recorded again from ${nextMonthLabel()} (UTC).`;
+      // A limit of 0 means an operator paused the workspace (admin dashboard).
+      const message = site.monthlyEventLimit === 0
+        ? "Event collection for this workspace is paused. Contact whosLooking support."
+        : `This workspace has used its ${site.monthlyEventLimit.toLocaleString("en-US")} events for this month. Events are recorded again from ${nextMonthLabel()} (UTC).`;
       rejected.push({ index, error: "usage_limit_reached", message });
       turnedAway.push({ websiteId: site.websiteId, environment: site.environment, reason: "over_limit", message });
       continue;

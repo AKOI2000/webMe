@@ -11,7 +11,8 @@ const label = (date, options) => date.toLocaleDateString("en-GB", { ...options, 
 
 /**
  * This month's usage for every workspace the user belongs to.
- * @returns {Promise<{ id: string, name: string, events: number, limit: number, share: number, level: "ok" | "warn" | "reached", month: string, resetsOn: string }[]>}
+ * A limit of 0 means an operator paused the workspace (admin dashboard): level "paused".
+ * @returns {Promise<{ id: string, name: string, events: number, limit: number, share: number, level: "ok" | "warn" | "reached" | "paused", month: string, resetsOn: string }[]>}
  */
 export async function getUsageForUser(userId, now = new Date()) {
   const start = monthStart(now);
@@ -30,7 +31,7 @@ export async function getUsageForUser(userId, now = new Date()) {
       events,
       limit: w.monthlyEventLimit,
       share,
-      level: share >= 1 ? "reached" : share >= WARN_AT ? "warn" : "ok",
+      level: w.monthlyEventLimit === 0 ? "paused" : share >= 1 ? "reached" : share >= WARN_AT ? "warn" : "ok",
       month: label(start, { month: "long" }),
       resetsOn: label(next, { day: "numeric", month: "long" }),
     };

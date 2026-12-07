@@ -15,9 +15,15 @@ export default function UsageMeter({ usage }) {
           <div key={u.id} className={styles.usageRow} data-level={u.level}>
             <p className={styles.usageText}>
               {many && <span className={styles.usageName}>{u.name}: </span>}
-              <span className={styles.figure}>{u.events.toLocaleString("en-US")}</span> of{" "}
-              <span className={styles.figure}>{u.limit.toLocaleString("en-US")}</span> events in {u.month}
-              <span className={styles.usageReset}>Resets {u.resetsOn}</span>
+              {u.level === "paused" ? (
+                <>Event collection paused</>
+              ) : (
+                <>
+                  <span className={styles.figure}>{u.events.toLocaleString("en-US")}</span> of{" "}
+                  <span className={styles.figure}>{u.limit.toLocaleString("en-US")}</span> events in {u.month}
+                  <span className={styles.usageReset}>Resets {u.resetsOn}</span>
+                </>
+              )}
             </p>
             <div
               className={styles.meter}
@@ -26,9 +32,9 @@ export default function UsageMeter({ usage }) {
               aria-valuemin={0}
               aria-valuemax={u.limit}
               aria-valuenow={Math.min(u.events, u.limit)}
-              aria-valuetext={`${Math.floor(u.share * 100)}% used`}
+              aria-valuetext={u.level === "paused" ? "Paused" : `${Math.floor(u.share * 100)}% used`}
             >
-              <span style={{ width: `${percent}%` }} />
+              <span style={{ width: `${u.level === "paused" ? 100 : percent}%` }} />
             </div>
           </div>
         );

@@ -115,7 +115,8 @@
     background: var(--accent);
   }
 
-  [data-level="reached"] & span {
+  [data-level="reached"] & span,
+  [data-level="paused"] & span {
     background: var(--danger);
   }
 }
