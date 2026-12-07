@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { signIn, signUp } from "@/lib/auth-client";
+import { afterSignInPath } from "./actions";
 import { GitHubIcon, GoogleIcon } from "./icons";
 import styles from "./auth.module.scss";
 
@@ -45,7 +46,9 @@ export default function AuthForm({ mode, providers, notice = "" }) {
       setPending(null);
       return;
     }
-    router.push(AFTER_AUTH);
+    // Admins signing in with email and password go straight to the admin dashboard.
+    const destination = isSignUp ? AFTER_AUTH : await afterSignInPath().catch(() => AFTER_AUTH);
+    router.push(destination);
     router.refresh();
   }
 
