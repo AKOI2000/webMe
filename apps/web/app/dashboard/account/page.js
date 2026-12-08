@@ -4,6 +4,7 @@ import { requireSession } from "@/lib/session";
 import { getAccount } from "@/lib/account";
 import DeleteAccount from "./DeleteAccount";
 import site from "../websites/websites.module.scss";
+import DocLink from "../DocLink";
 import styles from "./account.module.scss";
 
 export const metadata = { title: "Account" };
@@ -32,6 +33,7 @@ async function AccountContent() {
     <>
       <header className={site.header}>
         <h1 className={site.title}>Account</h1>
+        <DocLink href="/docs/account">Account guide</DocLink>
       </header>
 
       <section className={site.section} aria-labelledby="profile-heading">

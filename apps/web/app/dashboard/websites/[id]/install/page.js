@@ -6,7 +6,7 @@ import { requireSession } from "@/lib/session";
 import { getWebsiteForUser } from "@/lib/websites";
 import { ingestUrl, keysByKind } from "@/lib/install";
 import { getEventStatus } from "@/lib/reports";
-import WaitingForFirstVisit from "../_reports/WaitingForFirstVisit";
+import SetupChecklist from "../SetupChecklist";
 import WebsiteHeader from "../WebsiteHeader";
 import CopyButton from "../CopyButton";
 import InstallGuide from "../InstallGuide";
@@ -65,7 +65,7 @@ async function InstallContent({ params, searchParams }) {
           </span>
         </p>
       ) : (
-        <WaitingForFirstVisit websiteId={website.id}>Waiting for your first visit. This page updates by itself when it arrives.</WaitingForFirstVisit>
+        <SetupChecklist website={website} here="install" />
       )}
 
       <section className={styles.section} aria-labelledby="keys-heading">

@@ -8,7 +8,7 @@ import { CURTAIN_LIFT } from "./curtainState";
 import styles from "./curtain.module.scss";
 
 // The page transition, for moving between the public sections of the site: the
-// home page, the docs and the sign-in pages (and on into the dashboard). A plain
+// home page, the docs and the sign-in pages, and between them and the dashboard. A plain
 // click on a link to another section raises the curtain, the route changes
 // underneath, and the curtain lifts off the new page. Moves inside one section
 // (docs page to docs page) stay instant: people make those all the time.
@@ -80,7 +80,8 @@ export default function Curtain() {
       if (url.origin !== location.origin) return;
       const from = sectionOf(location.pathname);
       const to = sectionOf(url.pathname);
-      if (!PUBLIC.has(from) || to === from || to === "other") return;
+      // From a public page to any other section; from the dashboard out to a public page.
+      if (to === from || to === "other" || (!PUBLIC.has(from) && !(from === "app" && PUBLIC.has(to)))) return;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       event.preventDefault();
       cover(url.pathname + url.search + url.hash);

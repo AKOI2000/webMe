@@ -3,20 +3,44 @@
 import { useId, useState } from "react";
 import { Code2, FlaskConical, Globe, LaptopMinimal, ShieldCheck } from "lucide-react";
 import CopyButton from "./CopyButton";
+import DocLink from "../../DocLink";
 import styles from "../websites.module.scss";
 
+// The same setups as the docs and the home page; each tab links its full guide.
 const PLATFORMS = [
-  { id: "html", label: "HTML" },
-  { id: "next", label: "Next.js" },
+  { id: "html", label: "HTML", guide: "/docs/install/html" },
+  { id: "ejs", label: "EJS", guide: "/docs/install/templates" },
+  { id: "react", label: "React", guide: "/docs/install/react" },
+  { id: "next", label: "Next.js", guide: "/docs/install/nextjs" },
 ];
 
-function snippets(ingestUrl, key, consent) {
+function snippets(ingestUrl, key, consent, env) {
   const src = `${ingestUrl}/t.js`;
   const extra = consent ? ` data-consent="banner"` : "";
+  const envFile = env === "production" ? ".env.production" : ".env.development";
   return {
     html: {
       file: "In the <head> of every page",
       code: `<script defer src="${src}" data-key="${key}"${extra}></script>`,
+    },
+    ejs: {
+      file: "views/partials/head.ejs, app.js and your environment",
+      code: `<!-- views/partials/head.ejs: included in the <head> of every page -->
+<script defer src="${src}" data-key="<%= whosLookingKey %>"${extra}></script>
+
+// app.js (Express): read the key from the environment
+app.locals.whosLookingKey = process.env.WHOSLOOKING_KEY;
+
+# Environment variable (${env === "production" ? "on your server" : "in .env, for local development"})
+WHOSLOOKING_KEY=${key}`,
+    },
+    react: {
+      file: `index.html and ${envFile} (Vite)`,
+      code: `<!-- index.html, inside <head> -->
+<script defer src="${src}" data-key="%VITE_WHOSLOOKING_KEY%"${extra}></script>
+
+# ${envFile}
+VITE_WHOSLOOKING_KEY=${key}`,
     },
     next: {
       file: "app/layout.js",
@@ -40,7 +64,7 @@ const TRACK_SNIPPET = `window.whosLooking.track("signup", { plan: "pro" });`;
 const CONSENT_SNIPPET = `window.whosLooking.showConsent();`;
 
 /**
- * Copy-ready install snippets with the website's own key filled in.
+ * Copy-ready install code with the website's own key filled in.
  * @param {{ ingestUrl: string, keys: { production?: string, development?: string } }} props
  */
 export default function InstallGuide({ ingestUrl, keys }) {
@@ -50,8 +74,9 @@ export default function InstallGuide({ ingestUrl, keys }) {
   const baseId = useId();
   const key = keys[env];
   if (!key) return null;
-  const all = snippets(ingestUrl, key, consent);
+  const all = snippets(ingestUrl, key, consent, env);
   const current = all[platform];
+  const active = PLATFORMS.find((p) => p.id === platform);
 
   function onTabKey(event) {
     const index = PLATFORMS.findIndex((p) => p.id === platform);
@@ -130,11 +155,14 @@ export default function InstallGuide({ ingestUrl, keys }) {
         <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={`${baseId}-tab-${platform}`} className={styles.codePanel}>
           <div className={styles.codeHead}>
             <span className={styles.codeFile}>{current.file}</span>
-            <CopyButton value={current.code} label={`Copy ${PLATFORMS.find((p) => p.id === platform).label} snippet`} />
+            <CopyButton value={current.code} label={`Copy ${active.label} code`} />
           </div>
           <pre className={styles.code}>
             <code>{current.code}</code>
           </pre>
+          <div className={styles.codeFoot}>
+            <DocLink href={active.guide}>Step by step: the {active.label} guide</DocLink>
+          </div>
         </div>
       </div>
 
@@ -146,7 +174,7 @@ export default function InstallGuide({ ingestUrl, keys }) {
           </p>
           <div className={styles.inlineCode}>
             <code>{TRACK_SNIPPET}</code>
-            <CopyButton value={TRACK_SNIPPET} label="Copy custom event snippet" />
+            <CopyButton value={TRACK_SNIPPET} label="Copy custom event code" />
           </div>
         </div>
         <div className={styles.moreItem}>
@@ -180,7 +208,7 @@ export default function InstallGuide({ ingestUrl, keys }) {
             </p>
             <div className={styles.inlineCode}>
               <code>{CONSENT_SNIPPET}</code>
-              <CopyButton value={CONSENT_SNIPPET} label="Copy privacy settings snippet" />
+              <CopyButton value={CONSENT_SNIPPET} label="Copy privacy settings code" />
             </div>
           </div>
         )}

@@ -48,6 +48,45 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-08: Phase 9.3: easier first run
+
+- **Setup checklist** (`websites/[id]/SetupChecklist.js`): shown on a website's Reports and Install pages until its first visit arrives. It replaces the old "Waiting for your first visit" box.
+  1. **Add your website:** done, with the domain and its two keys.
+  2. **Add the script to your site:** the current step. On Reports, a **Get the script** button opens Install; on Install, **Pick your setup below** jumps to the code. Each also links "Which setup do I have?" in the docs.
+  3. **See your first visit:** a live wait that checks every 5 seconds and refreshes the page when the visit lands, plus a link to Troubleshooting.
+  - We can't see the script until it sends something, so step 2 stays current until step 3 completes.
+- **Install page tabs:** HTML, EJS, React and Next.js, matching the docs and the home page, each with the website's own key filled in. React (Vite) shows the `index.html` line with `%VITE_WHOSLOOKING_KEY%` and the key line for `.env.production` or `.env.development`, following the Live site / Local development switch. EJS shows the head partial, `app.locals.whosLookingKey = process.env.WHOSLOOKING_KEY;` and the env line. The consent option applies to every tab. Under each tab's code, a link opens its full guide.
+- **Docs in the top bar:** a Docs link beside Websites. Leaving the dashboard for the docs goes through the curtain.
+- **"Learn more" links** (`DocLink`), each to the doc page that explains the screen:
+
+  | Screen | Link | Doc page |
+  | --- | --- | --- |
+  | Websites list | Quick start guide | /docs/quick-start |
+  | Usage meter | About the free plan and its limits | /docs/limits |
+  | Add a website | About live and development keys | /docs/install/keys |
+  | Reports | Reading your reports | /docs/reports |
+  | Events | Custom events guide | /docs/track/custom-events |
+  | Debug | Fixing problems | /docs/debug |
+  | Install | Install guides | /docs/install |
+  | API | Stats API guide | /docs/api |
+  | Settings | Keeping and deleting data | /docs/data |
+  | Account | Account guide | /docs/account |
+
+  On website screens the link sits at the end of the domain and timezone line.
+- **Plainer wording:** "snippet" became "script" or "code" wherever people see it ("Get the script", "Copy React code", "Add data-debug to the script tag").
+- **Tested:** lint and build are clean. First-run checks pass 18/18:
+  - signs up, adds a site, and checks the checklist states and step 2 marked current
+  - the four tabs and the React and EJS code with live and development keys
+  - consent applies to EJS
+  - the reports checklist
+  - every website screen's guide link and its target page
+  - the list, usage and account links
+  - dashboard to docs goes through the curtain
+  - no sideways scrolling on phones
+
+  Nav checks pass 18/18 and landing checks 22/22. The test users were removed afterwards.
+- **Next:** 9.4: website tabs cut off on phones (still visible in the phone screenshots), the empty header row in the sign-in preview, and the sticky save bar.
+
 ### 2026-12-08: Shared public nav, curtain across sections, bigger hero
 
 - **Public nav** (`app/_public/PublicNav.js`): one top bar for the home page, the docs and the sign-in pages.

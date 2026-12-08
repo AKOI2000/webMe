@@ -1,7 +1,6 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Code, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { requireSession } from "@/lib/session";
 import { getWebsiteForUser } from "@/lib/websites";
 import { PRESETS, resolveRange, describeRange } from "@/lib/range";
@@ -12,7 +11,7 @@ import ReportsFrame from "./_reports/ReportsFrame";
 import Overview from "./_reports/Overview";
 import Breakdown from "./_reports/Breakdown";
 import LivePanel from "./_reports/LivePanel";
-import WaitingForFirstVisit from "./_reports/WaitingForFirstVisit";
+import SetupChecklist from "./SetupChecklist";
 import Freshness from "./_reports/Freshness";
 import styles from "../websites.module.scss";
 import reports from "./_reports/reports.module.scss";
@@ -38,22 +37,12 @@ async function ReportsContent({ params, searchParams }) {
   const status = await getEventStatus(website.id);
   const header = <WebsiteHeader website={website} current="reports" />;
 
-  // Setup status: nothing has arrived yet.
+  // First run: nothing has arrived yet, so show the setup checklist.
   if (!status.production && !status.development) {
     return (
       <>
         {header}
-        <section className={reports.setup} aria-labelledby="setup-heading">
-          <h2 id="setup-heading" className={reports.setupTitle}>Waiting for your first visit</h2>
-          <p className={styles.hint}>
-            Add the tracking snippet to {website.domain}, then open the site in a browser. Reports appear here as soon as the first visit arrives.
-          </p>
-          <WaitingForFirstVisit websiteId={website.id}>Listening for visits. This page updates by itself.</WaitingForFirstVisit>
-          <Link href={`/dashboard/websites/${website.id}/install`} className={reports.setupAction}>
-            <Code aria-hidden="true" />
-            Get the snippet
-          </Link>
-        </section>
+        <SetupChecklist website={website} here="reports" />
       </>
     );
   }

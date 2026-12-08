@@ -29,6 +29,9 @@ export default function DashboardLayout({ children }) {
             >
               <NavLink href="/dashboard">Websites</NavLink>
             </Suspense>
+            <Link href="/docs" className={styles.navLink}>
+              Docs
+            </Link>
           </nav>
           <Suspense fallback={<span className={styles.accountPlaceholder} aria-hidden="true" />}>
             <Account />

@@ -1,0 +1,33 @@
+@use "controls" as *;
+
+// A quiet "Learn more" link to the docs: secondary ink, an amber underline on hover.
+.docLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  border-radius: var(--radius-chip);
+  transition:
+    color var(--dur-micro) ease,
+    text-decoration-color var(--dur-micro) ease;
+  @include focus-ring;
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+      text-decoration-color: var(--accent);
+    }
+  }
+}

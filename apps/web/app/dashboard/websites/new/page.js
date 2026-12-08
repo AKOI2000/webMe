@@ -5,6 +5,7 @@ import { listWorkspaces } from "@/lib/websites";
 import { timezoneOptions } from "@/lib/timezones";
 import { AlertCircle, MailWarning } from "lucide-react";
 import Breadcrumbs from "../Breadcrumbs";
+import DocLink from "../../DocLink";
 import NewWebsiteForm from "./NewWebsiteForm";
 import styles from "../websites.module.scss";
 
@@ -20,6 +21,7 @@ export default function NewWebsitePage() {
           You&apos;ll get two keys: one for your live site and one for local development, so test
           visits never mix with real ones.
         </p>
+        <DocLink href="/docs/install/keys">About live and development keys</DocLink>
       </header>
       <Suspense fallback={<div className={styles.skeletonBlock} aria-busy="true" aria-label="Loading form" />}>
         <NewWebsiteContent />

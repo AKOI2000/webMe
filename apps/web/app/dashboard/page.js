@@ -5,6 +5,7 @@ import { requireSession } from "@/lib/session";
 import { listWebsites } from "@/lib/websites";
 import { getUsageForUser } from "@/lib/usage";
 import UsageMeter from "./UsageMeter";
+import DocLink from "./DocLink";
 import styles from "./dashboard.module.scss";
 
 export const metadata = { title: "Websites" };
@@ -34,6 +35,7 @@ async function DashboardContent({ searchParams }) {
               {websites.length === 1 ? "website" : "websites"}
             </p>
           )}
+          <DocLink href="/docs/quick-start">Quick start guide</DocLink>
         </div>
         {websites.length > 0 && (
           <Link href="/dashboard/websites/new" className={styles.primary}>

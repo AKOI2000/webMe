@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { Bug, ChartColumn, Clock, Code, Globe, KeyRound, MousePointerClick, Settings } from "lucide-react";
 import Breadcrumbs from "../Breadcrumbs";
+import DocLink from "../../DocLink";
 import styles from "../websites.module.scss";
 
 const SECTIONS = [
-  { id: "reports", label: "Reports", path: "", Icon: ChartColumn },
-  { id: "events", label: "Events", path: "/events", Icon: MousePointerClick },
-  { id: "debug", label: "Debug", path: "/debug", Icon: Bug },
-  { id: "install", label: "Install", path: "/install", Icon: Code },
-  { id: "api", label: "API", path: "/api", Icon: KeyRound },
-  { id: "settings", label: "Settings", path: "/settings", Icon: Settings },
+  { id: "reports", label: "Reports", path: "", Icon: ChartColumn, guide: ["/docs/reports", "Reading your reports"] },
+  { id: "events", label: "Events", path: "/events", Icon: MousePointerClick, guide: ["/docs/track/custom-events", "Custom events guide"] },
+  { id: "debug", label: "Debug", path: "/debug", Icon: Bug, guide: ["/docs/debug", "Fixing problems"] },
+  { id: "install", label: "Install", path: "/install", Icon: Code, guide: ["/docs/install", "Install guides"] },
+  { id: "api", label: "API", path: "/api", Icon: KeyRound, guide: ["/docs/api", "Stats API guide"] },
+  { id: "settings", label: "Settings", path: "/settings", Icon: Settings, guide: ["/docs/data", "Keeping and deleting data"] },
 ];
 
 /**
@@ -18,6 +19,7 @@ const SECTIONS = [
  */
 export default function WebsiteHeader({ website, current }) {
   const base = `/dashboard/websites/${website.id}`;
+  const [guideHref, guideLabel] = SECTIONS.find((s) => s.id === current).guide;
   return (
     <>
       <Breadcrumbs items={[{ href: "/dashboard", label: "Websites" }, { label: website.name }]} />
@@ -37,6 +39,9 @@ export default function WebsiteHeader({ website, current }) {
               <span className={styles.srOnly}>Reports in</span>
             </dt>
             <dd>Reports in {website.timezone.replaceAll("_", " ")}</dd>
+          </div>
+          <div className={styles.metaGuide}>
+            <DocLink href={guideHref}>{guideLabel}</DocLink>
           </div>
         </dl>
       </header>

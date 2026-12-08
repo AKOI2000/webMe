@@ -1,3 +1,4 @@
+import DocLink from "./DocLink";
 import styles from "./dashboard.module.scss";
 
 /**
@@ -39,6 +40,7 @@ export default function UsageMeter({ usage }) {
           </div>
         );
       })}
+      <DocLink href="/docs/limits">About the free plan and its limits</DocLink>
     </section>
   );
 }

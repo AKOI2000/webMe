@@ -165,7 +165,7 @@ export default function DebugStream({ websiteId, initialEvents, initialRejection
         ) : (
           <p className={styles.empty}>
             {debugOnly
-              ? "No debug events in the last 24 hours. Add data-debug to the snippet (or debug: true with npm) and load your site."
+              ? "No debug events in the last 24 hours. Add data-debug to the script tag (or debug: true with npm) and load your site."
               : "No events in the last 24 hours."}
           </p>
         )}

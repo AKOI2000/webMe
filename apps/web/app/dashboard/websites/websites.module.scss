@@ -977,3 +977,130 @@ select.input {
   @include skeleton;
   height: 220px;
 }
+
+// ───────── First-run checklist: three steps on a rail, until the first visit ─────────
+
+.checklist {
+  @include panel;
+  margin-top: var(--space-4);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+
+  @include respond(sm) {
+    padding: var(--space-5) var(--space-4);
+  }
+}
+
+.steps {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  --mark: 28px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--mark) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  // The rail joining one mark to the next.
+  &:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: calc(var(--mark) / 2 - 1px);
+    top: calc(var(--mark) + 4px);
+    bottom: 4px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--border);
+  }
+
+  &[data-state="done"]::before {
+    background: var(--accent);
+  }
+
+  &[data-state="next"] .stepTitle {
+    color: var(--ink-2);
+  }
+}
+
+.stepMark {
+  width: var(--mark);
+  height: var(--mark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 3;
+  }
+
+  [data-state="done"] > & {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  [data-state="current"] > & {
+    border-color: var(--accent);
+    color: var(--foreground);
+  }
+}
+
+.stepBody {
+  min-width: 0;
+  padding-top: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.stepTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.stepActions {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+}
+
+// The guide link at the end of a website's meta line (Learn more).
+.metaGuide {
+  margin-left: auto;
+
+  @include respond(sm) {
+    margin-left: 0;
+  }
+}
+
+// Under the install code: the link to that setup's full guide.
+.codeFoot {
+  padding: var(--space-3) var(--space-5);
+  border-top: 1px solid var(--border);
+
+  @include respond(sm) {
+    padding: var(--space-3) var(--space-4);
+  }
+}
