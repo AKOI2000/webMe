@@ -5,6 +5,7 @@ import HeroDemo from "./_landing/HeroDemo";
 import SetupTabs from "./_landing/SetupTabs";
 import CodePanel from "./_landing/CodePanel";
 import ReportPreview from "./_landing/ReportPreview";
+import LandingMotion from "./_landing/LandingMotion";
 import { appUrl, ingestUrl } from "@/lib/install";
 import styles from "./landing.module.scss";
 
@@ -70,7 +71,7 @@ export default function Home() {
   return (
     <div id="landing" className={styles.page} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: HIDE_BEFORE_ENTRANCE }} />
-      <header className={styles.bar}>
+      <header className={styles.bar} data-bar>
         <div className={`${styles.container} ${styles.barInner}`}>
           <Link href="/" className={styles.brand} aria-label="whosLooking home">
             <Logo className={styles.logo} />
@@ -109,28 +110,36 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.section} aria-labelledby="setup-title">
+        <section className={styles.section} data-gap="s" aria-labelledby="setup-title">
           <div className={styles.container}>
-            <div className={styles.sectionHead}>
-              <h2 id="setup-title" className={styles.h2}>
+            <div className={styles.splitHead}>
+              <h2 id="setup-title" className={styles.h2} data-reveal>
                 One line, wherever you build
               </h2>
-              <p className={styles.sub}>The script is the same everywhere. Only the file you put it in changes.</p>
+              <p className={styles.sub} data-reveal>
+                The script is the same everywhere. Only the file you put it in changes.
+              </p>
             </div>
-            <SetupTabs setups={setups(src)} />
+            <div data-reveal>
+              <SetupTabs setups={setups(src)} />
+            </div>
           </div>
         </section>
 
         <section className={styles.section} aria-labelledby="reports-title">
           <div className={styles.container}>
-            <div className={styles.sectionHead}>
-              <h2 id="reports-title" className={styles.h2}>
+            <div className={styles.stackHead}>
+              <h2 id="reports-title" className={styles.h2} data-reveal>
                 Numbers you can explain
               </h2>
-              <p className={styles.sub}>Visitors, visits, pages and where people came from, each counted by a rule written in plain words.</p>
+              <p className={styles.sub} data-reveal>
+                Visitors, visits, pages and where people came from, each counted by a rule written in plain words.
+              </p>
             </div>
-            <ReportPreview />
-            <p className={styles.after}>
+            <div data-reveal>
+              <ReportPreview />
+            </div>
+            <p className={styles.after} data-reveal>
               <Link href="/docs/reports/how-we-count" className={styles.textLink}>
                 See how every number is counted
               </Link>
@@ -138,16 +147,23 @@ export default function Home() {
           </div>
         </section>
 
-        <section className={styles.section} aria-labelledby="privacy-title">
-          <div className={styles.container}>
-            <div className={styles.sectionHead}>
-              <h2 id="privacy-title" className={styles.h2}>
+        <section className={styles.section} data-gap="s" aria-labelledby="privacy-title">
+          <div className={`${styles.container} ${styles.ledgerWrap}`}>
+            <div className={styles.ledgerHead}>
+              <h2 id="privacy-title" className={styles.h2} data-reveal>
                 Private by default
               </h2>
-              <p className={styles.sub}>No cookies and no profiles, so many sites need no consent banner for it. If yours does, one attribute adds one.</p>
+              <p className={styles.sub} data-reveal>
+                No cookies and no profiles, so many sites need no consent banner for it. If yours does, one attribute adds one.
+              </p>
+              <p data-reveal>
+                <Link href="/docs/privacy" className={styles.textLink}>
+                  Read exactly what&apos;s collected
+                </Link>
+              </p>
             </div>
             <div className={styles.facts}>
-              <div className={styles.factCol} data-tone="keep">
+              <div className={styles.factCol} data-tone="keep" data-reveal>
                 <h3>
                   <CircleCheck aria-hidden="true" /> What we store
                 </h3>
@@ -158,7 +174,7 @@ export default function Home() {
                   <li>A visitor ID that changes every day</li>
                 </ul>
               </div>
-              <div className={styles.factCol} data-tone="never">
+              <div className={styles.factCol} data-tone="never" data-reveal>
                 <h3>
                   <CircleX aria-hidden="true" /> What we never store
                 </h3>
@@ -170,24 +186,21 @@ export default function Home() {
                 </ul>
               </div>
             </div>
-            <p className={styles.after}>
-              <Link href="/docs/privacy" className={styles.textLink}>
-                Read exactly what&apos;s collected
-              </Link>
-            </p>
           </div>
         </section>
 
         <section className={styles.section} aria-labelledby="dev-title">
           <div className={styles.container}>
-            <div className={styles.sectionHead}>
-              <h2 id="dev-title" className={styles.h2}>
+            <div className={styles.splitHead}>
+              <h2 id="dev-title" className={styles.h2} data-reveal>
                 Count what matters to you
               </h2>
-              <p className={styles.sub}>Track sign-ups and purchases, then read every number from your own code.</p>
+              <p className={styles.sub} data-reveal>
+                Track sign-ups and purchases, then read every number from your own code.
+              </p>
             </div>
-            <div className={styles.devGrid}>
-              <article className={styles.devCard}>
+            <ul className={styles.devRows}>
+              <li className={styles.devRow} data-reveal>
                 <div className={styles.devText}>
                   <h3>Custom events</h3>
                   <p>One call, with properties to break it down.</p>
@@ -196,8 +209,8 @@ export default function Home() {
                   </Link>
                 </div>
                 <CodePanel file="Anywhere in your site" code={`window.whosLooking.track("signup", { plan: "pro" });`} />
-              </article>
-              <article className={styles.devCard}>
+              </li>
+              <li className={styles.devRow} data-reveal>
                 <div className={styles.devText}>
                   <h3>Stats API</h3>
                   <p>The dashboard&apos;s numbers as JSON, for your own app.</p>
@@ -206,57 +219,51 @@ export default function Home() {
                   </Link>
                 </div>
                 <CodePanel file="Terminal" code={`curl "${appUrl()}/api/v1/stats?range=7d" \\\n  -H "Authorization: Bearer $WHOSLOOKING_API_KEY"`} />
-              </article>
-            </div>
+              </li>
+            </ul>
           </div>
         </section>
 
-        <section className={styles.section} aria-labelledby="plan-title">
-          <div className={styles.container}>
-            <div className={styles.plan}>
-              <div className={styles.planIntro}>
-                <h2 id="plan-title" className={styles.h2}>
-                  Free to start
-                </h2>
-                <p className={styles.price}>$0</p>
-                <p className={styles.sub}>Everything on this page, with no card.</p>
-                <Link href="/sign-up" className={styles.primary}>
-                  Create your account
-                </Link>
-              </div>
-              <ul className={styles.planList}>
-                <li>
-                  <span>Events each month</span>
-                  <strong>50,000</strong>
-                </li>
-                <li>
-                  <span>Websites</span>
-                  <strong>5</strong>
-                </li>
-                <li>
-                  <span>Raw event history</span>
-                  <strong>30 days</strong>
-                </li>
-                <li>
-                  <span>Reports</span>
-                  <strong>Kept while your site exists</strong>
-                </li>
-                <li>
-                  <span>Stats API keys</span>
-                  <strong>10 per website</strong>
-                </li>
-              </ul>
+        <section className={styles.band} aria-labelledby="plan-title">
+          <div className={`${styles.container} ${styles.plan}`}>
+            <div className={styles.planIntro} data-reveal>
+              <h2 id="plan-title" className={styles.h2}>
+                Free to start
+              </h2>
+              <p className={styles.price}>$0</p>
+              <p className={styles.sub}>Everything on this page, with no card.</p>
+              <Link href="/sign-up" className={styles.primary}>
+                Create your account
+              </Link>
             </div>
+            <ul className={styles.planList} data-reveal>
+              <li>
+                <span>Events each month</span>
+                <strong>50,000</strong>
+              </li>
+              <li>
+                <span>Websites</span>
+                <strong>5</strong>
+              </li>
+              <li>
+                <span>Raw event history</span>
+                <strong>30 days</strong>
+              </li>
+              <li>
+                <span>Reports</span>
+                <strong>Kept while your site exists</strong>
+              </li>
+              <li>
+                <span>Stats API keys</span>
+                <strong>10 per website</strong>
+              </li>
+            </ul>
           </div>
         </section>
       </main>
 
       <footer className={styles.footer}>
         <div className={`${styles.container} ${styles.footerInner}`}>
-          <Link href="/" className={styles.brand} aria-label="whosLooking home">
-            <Logo className={styles.logo} />
-            <span>whosLooking</span>
-          </Link>
           <ul className={styles.footerLinks}>
             <li>
               <Link href="/docs" className={styles.barLink}>
@@ -279,8 +286,13 @@ export default function Home() {
               </Link>
             </li>
           </ul>
+          <Link href="/" className={styles.mast} aria-label="whosLooking home">
+            <Logo className={styles.logo} />
+            <span>whosLooking</span>
+          </Link>
         </div>
       </footer>
+      <LandingMotion rootId="landing" />
     </div>
   );
 }

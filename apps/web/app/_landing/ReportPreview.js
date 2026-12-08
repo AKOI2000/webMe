@@ -1,7 +1,7 @@
 import styles from "../landing.module.scss";
 
 // A still of the Reports page, drawn from example numbers (labelled on the page).
-// Same marks as the dashboard: one series, a 2px amber line over a light wash.
+// Same marks as the dashboard: one series, an amber line over a faint amber wash.
 const TILES = [
   ["Visitors", "1,204"],
   ["Visits", "1,530"],
@@ -45,7 +45,8 @@ function List({ title, column, rows }) {
       </p>
       <ul className={styles.list}>
         {rows.map(([label, value]) => (
-          <li key={label} className={styles.listRow} style={{ "--share": value / top }}>
+          <li key={label} className={styles.listRow}>
+            <span className={styles.listBar} style={{ "--share": value / top }} data-bar-fill={value / top} aria-hidden="true" />
             <span>{label}</span>
             <span>{value.toLocaleString("en-GB")}</span>
           </li>
@@ -58,20 +59,23 @@ function List({ title, column, rows }) {
 export default function ReportPreview() {
   const { line, area, base, mid } = chartPaths();
   return (
-    <figure className={styles.report}>
+    <figure className={styles.report} data-report>
       <div className={styles.tiles}>
         {TILES.map(([label, value]) => (
           <div key={label} className={styles.tile}>
             <span className={styles.tileLabel}>{label}</span>
-            <span className={styles.tileValue}>{value}</span>
+            <span className={styles.tileValue} data-count>
+              {value}
+            </span>
           </div>
         ))}
       </div>
-      <svg className={styles.chart} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Example chart: visitors per day over the last 14 days, rising from about 60 to 112.">
+      <div className={styles.chartWrap}>
+        <svg className={styles.chart} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Example chart: visitors per day over the last 14 days, rising from about 60 to 112.">
         <line className={styles.grid} x1="0" x2={W} y1={mid} y2={mid} />
         <line className={styles.grid} x1="0" x2={W} y1={base} y2={base} />
-        <path className={styles.area} d={area} />
-        <path className={styles.line} d={line} />
+        <path className={styles.area} d={area} data-area />
+        <path className={styles.line} d={line} data-line />
         <text className={styles.axis} x="0" y={H - 6}>
           14 days ago
         </text>
@@ -79,6 +83,7 @@ export default function ReportPreview() {
           Today
         </text>
       </svg>
+      </div>
       <div className={styles.lists}>
         <List title="Top pages" column="Views" rows={PAGES} />
         <List title="Sources" column="Visitors" rows={SOURCES} />

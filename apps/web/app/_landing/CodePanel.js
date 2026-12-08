@@ -6,7 +6,7 @@ import styles from "../landing.module.scss";
 
 /**
  * A file name, a copy button and the code. `highlight` (optional) is shown in
- * cool blue wherever it appears: the part the reader replaces or that the system issued.
+ * amber wherever it appears: the part the reader replaces or that the system issued.
  * @param {{ file: string, code: string, highlight?: string }} props
  */
 export default function CodePanel({ file, code, highlight }) {
@@ -31,7 +31,10 @@ export default function CodePanel({ file, code, highlight }) {
       <div className={styles.codeHead}>
         <span>{file}</span>
         <button type="button" className={styles.copy} onClick={copy} data-copied={copied || undefined} aria-label={`Copy ${file}`}>
-          {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
+          <span className={styles.copyIcons} aria-hidden="true">
+            <Copy />
+            <Check />
+          </span>
           <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
         </button>
       </div>

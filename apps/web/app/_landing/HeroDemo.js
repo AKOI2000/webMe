@@ -18,7 +18,7 @@ const POOL = [
 ];
 const AGES = ["now", "9s", "31s", "1m"];
 const COUNTS = [4, 5, 4, 6, 5, 7, 6, 5];
-const ROW = 48; // matches --row in landing.module.scss
+const ROW = 60; // matches --row in landing.module.scss
 
 // The intro plays once, at the docs' unhurried pace; then a visit arrives every few seconds.
 const INTRO = { ease: "power3.out" };
@@ -125,10 +125,7 @@ export default function HeroDemo({ src, rootId }) {
         </code>
       </div>
       <div className={styles.liveHead}>
-        <span className={styles.liveLabel}>
-          <span className={styles.pulse} aria-hidden="true" />
-          Right now
-        </span>
+        <span className={styles.liveLabel}>Right now</span>
         <span className={styles.count} aria-live="off">
           <strong>{count}</strong>visitors
         </span>

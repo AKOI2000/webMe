@@ -427,7 +427,7 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: 0 4px 12px -6px color-mix(in oklab, var(--foreground) 14%, transparent);
+  border-color: var(--border-strong);
   font-size: var(--text-sm);
   white-space: nowrap;
   pointer-events: none;

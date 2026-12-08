@@ -48,6 +48,27 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-08: Landing page redesign (Hallmark), scroll motion, flat surfaces
+
+- **Done:** a full redesign of the home page that keeps every word, link and figure. 11/11 links, 11/11 headings and 9/9 figures were checked against a "before" record.
+- **Colour:** the page is always dark and uses four colours only: black, one lighter black, white (at a few strengths for secondary text and rules) and amber. There's no cool blue, no green dot and no drop shadows. The tokens are scoped to the landing page, so the dashboard keeps its light and dark themes. The two small popover shadows in the dashboard (account menu, chart tooltip) are now plain edges.
+- **Layout:** each section has its own composition instead of the same heading over a box:
+  - The hero fills the first screen: a bigger headline, with the live visits panel on seven columns.
+  - The setup tabs sit under a split heading.
+  - The example report runs across the full width, with figures parted by rules instead of boxes inside a box.
+  - The privacy heading stays put on the left while two ledgers scroll beside it.
+  - The custom events and stats API rows each put the text beside its code.
+  - The free plan is a band on the lighter black with a large amber $0.
+  - The footer is a large wordmark under the links.
+- **Motion:**
+  - GSAP ScrollTrigger (`_landing/LandingMotion.js`): each block rises in once as it scrolls into view, in batches.
+  - As the example report scrolls into view, its line draws, its wash fades in and its bars grow, tied to the scroll position. The four figures count up once.
+  - The top bar is clear over the hero and gains a rule once you scroll.
+  - Component motion: the selected tab is an amber copy of the strip, clipped to that tab, so the highlight slides between tabs. Tab content settles in with a short fade and blur. The copy icon swaps with a scale, fade and blur.
+  - Under reduced motion, or with JavaScript off, everything is simply there.
+- **Tested:** lint and build are clean. Browser checks pass 18/18 (8 new: blocks wait hidden, then all reveal; the report lands on its real numbers; the line finishes drawn; the tab highlight follows the selection; the top bar gains its rule; reduced motion and no-JS show every section). The Hallmark sweep went from 1 FAIL / 3 REFLEX to 1 FAIL / 2 REFLEX. The FAIL is the word count on the privacy screen, kept because those are the original words. One REFLEX is waived on the record (the copy button is 36px, sized as app chrome); the other, privacy as a thin section, is answered: it is a rows layout.
+- **Next:** 9.3: a Docs link in the dashboard and "Learn more" links from each screen, the setup checklist, and React/EJS tabs on the website's Install page.
+
 ### 2026-12-08: Phase 9.2: landing page
 
 - **Done:** a new home page (`app/page.js`, `app/landing.module.scss`, `app/_landing/`), in the same Console system as the dashboard and docs.

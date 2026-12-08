@@ -185,7 +185,7 @@
   width: 260px;
   padding: var(--space-1);
   @include panel;
-  box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-color: var(--border-strong); // flat: an edge, not a shadow
   transform-origin: top right;
   transition:
     opacity var(--dur-short) var(--ease-out),
