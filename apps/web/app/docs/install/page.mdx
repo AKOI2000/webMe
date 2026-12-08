@@ -1,0 +1,31 @@
+export const metadata = { title: "Choose your setup" };
+
+# Choose your setup
+
+<Lead>The script is the same everywhere; what changes is the file you put it in. Find how your site is built below and follow that page.</Lead>
+
+## Which page is mine?
+
+<Cards>
+  <Card href="/docs/install/html" title="Plain HTML and site builders" icon="code">`.html` files you edit yourself, or WordPress, Webflow, Squarespace, Wix, Ghost. The script goes in the `<head>` of every page.</Card>
+  <Card href="/docs/install/templates" title="Server templates" icon="code">EJS, Handlebars, Pug, PHP, Django, Rails, Laravel. The script goes in the layout or head partial every page includes.</Card>
+  <Card href="/docs/install/react" title="React" icon="code">Vite or Create React App, without a framework. The script goes in `index.html`.</Card>
+  <Card href="/docs/install/nextjs" title="Next.js" icon="code">App Router or Pages Router. The script goes in `app/layout.js` or `pages/_app.js`.</Card>
+  <Card href="/docs/install/npm" title="npm package" icon="code">Vue, Svelte, Angular or any bundled app, if you'd rather import than add a tag.</Card>
+</Cards>
+
+## Not sure how your site is built?
+
+- **You edit `.html` files directly** and upload them: plain HTML.
+- **Your files end in `.ejs`, `.hbs`, `.pug`, `.php`, `.html.erb`**, or a Django/Jinja `templates` folder: server templates.
+- **You have a `package.json`.** Open it and look under `dependencies`:
+  - `next` → Next.js.
+  - `react` with `vite` or `react-scripts` → React.
+  - `vue`, `svelte`, `@angular/core` → npm package, or add the tag to the app's `index.html` like the React guide.
+- **You use a site builder** and never touch code: plain HTML and site builders.
+
+<Note>Every option ends with the same result: page views are counted automatically, including page changes in single-page apps, and `window.whosLooking` is there for [custom events](/docs/track/custom-events). The [script tag options](/docs/install/script-tag) work in every setup.</Note>
+
+## Pick the right key
+
+Each website has a **live key** for your real site and a **development key** for your own computer. The guides show how to use each in the right place. See [Live and development keys](/docs/install/keys).

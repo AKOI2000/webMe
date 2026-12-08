@@ -1,9 +1,12 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { usePathname } from "next/navigation";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { DOCS_NAV, DOCS_PAGES } from "./docs-nav";
+import { MOTION, reducedMotion, useGlideMarker } from "./motion";
 import styles from "./docs.module.scss";
 
 function Groups({ current }) {
@@ -27,14 +30,27 @@ function Groups({ current }) {
   );
 }
 
-/** The sections list (wide screens) with the current page marked. */
+/** The sections list (wide screens). An amber marker glides to the current page. */
 export function Sidebar() {
   const current = usePathname();
+  const navRef = useRef(null);
+  const markerRef = useRef(null);
+  useGlideMarker(navRef, markerRef, '[aria-current="page"]', current, 6);
   return (
-    <nav className={styles.sidebar} aria-label="Docs">
+    <nav ref={navRef} className={styles.sidebar} aria-label="Docs">
+      <span ref={markerRef} className={styles.marker} aria-hidden="true" />
       <Groups current={current} />
     </nav>
   );
+}
+
+// Opening the phone menu: its sections ease in, one after another. Opacity, not
+// autoAlpha, so a quick tap on a link still lands while they fade in.
+function revealGroups(event) {
+  const details = event.currentTarget;
+  if (!details.open || reducedMotion()) return;
+  const { duration, stagger, ease, y } = MOTION.menu;
+  gsap.fromTo(details.querySelectorAll("nav > div > div"), { opacity: 0, y }, { opacity: 1, y: 0, duration, stagger, ease, clearProps: "all" });
 }
 
 /** Phones: the same list behind one button that names the page you're on. */
@@ -43,7 +59,7 @@ export function MobileNav() {
   const page = DOCS_PAGES.find((p) => p.href === current);
   return (
     // key: a new page closes the menu.
-    <details key={current} className={styles.mobileNav}>
+    <details key={current} className={styles.mobileNav} onToggle={revealGroups}>
       <summary>
         <ChevronRight aria-hidden="true" />
         Docs menu

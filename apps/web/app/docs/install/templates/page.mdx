@@ -1,0 +1,79 @@
+export const metadata = { title: "Server templates (EJS and others)" };
+
+# Server templates
+
+<Lead>For sites where a server builds each page from templates: EJS with Express, and the same idea in Handlebars, Pug, PHP, Django, Rails or Laravel. You add the script once, to the part every page shares.</Lead>
+
+## How it works
+
+Your pages almost certainly share a layout, or a "head" or "header" partial that every page includes. Put the script there and it's on every page. Pass the key from an environment variable, so your computer uses the development key and your server uses the live key.
+
+## EJS (Express)
+
+<Steps>
+  <Step title="Set the key in your environment">
+    On your computer, in `.env` (or however you set environment variables):
+
+    ```bash
+    WHOSLOOKING_KEY=pk_test_YOUR_DEVELOPMENT_KEY
+    ```
+
+    On your server or hosting provider, set `WHOSLOOKING_KEY` to your **live** key.
+  </Step>
+  <Step title="Make it available to every template">
+    In your Express app, store it in `app.locals`, which every view can read:
+
+    ```js
+    // app.js
+    app.set("view engine", "ejs");
+    app.locals.whosLookingKey = process.env.WHOSLOOKING_KEY;
+    ```
+  </Step>
+  <Step title="Add the script to your shared head partial">
+    <IngestCode lang="html" title="views/partials/head.ejs" code={`<meta charset="utf-8">
+<title><%= title %></title>
+<script defer src="INGEST_URL/t.js" data-key="<%= whosLookingKey %>"></script>`} wrap />
+
+    Every page that includes the partial now loads the script:
+
+    ```html
+    <!-- views/index.ejs -->
+    <head>
+      <%- include('partials/head') %>
+    </head>
+    ```
+
+    If your pages use one layout file instead of a partial, put the `<script>` line in that layout's `<head>`.
+  </Step>
+</Steps>
+
+Restart your server and open a page. Your website's **Install** page shows the first visit within seconds.
+
+<Tip>To check it worked, open a page, choose **View page source**, and search for `t.js`. The `data-key` should show your key, not `<%= whosLookingKey %>` or an empty value. If it's empty, the environment variable isn't set where the server runs.</Tip>
+
+## Other template languages
+
+The steps are the same: read the key from the environment, then print it into the script tag in your shared layout.
+
+| Language | Shared file (typical) | Printing the key |
+|---|---|---|
+| Handlebars | `views/layouts/main.hbs` | `data-key="{{whosLookingKey}}"` |
+| Pug | `views/layout.pug` | `script(defer src="…/t.js" data-key=whosLookingKey)` |
+| PHP | `header.php` | `data-key="<?= htmlspecialchars(getenv('WHOSLOOKING_KEY')) ?>"` |
+| Django / Jinja | `templates/base.html` | `data-key="{{ WHOSLOOKING_KEY }}"` (pass it in through a context processor) |
+| Rails (ERB) | `app/views/layouts/application.html.erb` | `data-key="<%= ENV['WHOSLOOKING_KEY'] %>"` |
+| Laravel (Blade) | `resources/views/layouts/app.blade.php` | `data-key="{{ env('WHOSLOOKING_KEY') }}"` (or through `config()`) |
+
+Use the same `src` as in the EJS example above.
+
+## Custom events
+
+The script adds `window.whosLooking` in the browser. Call it from your page's JavaScript or straight from an element:
+
+```html
+<button onclick="whosLooking.track('signup', { plan: 'pro' })">Sign up</button>
+```
+
+<Warning title="Events run in the browser">`whosLooking.track` only works in code that runs in the visitor's browser, not in your Express routes or other server code.</Warning>
+
+See [Custom events](/docs/track/custom-events) for names and properties, and [Script tag options](/docs/install/script-tag) for debug mode and consent.

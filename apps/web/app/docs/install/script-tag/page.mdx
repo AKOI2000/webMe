@@ -1,12 +1,12 @@
-export const metadata = { title: "Script tag (any website)" };
+export const metadata = { title: "Script tag options" };
 
-# Script tag
+# Script tag options
 
-<Lead>One line of HTML works on any website: hand-written HTML, WordPress, Webflow, a static site generator, or an app built with React, Vue or Svelte.</Lead>
+<Lead>Everything the script tag can do, whichever setup you use: what its attributes mean, the options you can add, and the functions it gives your code.</Lead>
 
-## Add the script
+<Note>Haven't added the script yet? Start with [Choose your setup](/docs/install): there's a guide for plain HTML, server templates like EJS, React and Next.js.</Note>
 
-Copy the snippet from your website's **Install** page (it has your key in it) and paste it inside the `<head>` of every page:
+## The tag
 
 <ScriptTag />
 
@@ -14,8 +14,6 @@ Copy the snippet from your website's **Install** page (it has your key in it) an
 - `data-key` tells us which website the visit belongs to. Use your **live key** (`pk_live_…`) on your real site and your **development key** (`pk_test_…`) on `localhost` and preview builds. See [Live and development keys](/docs/install/keys).
 
 Once it's on your site, every page view is counted. You don't need to write any JavaScript.
-
-<Tip>Most sites have one file that every page shares: a layout, a template, a theme header or a "custom code in head" setting. Put the script there and it's on every page.</Tip>
 
 ## Single-page apps
 
@@ -66,5 +64,4 @@ Because the script loads with `defer`, `window.whosLooking` may not exist yet wh
 ## Next steps
 
 - [Track custom events](/docs/track/custom-events) like sign-ups and purchases.
-- Using Next.js? The [Next.js guide](/docs/install/nextjs) shows the layout file to edit.
 - Bundling your app? The [npm package](/docs/install/npm) gives you the same functions as imports.

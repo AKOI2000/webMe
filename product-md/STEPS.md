@@ -102,7 +102,7 @@ Legend: `[x]` done · `[ ]` to do · 🟡 in progress · ⏸ waiting on Alausa
 
 ## Phase 9: UI redesign: easier to use, with docs
 Goal: someone who has never used analytics can add a site, install the script and read their reports without asking anyone. Everything is explained in the docs, and every dashboard screen links to the page that explains it.
-- [x] 9.1 Docs at `/docs` (public): MDX pages, sidebar, phone menu, on-this-page links, previous/next. Getting started, installing (script tag, Next.js, npm, SPAs, keys), tracking (custom events, consent, identified mode, ignoring your own visits), reports and how we count, debugging and troubleshooting (every error code), stats API, privacy, plans and limits, data and retention, account
+- [x] 9.1 Docs at `/docs` (public): MDX pages, sidebar, phone menu, on-this-page links, previous/next, GSAP motion, a guide per setup (plain HTML, EJS and other templates, React, Next.js, npm). Getting started, installing (script tag, Next.js, npm, SPAs, keys), tracking (custom events, consent, identified mode, ignoring your own visits), reports and how we count, debugging and troubleshooting (every error code), stats API, privacy, plans and limits, data and retention, account
 - [ ] 9.2 Home page that explains the product: what it does, how setup works in three steps, what's private, the free plan, links to the docs
 - [ ] 9.3 Easier first run: a setup checklist (add website, add the script, first visit) on the website pages; plainer wording; a Docs link in the top bar; "Learn more" links from each screen to its doc
 - [ ] 9.4 Fixes from the screen audit: website tabs cut off on phones, empty header row in the sign-in preview, sticky save bar

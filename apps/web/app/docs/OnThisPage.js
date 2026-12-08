@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useGlideMarker } from "./motion";
 import styles from "./docs.module.scss";
 
 /** The page's sections (its h2s), with the one you're reading marked. Wide screens only. */
@@ -9,6 +10,10 @@ export default function OnThisPage() {
   const pathname = usePathname();
   const [items, setItems] = useState([]);
   const [active, setActive] = useState(null);
+  const listRef = useRef(null);
+  const markerRef = useRef(null);
+  // Keyed on the items too, so the marker is placed once they first render.
+  useGlideMarker(listRef, markerRef, 'a[aria-current="true"]', `${pathname} ${active} ${items.length}`);
 
   useEffect(() => {
     const headings = [...document.querySelectorAll("article h2[id]")];
@@ -37,7 +42,8 @@ export default function OnThisPage() {
     <aside className={styles.toc}>
       <nav aria-label="On this page">
         <p className={styles.tocTitle}>On this page</p>
-        <ul className={styles.tocList}>
+        <ul ref={listRef} className={styles.tocList}>
+          <li ref={markerRef} className={styles.tocMarker} aria-hidden="true" />
           {items.map((item) => (
             <li key={item.id}>
               <a href={`#${item.id}`} aria-current={item.id === active ? "true" : undefined}>

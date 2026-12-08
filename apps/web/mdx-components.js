@@ -2,7 +2,7 @@ import Link from "next/link";
 import styles from "@/app/docs/prose.module.scss";
 import CodeBlock from "@/app/docs/components/CodeBlock";
 import { Lead, Note, Tip, Warning, Steps, Step, Cards, Card } from "@/app/docs/components/blocks";
-import { ScriptTag, NextLayout, NextPagesApp, NextEnvScript, NpmInit, ApiBase, CurlStats, NextStats } from "@/app/docs/components/Snippets";
+import { ScriptTag, NextLayout, NextPagesApp, NextEnvScript, NpmInit, IngestCode, ApiBase, CurlStats, NextStats } from "@/app/docs/components/Snippets";
 
 // How MDX (the docs pages) renders: each markdown element gets the docs styles,
 // and the docs' own blocks (<Note>, <Steps>, <ScriptTag>…) work without an import.
@@ -73,6 +73,7 @@ const components = {
   NextPagesApp,
   NextEnvScript,
   NpmInit,
+  IngestCode,
   ApiBase,
   CurlStats,
   NextStats,

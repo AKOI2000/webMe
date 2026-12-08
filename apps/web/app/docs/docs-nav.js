@@ -12,9 +12,13 @@ export const DOCS_NAV = [
   {
     title: "Install",
     pages: [
-      { href: "/docs/install/script-tag", title: "Script tag (any website)" },
+      { href: "/docs/install", title: "Choose your setup" },
+      { href: "/docs/install/html", title: "Plain HTML and site builders" },
+      { href: "/docs/install/templates", title: "Server templates (EJS and others)" },
+      { href: "/docs/install/react", title: "React (Vite, Create React App)" },
       { href: "/docs/install/nextjs", title: "Next.js" },
-      { href: "/docs/install/npm", title: "npm package" },
+      { href: "/docs/install/npm", title: "npm package (Vue, Svelte, others)" },
+      { href: "/docs/install/script-tag", title: "Script tag options" },
       { href: "/docs/install/keys", title: "Live and development keys" },
     ],
   },

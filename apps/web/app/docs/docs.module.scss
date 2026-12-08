@@ -9,6 +9,11 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+
+  // Hidden only between first paint and the entrance (see layout.js).
+  &[data-motion] .article {
+    visibility: hidden;
+  }
 }
 
 // ── Top bar ───────────────────────────────────────────────
@@ -125,6 +130,19 @@
   }
 }
 
+// The current page's amber bar in the sidebar, moved by GSAP (motion.js).
+.marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 // Phones and narrow tablets: the same sections behind one button.
 .mobileNav {
   display: none;
@@ -218,17 +236,19 @@
     font-weight: 600;
     background: var(--accent-soft);
 
-    &::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 6px;
-      bottom: 6px;
-      width: 2px;
-      border-radius: 2px;
-      background: var(--accent);
-    }
   }
+}
+
+// The phone menu has no gliding marker: its current page carries its own bar.
+.mobileNav .navItem[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
 }
 
 // ── Article ───────────────────────────────────────────────
@@ -260,6 +280,17 @@
   }
 }
 
+// The section you're reading, moved by GSAP as you scroll (motion.js).
+.tocMarker {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 1px;
+  background: var(--accent);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .tocTitle {
   margin-bottom: var(--space-2);
   font-size: var(--text-sm);
@@ -267,6 +298,7 @@
 }
 
 .tocList {
+  position: relative;
   list-style: none;
   border-left: 1px solid var(--border);
 
@@ -289,7 +321,6 @@
 
     &[aria-current="true"] {
       color: var(--foreground);
-      border-left-color: var(--accent);
     }
   }
 }

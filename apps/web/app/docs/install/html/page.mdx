@@ -1,0 +1,52 @@
+export const metadata = { title: "Plain HTML and site builders" };
+
+# Plain HTML and site builders
+
+<Lead>For sites made of `.html` files you edit yourself, and for site builders where you paste code into a setting. No build tools, no JavaScript to write.</Lead>
+
+<Note>Using EJS, PHP or another template language? See [Server templates](/docs/install/templates). Using React or Next.js? See [Choose your setup](/docs/install).</Note>
+
+## Plain HTML files
+
+Copy the snippet from your website's **Install** page (choose the **HTML** tab; it has your key in it) and paste it between `<head>` and `</head>`:
+
+<IngestCode lang="html" title="index.html" code={`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>My site</title>
+    <script defer src="INGEST_URL/t.js" data-key="pk_live_YOUR_KEY"></script>
+  </head>
+  <body>
+    …
+  </body>
+</html>`} />
+
+Add the same line to **every page**: `index.html`, `about.html`, `contact.html` and so on. A page without it isn't counted.
+
+<Tip>If your pages share a header file (for example through a static site generator such as Eleventy, Hugo or Jekyll), add the line once to that shared layout instead.</Tip>
+
+Then upload your files as usual and open your site. Your website's **Install** page shows the first visit within seconds.
+
+## Site builders
+
+Most builders have a box for code that goes in the `<head>` of every page. Paste the snippet from your **Install** page there:
+
+| Builder | Where to paste it |
+|---|---|
+| WordPress | A "header and footer code" plugin, or your theme's `header.php` before `</head>` |
+| Webflow | Site settings → Custom code → Head code |
+| Squarespace | Settings → Advanced → Code injection → Header |
+| Wix | Settings → Custom code → Add code, placed in Head, on all pages |
+| Ghost | Settings → Code injection → Site header |
+
+Menu names change from time to time; look for "custom code", "code injection" or "head".
+
+## Testing on your computer
+
+If you open your pages from your own computer before publishing (for example at `http://localhost:8080`), use your **development key** (`pk_test_…`) there, and the live key on your published site. Visits with the development key are kept apart from your real reports. See [Live and development keys](/docs/install/keys).
+
+## Next steps
+
+- [Track custom events](/docs/track/custom-events), for example a button click: `onclick="whosLooking.track('signup')"`.
+- [Script tag options](/docs/install/script-tag) such as debug mode and the consent banner.

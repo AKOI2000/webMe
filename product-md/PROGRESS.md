@@ -48,6 +48,13 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-08: Docs: a guide per setup, and GSAP motion
+
+- **Setup guides (asked for: "differentiate Next.js and HTML… React, Next, actual HTML or EJS"):** the Install section now starts with **Choose your setup** (a card per stack, plus "not sure how your site is built?" hints from file extensions and `package.json`), then one guide each: **Plain HTML and site builders** (full `index.html` example, where to paste in WordPress/Webflow/Squarespace/Wix/Ghost), **Server templates** (EJS + Express step by step with `app.locals` and a head partial; the same line for Handlebars, Pug, PHP, Django, Rails, Laravel), **React** (Vite's `%VITE_WHOSLOOKING_KEY%` in `index.html` with `.env.development`/`.env.production`; CRA's `%REACT_APP_…%`), **Next.js** and **npm package**, each saying who it's for. The old script tag page is now **Script tag options**, the shared reference. New `<IngestCode>` puts the real script address into any snippet.
+- **Motion (GSAP, asked for "a bit slower, not too slow"):** entrances 0.7s with a 0.07s stagger (`power3.out`), markers glide in 0.55s (`power3.inOut`), the phone menu eases in over 0.45s. The page's first blocks rise in on load and on every docs navigation; the sidebar's amber marker and the "On this page" marker glide instead of jumping. Settings live in `app/docs/motion.js`. Reduced motion: no movement and nothing hidden. A tiny inline script hides the article only until the entrance runs and shows it after 3s if it never does; with JavaScript off the text shows normally. Phone menu links stay tappable while they fade in.
+- **Tested:** 25 pages build static, 0 broken links; docs checks 8/8; motion checks 11/11 (entrance runs and finishes, markers glide and land, on-this-page follows scrolling, reduced motion, no-JS, phone menu, no page errors).
+- **Next:** the landing page (9.2).
+
 ### 2026-12-08: Phase 9.1: docs
 
 - **Done:** public docs at `/docs`, written in MDX (`@next/mdx` with `remark-gfm` for tables and `rehype-slug` for heading links). 21 pages in 7 groups: getting started (introduction, quick start), install (script tag, Next.js, npm, live and development keys), track more (custom events, consent, identified mode, ignoring your own visits), reports (reading your reports, how we count), fix problems (debugging, troubleshooting with every error code), stats API (getting started, endpoints, errors and rate limits), account and data (privacy, free plan and limits, keeping and deleting data, your account).

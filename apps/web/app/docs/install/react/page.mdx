@@ -1,0 +1,82 @@
+export const metadata = { title: "React (Vite, Create React App)" };
+
+# React
+
+<Lead>For React apps without a framework, built with Vite or Create React App. The script goes in `index.html`, and page changes made by React Router are counted automatically.</Lead>
+
+<Note>Using Next.js? Follow the [Next.js guide](/docs/install/nextjs) instead: Next.js apps don't have an `index.html`.</Note>
+
+## Vite
+
+<Steps>
+  <Step title="Add your keys to Vite's environment files">
+    In your project's root folder:
+
+    ```bash
+    # .env.development (used by npm run dev)
+    VITE_WHOSLOOKING_KEY=pk_test_YOUR_DEVELOPMENT_KEY
+    ```
+
+    ```bash
+    # .env.production (used by npm run build)
+    VITE_WHOSLOOKING_KEY=pk_live_YOUR_LIVE_KEY
+    ```
+
+    Site keys are public, so the `VITE_` prefix (which puts the value in your built files) is fine.
+  </Step>
+  <Step title="Add the script to index.html">
+    Open `index.html` in the project root (not inside `src`) and add the script inside `<head>`. Vite replaces `%VITE_WHOSLOOKING_KEY%` with the key for the current mode:
+
+    <IngestCode lang="html" title="index.html" code={`<head>
+  <meta charset="UTF-8" />
+  <title>My app</title>
+  <script defer src="INGEST_URL/t.js" data-key="%VITE_WHOSLOOKING_KEY%"></script>
+</head>`} />
+  </Step>
+  <Step title="Run your app">
+    Start `npm run dev` and open the app. Your website's **Install** page shows the first visit (under **Development**, because it used the development key).
+  </Step>
+</Steps>
+
+## Create React App
+
+Same idea, with CRA's names:
+
+```bash
+# .env.development
+REACT_APP_WHOSLOOKING_KEY=pk_test_YOUR_DEVELOPMENT_KEY
+
+# .env.production
+REACT_APP_WHOSLOOKING_KEY=pk_live_YOUR_LIVE_KEY
+```
+
+<IngestCode lang="html" title="public/index.html" code={`<script defer src="INGEST_URL/t.js" data-key="%REACT_APP_WHOSLOOKING_KEY%"></script>`} wrap />
+
+## Page changes
+
+You don't need to do anything for React Router or any other router: the script notices when the address changes and counts a page view. Switching views without changing the address isn't counted; call `window.whosLooking.pageview()` yourself if you need that.
+
+## Custom events from components
+
+Call `window.whosLooking.track` in an event handler:
+
+```jsx
+export function SignupButton() {
+  return (
+    <button onClick={() => window.whosLooking?.track("signup", { plan: "pro" })}>
+      Sign up
+    </button>
+  );
+}
+```
+
+The `?.` skips the call if the script hasn't loaded or is blocked by an ad blocker, so your app never breaks because of analytics.
+
+## Prefer imports?
+
+Instead of the script tag, you can `npm install @whoslooking/sdk` and call `init()` in `src/main.jsx`. Use one or the other, not both. See the [npm package](/docs/install/npm) guide; with Vite, pass `key: import.meta.env.VITE_WHOSLOOKING_KEY`.
+
+## Next steps
+
+- [Custom events](/docs/track/custom-events): names, properties and where they show up.
+- [Script tag options](/docs/install/script-tag): debug mode, consent banner and more.

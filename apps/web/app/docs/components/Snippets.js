@@ -72,6 +72,14 @@ init({
   );
 }
 
+/**
+ * Any snippet that needs the script's address: write INGEST_URL in `code` and
+ * it's replaced with this deployment's address.
+ */
+export function IngestCode({ code, lang, title, wrap }) {
+  return <CodeBlock lang={lang} title={title} wrap={wrap} code={code.replaceAll("INGEST_URL", ingestUrl())} />;
+}
+
 /** The stats API's base address, as inline code. */
 export function ApiBase() {
   return <code className={styles.code}>{`${appUrl()}/api/v1`}</code>;
