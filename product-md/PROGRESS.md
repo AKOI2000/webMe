@@ -48,6 +48,21 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-08: Phase 9.4: audit fixes, a tighter landing page, Google Sans
+
+- **Website tabs on phones:** under 608px the six tabs (Reports, Events, Debug, Install, API, Settings) sit in two rows of three instead of a strip that scrolled API and Settings off the edge. The current tab is tinted, with a short amber rule.
+- **Sign-in preview:** the sample feed gets a header row ("Right now", 4 visitors), like the home page demo. The newest row no longer starts invisible for 300ms, which left an empty first row in screenshots and for anyone looking at that moment.
+- **Sticky save bar** (website settings and Add website): now a solid bar with a top rule, padded for the phone's home indicator. Before, it was a button floating on a fade, with fields showing through behind it.
+- **Landing page, tighter:**
+  - Sections: 144px of padding top and bottom down to 88px (64px on phones); the free-plan band 120 to 88px.
+  - Headings: section heads clamp to 30–48px, was 34–60px.
+  - Hero: headline 96px at most, was 116px. Lead 18–22px, was 20–26px. Less space between the headline, the text and the panel.
+  - Other type: the setup rows' headings, the report figures, the $0 and the footer wordmark are all smaller.
+  - Result: at 1440px the page is about 590px shorter, and the whole live panel now fits on the first screen.
+- **Font:** Google Sans replaces Open Sans everywhere (`app/layout.js`, `--font-body`). Google Sans goes up to weight 700, so the landing page's 800 headings are now 700, and the headline's letter-spacing is loosened slightly to suit it. Next has no fallback metrics for Google Sans yet, so `adjustFontFallback` is off: text may shift slightly when the font arrives.
+- **Tested:** lint and build are clean. Landing 22/22, nav 18/18, first run 18/18. Screenshots checked: landing at 1440 and 390, the sign-in preview, website tabs at 390, and settings. The test users were removed.
+- **Next:** 9.5: seed a demo website and polish the reports with real data.
+
 ### 2026-12-08: Phase 9.3: easier first run
 
 - **Setup checklist** (`websites/[id]/SetupChecklist.js`): shown on a website's Reports and Install pages until its first visit arrives. It replaces the old "Waiting for your first visit" box.

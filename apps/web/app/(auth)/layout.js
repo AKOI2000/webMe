@@ -32,15 +32,23 @@ export default function AuthLayout({ children }) {
             default, and IP addresses are never stored.
           </p>
 
-          <ul className={styles.feed} aria-label="Example of live visits">
-            {SAMPLE_VISITS.map((visit) => (
-              <li key={visit.path} className={styles.feedRow}>
-                <span className={styles.feedPath}>{visit.path}</span>
-                <span className={styles.feedSource}>{visit.source}</span>
-                <span className={styles.feedWhen}>{visit.when}</span>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.feed}>
+            <p className={styles.feedHead}>
+              <span>Right now</span>
+              <span className={styles.feedCount}>
+                <strong>{SAMPLE_VISITS.length}</strong> visitors
+              </span>
+            </p>
+            <ul aria-label="Example of live visits">
+              {SAMPLE_VISITS.map((visit) => (
+                <li key={visit.path} className={styles.feedRow}>
+                  <span className={styles.feedPath}>{visit.path}</span>
+                  <span className={styles.feedSource}>{visit.source}</span>
+                  <span className={styles.feedWhen}>{visit.when}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </aside>
     </div>

@@ -80,7 +80,7 @@
   align-items: center;
   gap: var(--space-2);
   flex-shrink: 0;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   border-radius: var(--radius);
   @include focus-ring(4px);
@@ -280,7 +280,7 @@
   align-items: center;
   border-bottom: 1px solid var(--border);
   font-size: clamp(24px, 7vw, 32px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.035em;
   border-radius: var(--radius-chip);
   @include focus-ring(-2px);

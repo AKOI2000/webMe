@@ -170,6 +170,16 @@ $label-col: 220px;
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
   scrollbar-width: none;
+
+  // Phones: six tabs never fit one row, and a row that scrolls hides API and
+  // Settings off the edge. Two rows of three, every tab in sight.
+  @include respond(mds) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-1);
+    padding-bottom: var(--space-2);
+    overflow: visible;
+  }
 }
 
 .sectionLink {
@@ -219,8 +229,21 @@ $label-col: 220px;
     min-height: 44px;
   }
 
-  @include respond(sm) {
+  @include respond(mds) {
+    justify-content: center;
+    min-width: 0;
     padding: 0 var(--space-2);
+    border-radius: var(--radius);
+
+    &[aria-current="page"] {
+      background: var(--surface-sunken);
+
+      &::after {
+        left: 30%;
+        right: 30%;
+        bottom: 0;
+      }
+    }
   }
 }
 
@@ -827,8 +850,15 @@ select.input {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-4) 0;
-  background: linear-gradient(to top, var(--background) 70%, transparent);
+  // A real bar, not a button floating on a fade: solid, ruled off from the
+  // form it saves, so fields never show through behind it.
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+  background: var(--background);
+
+  @supports (padding-bottom: env(safe-area-inset-bottom)) {
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
 }
 
 .savedNote {

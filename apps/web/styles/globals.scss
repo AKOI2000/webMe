@@ -1,4 +1,4 @@
-/* Hallmark · built form · scope: app · genre: modern-minimal · shape: app screen · theme: console (dealt 3/3, seed privacy-friendly-analytics-dashboard-developers-5367·598a9e30·2026-12-05·r0) · console: paper (light), graphite (dark) · faces: Open Sans (brand) + Geist Mono for what the system wrote · posture: restrained · redesign: full · signature: the site-key ledger, two keys as instrument readings */
+/* Hallmark · built form · scope: app · genre: modern-minimal · shape: app screen · theme: console (dealt 3/3, seed privacy-friendly-analytics-dashboard-developers-5367·598a9e30·2026-12-05·r0) · console: paper (light), graphite (dark) · faces: Google Sans (brand) + Geist Mono for what the system wrote · posture: restrained · redesign: full · signature: the site-key ledger, two keys as instrument readings */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P and H, app screens with no data yet; the keys carry the screen until reports exist */
 
 // Theme tokens. Every colour, font, radius and duration goes through these.
@@ -33,7 +33,7 @@
   --radius-panel: 10px; // panels
   --radius-chip: 4px;
 
-  --font-body: var(--font-open-sans), system-ui, sans-serif;
+  --font-body: var(--font-google-sans), system-ui, sans-serif;
   --font-code: var(--font-geist-mono), ui-monospace, monospace;
 
   // Type scale, ratio about 1.125. Body never below 16px.

@@ -1,13 +1,15 @@
-import { Open_Sans, Geist_Mono } from "next/font/google";
+import { Google_Sans, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import Curtain from "./_transition/Curtain";
 import "../styles/globals.scss";
 
-// Body and headings: Open Sans (variable font, all weights). Code: Geist Mono.
-const openSans = Open_Sans({
-  variable: "--font-open-sans",
+// Body and headings: Google Sans (variable, 400 to 700). Code: Geist Mono.
+const googleSans = Google_Sans({
+  variable: "--font-google-sans",
   subsets: ["latin"],
   display: "swap",
+  // Next has no metrics for Google Sans yet, so no size-matched fallback.
+  adjustFontFallback: false,
 });
 
 const geistMono = Geist_Mono({
@@ -23,7 +25,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${openSans.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${googleSans.variable} ${geistMono.variable}`}>
       <body>
         {children}
         {/* The page transition; stays mounted across routes. */}

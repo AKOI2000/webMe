@@ -105,5 +105,5 @@ Goal: someone who has never used analytics can add a site, install the script an
 - [x] 9.1 Docs at `/docs` (public): MDX pages, sidebar, phone menu, on-this-page links, previous/next, GSAP motion, a guide per setup (plain HTML, EJS and other templates, React, Next.js, npm). Getting started, installing (script tag, Next.js, npm, SPAs, keys), tracking (custom events, consent, identified mode, ignoring your own visits), reports and how we count, debugging and troubleshooting (every error code), stats API, privacy, plans and limits, data and retention, account
 - [x] 9.2 Home page that explains the product: what it does, how setup works in three steps, what's private, the free plan, links to the docs
 - [x] 9.3 Easier first run: a setup checklist (add website, add the script, first visit) on the website pages; plainer wording; a Docs link in the top bar; "Learn more" links from each screen to its doc
-- [ ] 9.4 Fixes from the screen audit: website tabs cut off on phones, empty header row in the sign-in preview, sticky save bar
+- [x] 9.4 Fixes from the screen audit: website tabs cut off on phones, empty header row in the sign-in preview, sticky save bar
 - [ ] 9.5 Reports with real data: seed a demo website, review the charts and lists in light/dark and on phones, polish
