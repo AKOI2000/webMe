@@ -6,6 +6,7 @@ import SetupTabs from "./_landing/SetupTabs";
 import CodePanel from "./_landing/CodePanel";
 import ReportPreview from "./_landing/ReportPreview";
 import LandingMotion from "./_landing/LandingMotion";
+import PublicNav from "./_public/PublicNav";
 import { appUrl, ingestUrl } from "@/lib/install";
 import styles from "./landing.module.scss";
 
@@ -71,23 +72,7 @@ export default function Home() {
   return (
     <div id="landing" className={styles.page} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: HIDE_BEFORE_ENTRANCE }} />
-      <header className={styles.bar} data-bar>
-        <div className={`${styles.container} ${styles.barInner}`}>
-          <Link href="/" className={styles.brand} aria-label="whosLooking home">
-            <Logo className={styles.logo} />
-            <span>whosLooking</span>
-          </Link>
-          <Link href="/docs" className={styles.barLink}>
-            Docs
-          </Link>
-          <Link href="/sign-in" className={styles.barLink} data-hide-sm>
-            Sign in
-          </Link>
-          <Link href="/sign-up" className={styles.barAction}>
-            Start free
-          </Link>
-        </div>
-      </header>
+      <PublicNav action="start" />
 
       <main>
         <section className={styles.hero} aria-labelledby="hero-title">

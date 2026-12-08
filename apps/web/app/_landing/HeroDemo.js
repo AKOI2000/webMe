@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
+import { whenCurtainClear } from "../_transition/curtainState";
 import { FileCode2 } from "lucide-react";
 import styles from "../landing.module.scss";
 
@@ -51,9 +52,13 @@ export default function HeroDemo({ src, rootId }) {
       root?.removeAttribute("data-motion");
       return;
     }
+    // Arriving by a client-side link, the inline pre-paint script never ran:
+    // hide the hero here instead (still before paint, this is a layout effect).
+    root?.setAttribute("data-motion", "");
     let tl;
     let split;
     let cancelled = false;
+    let stopWaiting = () => {};
 
     const play = () => {
       if (cancelled || !root) return;
@@ -92,10 +97,13 @@ export default function HeroDemo({ src, rootId }) {
     };
 
     // Lines are measured, so split once the fonts are in (normally already).
-    if (document.fonts) document.fonts.ready.then(play);
-    else play();
+    // ...and, arriving through the page transition, once the curtain starts to lift.
+    const start = () => (stopWaiting = whenCurtainClear(play));
+    if (document.fonts) document.fonts.ready.then(start);
+    else start();
     return () => {
       cancelled = true;
+      stopWaiting();
       tl?.kill();
       split?.revert();
     };

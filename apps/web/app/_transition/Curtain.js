@@ -4,16 +4,28 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import Logo from "../dashboard/Logo";
+import { CURTAIN_LIFT } from "./curtainState";
 import styles from "./curtain.module.scss";
 
-// The page transition. A page that wants one (the landing page) dispatches
-// `whoslooking:leave` with the destination instead of navigating: the curtain
-// rises over it, the route changes underneath, and the curtain lifts off the new
-// page. It lives in the root layout, so it survives the change of route.
-// Pages only ask for it when `window.__curtainReady` is set and reduced motion is off.
+// The page transition, for moving between the public sections of the site: the
+// home page, the docs and the sign-in pages (and on into the dashboard). A plain
+// click on a link to another section raises the curtain, the route changes
+// underneath, and the curtain lifts off the new page. Moves inside one section
+// (docs page to docs page) stay instant: people make those all the time.
+// It lives in the root layout, so it survives the change of route.
 const COVER = { duration: 0.65, ease: "power3.inOut" };
 const LIFT = { duration: 0.75, ease: "power3.inOut" };
 const FALLBACK_MS = 5000; // lift anyway if the route never changes
+
+/** @param {string} path */
+function sectionOf(path) {
+  if (path === "/") return "home";
+  if (path.startsWith("/docs")) return "docs";
+  if (/^\/(sign-in|sign-up|forgot-password|reset-password)(\/|$)/.test(path)) return "auth";
+  if (path.startsWith("/dashboard")) return "app";
+  return "other";
+}
+const PUBLIC = new Set(["home", "docs", "auth"]);
 
 export default function Curtain() {
   const ref = useRef(null);
@@ -26,8 +38,11 @@ export default function Curtain() {
   useEffect(() => {
     const el = ref.current;
     gsap.set(el, { yPercent: 100 });
+
     const lift = () => {
       clearTimeout(fallback.current);
+      window.__curtainBusy = false;
+      window.dispatchEvent(new Event(CURTAIN_LIFT));
       gsap
         .timeline({
           onComplete: () => {
@@ -40,10 +55,9 @@ export default function Curtain() {
     };
     liftRef.current = lift;
 
-    const onLeave = (event) => {
-      if (covered.current) return;
+    const cover = (href) => {
       covered.current = true;
-      const href = event.detail;
+      window.__curtainBusy = true;
       router.prefetch(href);
       gsap
         .timeline()
@@ -55,12 +69,28 @@ export default function Curtain() {
         });
     };
 
-    window.__curtainReady = true;
-    window.addEventListener("whoslooking:leave", onLeave);
+    // Capture phase on window: runs before React hands the click to next/link,
+    // which then sees the click handled and leaves the navigation to us.
+    const onClick = (event) => {
+      if (covered.current || event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest?.("a[href]");
+      if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) return;
+      const url = new URL(link.href, location.href);
+      if (url.origin !== location.origin) return;
+      const from = sectionOf(location.pathname);
+      const to = sectionOf(url.pathname);
+      if (!PUBLIC.has(from) || to === from || to === "other") return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      event.preventDefault();
+      cover(url.pathname + url.search + url.hash);
+    };
+
+    window.addEventListener("click", onClick, true);
     return () => {
-      window.__curtainReady = false;
-      window.removeEventListener("whoslooking:leave", onLeave);
+      window.removeEventListener("click", onClick, true);
       clearTimeout(fallback.current);
+      window.__curtainBusy = false;
     };
   }, [router]);
 

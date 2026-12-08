@@ -30,18 +30,6 @@ $field-height: 44px;
   }
 }
 
-.brand {
-  align-self: flex-start;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  border-radius: 4px;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 4px;
-  }
-}
 
 // ───────── Form card ─────────
 

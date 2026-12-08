@@ -16,83 +16,6 @@
   }
 }
 
-// ── Top bar ───────────────────────────────────────────────
-
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in oklab, var(--background) 92%, transparent);
-  backdrop-filter: blur(8px);
-}
-
-.barInner {
-  width: 100%;
-  max-width: 1280px;
-  height: 56px;
-  margin: 0 auto;
-  padding: 0 var(--space-6);
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-
-  @include respond(sm) {
-    padding: 0 var(--space-4);
-  }
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  border-radius: var(--radius);
-  @include focus-ring(4px);
-}
-
-.logo {
-  width: 24px;
-  height: 24px;
-}
-
-.section {
-  padding-left: var(--space-3);
-  border-left: 1px solid var(--border);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  margin-right: auto;
-}
-
-.barLink {
-  height: 32px;
-  padding: 0 var(--space-3);
-  display: inline-flex;
-  align-items: center;
-  border-radius: var(--radius);
-  color: var(--muted);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  transition: color var(--dur-micro) ease;
-  @include focus-ring;
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      color: var(--foreground);
-    }
-  }
-
-  @include respond(sm) {
-    display: none;
-  }
-}
-
-.barAction {
-  @include button-primary(32px);
-}
-
 // ── Columns ───────────────────────────────────────────────
 
 .body {
@@ -119,9 +42,9 @@
 
 .sidebar {
   position: sticky;
-  top: 56px;
+  top: 64px; // the public nav
   align-self: start;
-  max-height: calc(100dvh - 56px);
+  max-height: calc(100dvh - 64px);
   overflow-y: auto;
   padding: var(--space-8) 0 var(--space-10);
 
@@ -274,7 +197,7 @@
   @include lgrespond(xl) {
     display: block;
     position: sticky;
-    top: 56px;
+    top: 64px; // the public nav
     align-self: start;
     padding: var(--space-10) 0;
   }

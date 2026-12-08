@@ -1,6 +1,5 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import Logo from "@/app/dashboard/Logo";
+import PublicNav from "@/app/_public/PublicNav";
 import { Sidebar, MobileNav, Pager } from "./DocsNav";
 import OnThisPage from "./OnThisPage";
 import PageEnter from "./PageEnter";
@@ -21,23 +20,9 @@ export default function DocsLayout({ children }) {
   return (
     <div id="docs-shell" className={styles.shell} suppressHydrationWarning>
       <script dangerouslySetInnerHTML={{ __html: HIDE_BEFORE_ENTRANCE }} />
-      <header className={styles.bar}>
-        <div className={styles.barInner}>
-          <Link href="/" className={styles.brand} aria-label="whosLooking home">
-            <Logo className={styles.logo} />
-            <span>whosLooking</span>
-          </Link>
-          <Link href="/docs" className={styles.section}>
-            Docs
-          </Link>
-          <Link href="/sign-in" className={styles.barLink}>
-            Sign in
-          </Link>
-          <Link href="/dashboard" className={styles.barAction}>
-            Open dashboard
-          </Link>
-        </div>
-      </header>
+      <Suspense fallback={null}>
+        <PublicNav action="dashboard" wide />
+      </Suspense>
       <div className={styles.body}>
         <Suspense fallback={<div className={styles.sidebar} />}>
           <Sidebar />

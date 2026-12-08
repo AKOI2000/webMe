@@ -4,6 +4,7 @@ import { useLayoutEffect } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { MOTION } from "./motion";
+import { whenCurtainClear } from "../_transition/curtainState";
 
 // How many of the article's first blocks rise in; the rest simply appear.
 const ANIMATED = 10;
@@ -26,11 +27,10 @@ export default function PageEnter({ shellId }) {
     mm.add({ calm: "(prefers-reduced-motion: no-preference)", reduce: "(prefers-reduced-motion: reduce)" }, ({ conditions }) => {
       if (conditions.reduce) return;
       const { duration, stagger, ease, y } = MOTION.enter;
-      gsap.fromTo(
-        [...article.children].slice(0, ANIMATED),
-        { autoAlpha: 0, y },
-        { autoAlpha: 1, y: 0, duration, stagger, ease, clearProps: "all" }
-      );
+      const blocks = [...article.children].slice(0, ANIMATED);
+      gsap.set(blocks, { autoAlpha: 0, y });
+      // Arriving through the page transition, rise in as the curtain lifts.
+      return whenCurtainClear(() => gsap.to(blocks, { autoAlpha: 1, y: 0, duration, stagger, ease, clearProps: "all" }));
     });
     // The tween now holds the first blocks hidden; let the rest of the page show.
     shell.removeAttribute("data-motion");

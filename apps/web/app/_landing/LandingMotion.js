@@ -8,7 +8,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 // Scroll motion for the landing page, at the docs' unhurried pace.
 // - Reveal once: each [data-reveal] block rises in as it enters, in batches.
-// - Internal links leave through the page-transition curtain.
 // - The one scroll-linked piece: the example report draws its line and bars
 //   as it scrolls into view, and its figures count up once.
 // Everything here runs only without reduced motion; with scripting off or
@@ -24,15 +23,6 @@ export default function LandingMotion({ rootId }) {
   useLayoutEffect(() => {
     const root = document.getElementById(rootId);
     if (!root) return;
-
-    // The top bar is clear over the hero and gains its rule once the page moves.
-    const bar = root.querySelector("[data-bar]");
-    const scrolled = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (self) => bar?.toggleAttribute("data-scrolled", self.scroll() > 8),
-    });
-    bar?.toggleAttribute("data-scrolled", window.scrollY > 8);
 
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -93,28 +83,11 @@ export default function LandingMotion({ rootId }) {
       return () => restore.forEach((fn) => fn());
     });
 
-    // Page transition: internal links leave through the curtain (app/_transition).
-    // Only a plain left click on a link to another page of this site; never with a
-    // modifier key, a new tab, a download, reduced motion, or no curtain mounted.
-    const onClick = (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const link = event.target.closest?.("a[href]");
-      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
-      const url = new URL(link.href, location.href);
-      if (url.origin !== location.origin || url.pathname === location.pathname) return;
-      if (!window.__curtainReady || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      event.preventDefault(); // next/link then leaves the navigation to the curtain
-      window.dispatchEvent(new CustomEvent("whoslooking:leave", { detail: url.pathname + url.search + url.hash }));
-    };
-    root.addEventListener("click", onClick);
-
     // Web fonts change heights; measure again once they are in.
     document.fonts?.ready.then(() => ScrollTrigger.refresh());
 
     return () => {
       mm.revert();
-      scrolled.kill();
-      root.removeEventListener("click", onClick);
     };
   }, [rootId]);
 

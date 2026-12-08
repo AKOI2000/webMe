@@ -1,0 +1,345 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// The public top bar (home, docs, sign-in). Uses the page's own tokens, so it
+// is dark on the home page and follows light/dark in the docs. Flat: no shadows.
+
+.bar {
+  --nav-h: 64px;
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  position: relative;
+  z-index: 30;
+  border-bottom: 1px solid transparent;
+  transition: border-color 240ms ease;
+
+  &[data-sticky] {
+    position: sticky;
+    top: 0;
+  }
+
+  // The bar's paper sits on a layer of its own: a backdrop-filter on the bar
+  // itself would trap the fixed menu sheet inside the bar's 64px.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--background);
+    opacity: 0;
+    transition: opacity 240ms ease;
+  }
+
+  &[data-scrolled] {
+    border-bottom-color: var(--border);
+
+    &::before {
+      opacity: 0.94;
+    }
+  }
+
+  &[data-open] {
+    border-bottom-color: var(--border);
+
+    &::before {
+      opacity: 1;
+    }
+  }
+}
+
+.inner {
+  width: 100%;
+  max-width: 1200px;
+  height: var(--nav-h);
+  margin: 0 auto;
+  padding: 0 var(--space-8);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+
+  @include respond(md) {
+    padding: 0 var(--space-5);
+    gap: var(--space-3);
+  }
+
+  @include respond(sm) {
+    padding: 0 var(--space-4);
+  }
+
+  [data-wide] > & {
+    max-width: 1280px;
+    padding: 0 var(--space-6);
+
+    @include respond(mdl) {
+      padding: 0 var(--space-4);
+    }
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  border-radius: var(--radius);
+  @include focus-ring(4px);
+}
+
+.logo {
+  width: 24px;
+  height: 24px;
+}
+
+// ── Wide screens: the links beside the wordmark ──
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+
+  @include respond(lg) {
+    display: none;
+  }
+}
+
+.link {
+  position: relative;
+  height: 40px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  white-space: nowrap;
+  transition: color var(--dur-micro) ease;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+
+  // The current section: full ink and a short amber rule under the label.
+  &[aria-current="page"] {
+    color: var(--foreground);
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: var(--space-3);
+      right: var(--space-3);
+      bottom: 4px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
+}
+
+.end {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.wideOnly {
+  @include respond(lg) {
+    display: none;
+  }
+}
+
+.action {
+  @include button-primary(40px);
+  padding: 0 var(--space-4);
+  border-radius: 999px;
+  font-weight: 700;
+
+  // Narrow screens: the bar keeps only the wordmark and the menu button, with room
+  // to breathe; the action waits at the foot of the menu sheet.
+  @include respond(lg) {
+    display: none;
+  }
+}
+
+// ── Narrow screens: a menu button and a full sheet ──
+
+.menuButton {
+  @include button-base(40px);
+  width: 40px;
+  padding: 0;
+  border-radius: 999px;
+  border-color: var(--border-strong);
+  background: transparent;
+  display: none;
+
+  @include respond(lg) {
+    display: inline-flex;
+  }
+
+  @media (pointer: coarse) {
+    width: 44px;
+  }
+}
+
+// Menu and close share one cell and trade places with a quarter turn.
+.menuIcons {
+  display: grid;
+
+  svg {
+    grid-area: 1 / 1;
+    width: 18px;
+    height: 18px;
+    transition:
+      opacity 200ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+
+  svg:last-child {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.7);
+  }
+
+  [data-open] & {
+    svg:first-child {
+      opacity: 0;
+      transform: rotate(90deg) scale(0.7);
+    }
+
+    svg:last-child {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+// The sheet drops from under the bar: a clip from the top edge, then the links
+// rise in one after another. Transitions, so a quick second tap reverses it.
+.sheet {
+  position: fixed;
+  inset: var(--nav-h) 0 0;
+  padding: var(--space-4) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--background);
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 420ms var(--ease-in-out),
+    visibility 0s linear 420ms;
+
+  @include respond(lg) {
+    display: flex;
+  }
+
+  @include respond(sm) {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  [data-open] > & {
+    clip-path: inset(0 0 0 0);
+    visibility: visible;
+    transition:
+      clip-path 480ms var(--ease-in-out),
+      visibility 0s linear 0s;
+  }
+}
+
+.sheetLinks {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheetLink,
+.sheetActions {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
+
+  [data-open] & {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 420ms var(--ease-out) calc(120ms + var(--i) * 45ms),
+      transform 520ms var(--ease-out) calc(120ms + var(--i) * 45ms);
+  }
+}
+
+.sheetLink {
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  font-size: clamp(24px, 7vw, 32px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  border-radius: var(--radius-chip);
+  @include focus-ring(-2px);
+
+  &[aria-current="page"] {
+    color: var(--accent);
+  }
+}
+
+.sheetActions {
+  margin-top: auto;
+  padding-top: var(--space-8);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sheetPrimary {
+  @include button-primary(52px);
+  border-radius: 999px;
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.sheetSecondary {
+  @include button-base(52px);
+  border-radius: 999px;
+  border-color: var(--border-strong);
+  background: transparent;
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet,
+  [data-open] > .sheet,
+  .sheetLink,
+  .sheetActions,
+  [data-open] .sheetLink,
+  [data-open] .sheetActions,
+  .menuIcons svg {
+    transition: none;
+  }
+}
+
+// ── The compact bar beside the sign-in forms ──
+
+.compact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .link {
+    @include respond(xs) {
+      padding: 0 var(--space-2);
+    }
+  }
+}

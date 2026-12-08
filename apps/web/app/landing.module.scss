@@ -1,5 +1,5 @@
 /* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full
- * paper: oklch(14.5% 0 0) · accent: oklch(82% 0.15 80) · display: Open Sans 800 · body: Open Sans · hero: Stage · nav: edge-aligned, clears on scroll · footer: mast · signature: the one line of code, and visits arriving because of it
+ * paper: oklch(14.5% 0 0) · accent: oklch(82% 0.15 80) · display: Open Sans 800 · body: Open Sans · hero: Stage · nav: shared public bar (app/_public), clears on scroll, full sheet on phones · footer: mast · signature: the one line of code, and visits arriving because of it
  * axes: black/sans-heavy/amber · posture: Stage · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, sections were one head-over-panel skeleton repeated; now a switcher, a showcase, a ledger, rows and a band */
 /* Hallmark · waive 39b · the copy control sits inside a code header (app chrome): 36px drawn, 44px hit target on touch */
@@ -67,46 +67,7 @@
   }
 }
 
-// ── Top bar: clear over the hero, a black bar with a rule once scrolled ──
-
-.bar {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  border-bottom: 1px solid transparent;
-  transition:
-    background-color 240ms ease,
-    border-color 240ms ease;
-
-  &[data-scrolled] {
-    background: var(--bar-bg);
-    border-bottom-color: var(--border);
-    backdrop-filter: blur(10px);
-  }
-}
-
-.barInner {
-  height: var(--bar-h);
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.brand {
-  margin-right: auto;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  border-radius: var(--radius);
-  @include focus-ring(4px);
-}
-
-.logo {
-  width: 24px;
-  height: 24px;
-}
+// ── Footer links (the top bar is app/_public/PublicNav) ──
 
 .barLink {
   height: 40px;
@@ -125,20 +86,6 @@
       color: var(--foreground);
     }
   }
-
-  &[data-hide-sm] {
-    @include respond(sm) {
-      display: none;
-    }
-  }
-}
-
-.barAction {
-  @include button-primary(40px);
-  font-weight: 700;
-  margin-left: var(--space-2);
-  padding: 0 var(--space-4);
-  border-radius: 999px;
 }
 
 // ── Buttons ───────────────────────────────────────────────

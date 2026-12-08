@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Suspense } from "react";
+import PublicNav from "../_public/PublicNav";
 import styles from "./auth.module.scss";
 
 // Sample of what the dashboard's live view shows. Static on purpose.
@@ -13,9 +14,9 @@ export default function AuthLayout({ children }) {
   return (
     <div className={styles.shell}>
       <main className={styles.formSide}>
-        <Link href="/" className={styles.brand}>
-          whosLooking
-        </Link>
+        <Suspense fallback={null}>
+          <PublicNav variant="auth" sticky={false} />
+        </Suspense>
         {children}
       </main>
 
