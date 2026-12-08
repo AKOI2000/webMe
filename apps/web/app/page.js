@@ -93,7 +93,7 @@ export default function Home() {
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={`${styles.container} ${styles.heroGrid}`}>
             <div className={styles.heroText} data-hero-text>
-              <h1 id="hero-title" className={styles.title}>
+              <h1 id="hero-title" className={styles.title} data-hero-title>
                 See who&apos;s looking. Never who they are.
               </h1>
               <p className={styles.lead}>Cookie-free website analytics you install with one line of code.</p>

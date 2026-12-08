@@ -1,0 +1,39 @@
+// The page transition's curtain: the landing page's black, white and amber,
+// whatever theme the page underneath uses. Hidden until a page asks for it.
+
+.curtain {
+  --curtain-bg: oklch(14.5% 0 0);
+  --curtain-ink: oklch(98% 0 0);
+  --accent: oklch(82% 0.15 80);
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  border-top: 2px solid var(--accent);
+  background: var(--curtain-bg);
+  color: var(--curtain-ink);
+  // Hidden by visibility only: GSAP owns the transform (a CSS one would be read as
+  // a pixel offset and stack on top of its yPercent).
+  visibility: hidden;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--font-body);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.logo {
+  width: 32px;
+  height: 32px;
+}

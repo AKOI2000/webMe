@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { SplitText } from "gsap/SplitText";
 import { FileCode2 } from "lucide-react";
 import styles from "../landing.module.scss";
 
@@ -25,6 +26,8 @@ const INTRO = { ease: "power3.out" };
 const ARRIVE = { duration: 0.6, ease: "power3.out" };
 const EVERY_MS = 4200;
 
+gsap.registerPlugin(SplitText);
+
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -39,8 +42,8 @@ export default function HeroDemo({ src, rootId }) {
   const nextRef = useRef(4);
   const arriving = useRef(false);
 
-  // The intro: headline, sentence and actions rise in; then the panel, the line
-  // being written, the visits, and the count climbing to 4.
+  // The intro: the headline rises line by line, the sentence and actions settle out
+  // of a soft blur; then the panel, the line being written, the visits, the count.
   useLayoutEffect(() => {
     const root = document.getElementById(rootId);
     window.__landingMotionReady = true;
@@ -48,28 +51,54 @@ export default function HeroDemo({ src, rootId }) {
       root?.removeAttribute("data-motion");
       return;
     }
-    const panel = panelRef.current;
-    const text = document.querySelectorAll(`#${rootId} [data-hero-text] > *`);
-    const counter = { value: 0 };
-    const tl = gsap.timeline({ defaults: INTRO });
-    tl.fromTo(text, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.1 })
-      .fromTo(panel, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9 }, "-=0.55")
-      .fromTo(panel.querySelector("[data-snippet] code"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "power2.inOut", clearProps: "clipPath" }, "-=0.35")
-      .fromTo(listRef.current.children, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.12 }, "-=0.2")
-      .fromTo(
-        counter,
-        { value: 0 },
-        {
-          value: 4,
-          duration: 0.8,
-          ease: "power2.out",
-          onUpdate: () => setCount(Math.round(counter.value)),
-        },
-        "<"
-      );
-    tl.eventCallback("onComplete", () => gsap.set([text, panel], { clearProps: "all" }));
-    root?.removeAttribute("data-motion");
-    return () => tl.kill();
+    let tl;
+    let split;
+    let cancelled = false;
+
+    const play = () => {
+      if (cancelled || !root) return;
+      const panel = panelRef.current;
+      const title = root.querySelector("[data-hero-title]");
+      const rest = root.querySelectorAll("[data-hero-text] > :not([data-hero-title])");
+      // The headline, line by line: each line rises out of its own mask. The mask
+      // keeps a little room below the baseline so descenders are never cut.
+      split = SplitText.create(title, { type: "lines", mask: "lines" });
+      gsap.set(split.masks, { paddingBottom: "0.14em", marginBottom: "-0.14em" });
+      const counter = { value: 0 };
+      tl = gsap.timeline({ defaults: INTRO });
+      tl.set(title, { autoAlpha: 1 })
+        .fromTo(split.lines, { yPercent: 118, rotation: 2.5, transformOrigin: "0% 100%" }, { yPercent: 0, rotation: 0, duration: 1.15, ease: "power4.out", stagger: 0.11 })
+        .fromTo(rest, { autoAlpha: 0, y: 14, filter: "blur(6px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.9, stagger: 0.1 }, "-=0.75")
+        .fromTo(panel, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: 1 }, "-=0.7")
+        .fromTo(panel.querySelector("[data-snippet] code"), { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "power2.inOut", clearProps: "clipPath" }, "-=0.45")
+        .fromTo(listRef.current.children, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.12 }, "-=0.2")
+        .fromTo(
+          counter,
+          { value: 0 },
+          {
+            value: 4,
+            duration: 0.8,
+            ease: "power2.out",
+            onUpdate: () => setCount(Math.round(counter.value)),
+          },
+          "<"
+        );
+      tl.eventCallback("onComplete", () => {
+        split.revert();
+        gsap.set([title, ...rest, panel], { clearProps: "all" });
+      });
+      // The timeline has set every start state; the pre-paint guard can go.
+      root.removeAttribute("data-motion");
+    };
+
+    // Lines are measured, so split once the fonts are in (normally already).
+    if (document.fonts) document.fonts.ready.then(play);
+    else play();
+    return () => {
+      cancelled = true;
+      tl?.kill();
+      split?.revert();
+    };
   }, [rootId]);
 
   // A new visit every few seconds, only while the panel is on screen and the tab is visible.

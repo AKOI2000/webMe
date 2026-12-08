@@ -48,6 +48,13 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-08: Landing: headline reveal and page transition
+
+- **Headline reveal:** the hero headline is split into lines with GSAP SplitText, each line behind its own mask. The lines rise in turn (1.15s, slightly tilted, settling flat), then the sentence and buttons come out of a soft blur, then the live panel. The split waits for the fonts so the lines are measured right, keeps room under the baseline so descenders aren't cut, and is undone when the reveal ends, leaving the plain headline in the page.
+- **Page transition:** a curtain (`app/_transition/Curtain.js`) mounted in the root layout so it survives route changes. A plain click on any internal link on the landing page raises a black curtain with an amber leading edge and the wordmark (0.65s). The route changes underneath, then the curtain lifts off the new page (0.75s). It never runs for modifier-key clicks, new tabs, downloads or reduced motion; there, links navigate as normal. If a route never changes, the curtain lifts after 5s anyway. The back button works as usual.
+- **Fixed during testing:** the curtain first stopped a full screen too low, because GSAP read a CSS `translateY(100%)` as a 900px offset and added its own on top. GSAP now owns the transform, and the test checks the curtain actually reaches the top.
+- **Tested:** lint and build are clean. Browser checks pass 22/22 on two runs (new: the headline splits into masked lines and is restored; the curtain covers the full screen, then lifts off /docs/quick-start; back returns to /; reduced motion navigates with no curtain).
+
 ### 2026-12-08: Landing page redesign (Hallmark), scroll motion, flat surfaces
 
 - **Done:** a full redesign of the home page that keeps every word, link and figure. 11/11 links, 11/11 headings and 9/9 figures were checked against a "before" record.
