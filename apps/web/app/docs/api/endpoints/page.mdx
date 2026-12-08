@@ -1,0 +1,102 @@
+export const metadata = { title: "Endpoints" };
+
+# Endpoints
+
+<Lead>Six endpoints, all `GET`, all under <ApiBase />. Every answer starts with the website, environment and range you asked for.</Lead>
+
+## Overview
+
+| Endpoint | Returns |
+|---|---|
+| `/stats` | Visitors, visits, page views, bounce rate and visit length, with the period before |
+| `/timeseries` | The same numbers per hour or per day, for charts |
+| `/breakdown/<dimension>` | A ranked list: top pages, sources, countries and more |
+| `/realtime` | Visitors in the last 5 minutes and pages viewed in the last 30 |
+| `/events` | Custom events, with counts and visitors |
+| `/events/<name>/properties` | One custom event's property values |
+
+Date range parameters (`range`, `from`, `to`, `env`) are described in [Getting started with the API](/docs/api#choosing-a-date-range).
+
+## GET /stats
+
+```json
+"results": { "visitors": 1204, "visits": 1530, "pageviews": 4210, "bounceRate": 0.4182, "visitDuration": 74 },
+"previous": { "from": "2026-11-23T00:00:00.000Z", "to": "2026-11-30T00:00:00.000Z", "results": { … } },
+"updatedAt": "2026-12-06T14:30:02.118Z"
+```
+
+- `bounceRate` is a fraction: `0.42` means 42%.
+- `visitDuration` is the average visit length in seconds.
+- Both are `null` when there were no visits.
+- `previous` is the period just before, of the same length. A range that runs up to now is compared with the same elapsed time.
+
+## GET /timeseries
+
+```json
+"interval": "day",
+"results": [
+  { "date": "2026-12-06", "visitors": 120, "visits": 150, "pageviews": 410, "bounceRate": 0.4, "visitDuration": 70, "partial": true }
+]
+```
+
+| Parameter | Values |
+|---|---|
+| `interval` | `hour` (ranges up to 31 days) or `day`. By default, `hour` for one or two days and `day` otherwise. |
+
+- Hourly dates look like `2026-12-06T14:00`, in the website's timezone.
+- Every hour or day in the range is listed, including ones with zero visits.
+- `partial: true` marks the hour or day that's still going on.
+
+## GET /breakdown/&lt;dimension&gt;
+
+```json
+"dimension": "pages",
+"metric": "pageviews",
+"results": [{ "value": "/pricing", "pageviews": 683 }]
+```
+
+| Dimension | Ranked by |
+|---|---|
+| `pages` | `pageviews` |
+| `entry-pages`, `exit-pages` | `visits` |
+| `sources`, `utm-mediums`, `utm-campaigns` | `visitors` |
+| `countries`, `devices`, `browsers`, `operating-systems` | `visitors` |
+| `events` | `count` |
+
+| Parameter | Values |
+|---|---|
+| `limit` | How many rows, 1 to 100. Default 10. |
+
+`value: null` means unknown or none (for sources, that's **Direct / None**). Countries are two-letter codes such as `NG` or `GB`.
+
+## GET /realtime
+
+```json
+"visitors": 4,
+"pages": [{ "path": "/", "pageviews": 9 }]
+```
+
+`visitors` is the number of people in the last 5 minutes; `pages` lists pages viewed in the last 30 minutes. Takes `env` and `limit`, but no date range.
+
+## GET /events
+
+```json
+"results": [{ "name": "signup", "count": 42, "visitors": 40 }]
+```
+
+## GET /events/&lt;name&gt;/properties
+
+```json
+"event": "signup",
+"count": 42,
+"properties": [
+  {
+    "key": "plan",
+    "count": 40,
+    "values": [{ "value": "pro", "count": 25 }, { "value": "(not set)", "count": 2 }],
+    "others": 0
+  }
+]
+```
+
+Each property lists its 10 most common values. `others` counts the values that didn't fit. Encode the event name in the address if it has spaces or slashes, for example with `encodeURIComponent`.

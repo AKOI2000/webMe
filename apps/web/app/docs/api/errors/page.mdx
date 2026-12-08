@@ -1,0 +1,43 @@
+export const metadata = { title: "Errors and rate limits" };
+
+# Errors and rate limits
+
+<Lead>When a request fails, the answer says why in plain words. This page lists every error and the limits that apply.</Lead>
+
+## Error format
+
+Errors come back with an HTTP status and a JSON body:
+
+```json
+{ "error": "invalid_parameter", "message": "Use either range or from and to, not both." }
+```
+
+`error` is a stable code you can check in your code. `message` is for people and says what to fix; its wording may change.
+
+## Error codes
+
+| Status | Code | What to do |
+|---|---|---|
+| 400 | `invalid_parameter` | A parameter is unknown or has a wrong value. Read the message. |
+| 401 | `missing_key` | Send the key as `Authorization: Bearer sk_…`. |
+| 401 | `wrong_key_type` | You sent a site key (`pk_…`). The API needs a secret key (`sk_…`) from the **API** page. |
+| 401 | `invalid_key` | The key doesn't exist. Check it was copied in full. |
+| 401 | `revoked_key` | The key was revoked. Create a new one. |
+| 403 | `browser_not_allowed` | The request came from a browser. Call the API from your server instead. |
+| 404 | `unknown_dimension` | The breakdown name is wrong. See [Endpoints](/docs/api/endpoints#get-breakdowndimension). |
+| 429 | `rate_limited` | Too many requests. Wait for the time in `Retry-After`. |
+| 500 | `internal_error` | Something went wrong on our side. Try again later. |
+
+## Rate limits
+
+Each key can make **120 requests a minute**. Every answer includes:
+
+| Header | Meaning |
+|---|---|
+| `X-RateLimit-Limit` | Requests allowed per minute |
+| `X-RateLimit-Remaining` | Requests left in this minute |
+| `X-RateLimit-Reset` | When the minute resets, in Unix seconds |
+
+Past the limit you get `429 rate_limited` with a `Retry-After` header in seconds.
+
+<Tip>The numbers change at most every 10 minutes, so caching answers for a few minutes keeps you far below the limit. In Next.js, `next: { revalidate: 600 }` on `fetch` does this for you.</Tip>

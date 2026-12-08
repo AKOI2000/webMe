@@ -1,0 +1,62 @@
+export const metadata = { title: "Reading your reports" };
+
+# Reading your reports
+
+<Lead>The Reports page answers three questions: how many people came, what they looked at, and where they came from. This page walks through it from top to bottom.</Lead>
+
+## Choosing what to look at
+
+At the top of the page:
+
+- **Date range**: **Today**, **Yesterday**, **7 days**, **30 days**, or **Custom** for any range of up to 366 days. Days start at midnight in your website's timezone, which you can change on the **Settings** page.
+- **Production / Development**: production is your live site (visits sent with the live key). Development shows test visits from your development key. See [Live and development keys](/docs/install/keys).
+
+## The headline numbers
+
+| Number | What it means |
+|---|---|
+| **Visitors** | How many different people visited. Someone who comes back on another day counts again for each day (unless you use [identified mode](/docs/track/identified-mode)). |
+| **Visits** | How many times people came to your site. A visit ends after 30 minutes without activity, so one visitor can make several visits. |
+| **Page views** | How many pages were opened, reloads included. |
+| **Bounce rate** | The share of visits where someone opened one page and did nothing else. Lower usually means people found more to read or do. |
+| **Visit length** | The average time from the first to the last page view of a visit. Single-page visits count as 0 seconds, so this is lower than other tools that guess. |
+
+Under each number, the change compared with the period just before it, of the same length. For a range that runs up to now (like **Today**), it compares the same amount of time: today until 14:00 against yesterday until 14:00. Bounce rate changes are shown in percentage points; the others in percent.
+
+## The chart
+
+Select any headline number to chart it over time. Ranges of one or two days are shown by the hour; longer ranges by the day.
+
+- Hover over the chart (or focus it and use the arrow keys) to read each point.
+- The hour or day that's still going on is drawn faded and marked **so far**.
+- Select **Show as table** to see the same numbers as a table.
+
+## Right now
+
+**Right now** shows how many people were on your site in the last five minutes and which pages were opened in the last 30. It updates within seconds of a visit.
+
+## The lists
+
+Each list is ranked from most to least. Some have tabs:
+
+| List | Tabs |
+|---|---|
+| **Pages** | **Top**: pages by views. **Entry**: the first page of each visit. **Exit**: the last page of each visit. |
+| **Sources** | **Sources**: the site, search engine or campaign people came from. **Mediums** and **Campaigns**: the `utm_medium` and `utm_campaign` tags in your links. |
+| **Locations** | Visitors by country. |
+| **Devices** | **Devices** (mobile, tablet, desktop, worked out from screen width), **Browsers** and **OS**. |
+| **Custom events** | How many times each event happened. See [Custom events](/docs/track/custom-events). |
+
+**Direct / None** in Sources means we couldn't tell where the visit came from: a typed address, a bookmark, an app, or a site that hides where its links go.
+
+<Tip>To see which campaign a visit came from, add `utm_source`, `utm_medium` and `utm_campaign` to the links you share, for example `https://example.com/?utm_source=newsletter&utm_medium=email&utm_campaign=december`. These tags are read even though other query strings are removed.</Tip>
+
+## How fresh the numbers are
+
+The headline numbers, chart and lists are updated **every 10 minutes**. The page shows **Up to date** when nothing has arrived since the last update; otherwise it says when the numbers were last updated, and refreshes by itself after the next update.
+
+**Right now**, the **Events** page and the **Debug** page show visits within seconds.
+
+## Want the exact rules?
+
+[How we count](/docs/reports/how-we-count) defines every number precisely: when a visit starts and ends, how sources are chosen, what's filtered out.

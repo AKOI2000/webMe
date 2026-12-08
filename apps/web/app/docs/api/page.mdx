@@ -1,0 +1,72 @@
+export const metadata = { title: "Getting started with the API" };
+
+# Getting started with the API
+
+<Lead>The stats API gives you the same numbers as your dashboard, so you can show them in your own app, a status page or an internal tool.</Lead>
+
+## How it works
+
+- Every request is a `GET` to <ApiBase /> plus an endpoint, such as `/stats`.
+- You authenticate with a **secret API key** in the `Authorization` header.
+- Each key belongs to one website, so you don't put a website ID in the address.
+- Answers are JSON.
+
+## 1. Create a key
+
+On the website's **API** page, type where the key will be used (for example "Marketing site") and select **Create key**.
+
+<Warning title="Copy it now">The key is shown once. We store only a scrambled (hashed) version, so we can't show it again. If you lose it, revoke it and create a new one.</Warning>
+
+Secret keys start with `sk_`. A website can have up to 10 active keys. Revoke a key from the same page at any time; apps using it stop working at once.
+
+## 2. Keep it on your server
+
+Store the key in an environment variable, such as `WHOSLOOKING_API_KEY`, on your server or hosting provider.
+
+The API **refuses requests from browsers**, so a key can't end up in a web page by accident. Call it from a server, a server component, a route handler or a scheduled job, then send your page only the numbers.
+
+## 3. Make a request
+
+From a terminal:
+
+<CurlStats />
+
+From a Next.js server component:
+
+<NextStats />
+
+The answer looks like this:
+
+```json
+{
+  "website": { "id": "…", "domain": "example.com", "timezone": "Africa/Lagos" },
+  "environment": "production",
+  "range": { "preset": "7d", "from": "2026-11-30", "to": "2026-12-06", "timezone": "Africa/Lagos" },
+  "results": { "visitors": 1204, "visits": 1530, "pageviews": 4210, "bounceRate": 0.4182, "visitDuration": 74 },
+  "previous": { "from": "…", "to": "…", "results": { "visitors": 1012 } },
+  "updatedAt": "2026-12-06T14:30:02.118Z"
+}
+```
+
+## Choosing a date range
+
+Every endpoint except `/realtime` takes either a `range` or a `from` and `to`:
+
+| Parameter | Values |
+|---|---|
+| `range` | `today`, `yesterday`, `7d` (the default) or `30d`. Days follow the website's timezone. |
+| `from`, `to` | Dates as `YYYY-MM-DD`, both included, up to 366 days apart. Use instead of `range`. |
+| `env` | `production` (the default) or `development`. |
+
+Unknown parameters are refused with an error, so a typo never quietly falls back to a default.
+
+## How fresh the numbers are
+
+`/stats`, `/timeseries` and `/breakdown` match the dashboard and update every 10 minutes. `updatedAt` says when the last update ran; if no new events have arrived since, the numbers are current however old it is. `/realtime` and `/events` are live.
+
+Caching on your side is a good idea: there's no point asking more often than every 10 minutes.
+
+## Next
+
+- [Endpoints](/docs/api/endpoints): every endpoint and its answer.
+- [Errors and rate limits](/docs/api/errors): what can go wrong and how to handle it.

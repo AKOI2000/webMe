@@ -1,0 +1,31 @@
+export const metadata = { title: "Introduction" };
+
+# Introduction
+
+<Lead>whosLooking counts the visits to your website and shows where they came from, without cookies and without storing anything that identifies a visitor.</Lead>
+
+## What you get
+
+- **Reports** for each website: visitors, visits, page views, bounce rate and visit length, with the pages people read, where they came from, their country, device and browser.
+- **Custom events**, such as sign-ups or downloads, with properties to break them down.
+- **A live view** of who is on your site right now, and a **debug view** to check your setup.
+- **A stats API** to show your numbers in your own app.
+
+## How it works
+
+You add a small script (about 2 KB) to your website. Each time someone opens a page, the script sends us the page address, the referring site, the screen width and the browser. We work out the visitor's country, browser and device, then throw away their IP address and browser details.
+
+To tell visitors apart without cookies, we combine their IP address and browser with a random value that changes every day, and keep only the scrambled result. After two days that daily value is deleted, so nobody, including us, can trace a visitor back. [Privacy](/docs/privacy) explains this in full.
+
+<Note>Because a visitor's ID changes every day, someone who visits on Monday and again on Tuesday counts as two visitors across those two days. [How we count](/docs/reports/how-we-count) covers what this means for your numbers.</Note>
+
+## Where to start
+
+<Cards>
+  <Card href="/docs/quick-start" title="Quick start" icon="rocket">Add your website and see your first visit in about five minutes.</Card>
+  <Card href="/docs/install/script-tag" title="Install the script" icon="code">One line of HTML for any website, or the Next.js and npm options.</Card>
+  <Card href="/docs/track/custom-events" title="Track custom events" icon="click">Count sign-ups, purchases and button clicks.</Card>
+  <Card href="/docs/reports" title="Read your reports" icon="chart">What each number and list on the Reports page means.</Card>
+  <Card href="/docs/debug/troubleshooting" title="Troubleshooting" icon="bug">Visits not showing up? Start here.</Card>
+  <Card href="/docs/api" title="Stats API" icon="key">Read your numbers from your own server.</Card>
+</Cards>

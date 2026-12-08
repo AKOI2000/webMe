@@ -1,0 +1,65 @@
+export const metadata = { title: "Custom events" };
+
+# Custom events
+
+<Lead>Page views tell you what people read. Custom events tell you what they do: sign up, buy, download, press a button.</Lead>
+
+## Send an event
+
+Call `track` with a name, where the action happens in your code:
+
+```js
+window.whosLooking.track("signup");
+```
+
+With the [npm package](/docs/install/npm):
+
+```js
+import { track } from "@whoslooking/sdk";
+
+track("signup");
+```
+
+For example, to count clicks on a download button:
+
+```html
+<button onclick="whosLooking.track('download', { file: 'guide.pdf' })">Download the guide</button>
+```
+
+## Add properties
+
+Properties are extra details that let you break an event down. Pass them as a second argument:
+
+```js
+whosLooking.track("signup", { plan: "pro", trial: true, seats: 3 });
+```
+
+On the **Events** page you can then see, for example, how many sign-ups chose each plan.
+
+<Warning title="Never send personal data">Don't put names, email addresses, user IDs or anything else that identifies a person in an event name or property. Properties are stored as you send them.</Warning>
+
+## Rules for names and properties
+
+| | Limit |
+|---|---|
+| Event name | 1 to 64 characters: letters, numbers, spaces and `_ . : / -`. `pageview` is reserved. |
+| Properties per event | Up to 30 |
+| Property name | Up to 64 characters |
+| Property value | Text (up to 500 characters), a number, or `true`/`false` |
+
+An event that breaks these rules is refused. It's listed on the website's **Debug** page under **Turned away** as **Invalid event**, with what was wrong.
+
+<Tip>Pick names you'll understand in six months, and keep them consistent: `signup`, `checkout_started`, `checkout_completed`. Events with different spellings are counted separately.</Tip>
+
+## Where events show up
+
+- The **Reports** page has a **Custom events** list: how many times each event happened and how many visitors did it.
+- The **Events** page lists every event in the chosen period. Select one to see its properties and their most common values.
+
+Events appear on the Events page within seconds. The Reports page catches up within 10 minutes.
+
+Events also affect your other numbers: a visit with a custom event is never counted as a bounce. See [How we count](/docs/reports/how-we-count#custom-events).
+
+## Test your events
+
+Turn on debug mode (`data-debug` on the script tag, or `debug: true` with npm), then trigger the event on your site. The browser console shows each event and our reply, and the website's **Debug** page lists it as it arrives. Debug events never appear in your reports. See [Debugging](/docs/debug).

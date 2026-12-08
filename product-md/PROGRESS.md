@@ -48,6 +48,15 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-08: Phase 9.1: docs
+
+- **Done:** public docs at `/docs`, written in MDX (`@next/mdx` with `remark-gfm` for tables and `rehype-slug` for heading links). 21 pages in 7 groups: getting started (introduction, quick start), install (script tag, Next.js, npm, live and development keys), track more (custom events, consent, identified mode, ignoring your own visits), reports (reading your reports, how we count), fix problems (debugging, troubleshooting with every error code), stats API (getting started, endpoints, errors and rate limits), account and data (privacy, free plan and limits, keeping and deleting data, your account).
+- **Layout:** sections sidebar on the left (current page in amber), "On this page" on the right from 1280px (follows your scroll), previous/next links, and a "Docs menu" button on phones. One list (`app/docs/docs-nav.js`) drives all of them.
+- **Writing:** task first, second person, plain words; every fact checked against the code (limits from `@whoslooking/schema`, SDK options, Worker error codes, API messages). Snippets that need an address (`<ScriptTag />`, `<NextLayout />`, `<CurlStats />`…) read `INGEST_URL` and `BETTER_AUTH_URL`, so the docs show the real addresses once deployed. Code blocks have a copy button.
+- **Tested:** lint and build clean (all 21 pages static); link check: 0 broken links or anchors; browser checks: copy, on-this-page, next link, phone menu, no sideways scroll, no page errors. Screens checked in light and dark, 1440px and 390px.
+- **Audit (for 9.2–9.5):** the home page is a headline and two buttons; nothing in the dashboard links to help; website tabs are cut off on phones; the sign-in preview has an empty first row; the API page carries reference docs that now live in `/docs/api`.
+- **Next:** GSAP motion for the docs (asked for), then the landing page (9.2).
+
 ### 2026-12-07: Admins land on the admin dashboard after email sign-in
 
 - **Done:** signing in with email and password now checks the account on the server (`app/(auth)/actions.js`, `afterSignInPath`). An admin (email in `ADMIN_EMAILS` and confirmed) goes to `/dashboard/admin`; everyone else goes to `/dashboard` as before. Sign-up and GitHub/Google sign-in are unchanged.

@@ -1,0 +1,35 @@
+export const metadata = { title: "Ignoring your own visits" };
+
+# Ignoring your own visits
+
+<Lead>Your own visits can make a small site's numbers look bigger than they are. You can stop counting them in each browser you use.</Lead>
+
+## Ignore one browser
+
+<Steps>
+  <Step title="Open your live website">
+    Use the browser you want to ignore.
+  </Step>
+  <Step title="Open the browser console">
+    Press `F12` (or `Cmd + Option + J` on a Mac) and select the **Console** tab.
+  </Step>
+  <Step title="Run this line">
+    ```js
+    localStorage.whoslooking_ignore = "true"
+    ```
+  </Step>
+</Steps>
+
+From now on, that browser sends nothing to whosLooking for this website. Repeat it on each browser and device you use.
+
+To be counted again, run:
+
+```js
+localStorage.removeItem("whoslooking_ignore")
+```
+
+<Note>The setting lives in that browser only. Clearing your browser data or using a private window removes it.</Note>
+
+## Testing without affecting your numbers
+
+When you're testing your setup, use your **development key** on `localhost` (see [Live and development keys](/docs/install/keys)) or turn on [debug mode](/docs/debug). Neither shows up in your production reports.

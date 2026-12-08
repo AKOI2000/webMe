@@ -1,0 +1,95 @@
+export const metadata = { title: "How we count" };
+
+# How we count
+
+<Lead>Every number in your reports follows a written rule. This page lists them, so you can predict what we'll show and check it against your own data.</Lead>
+
+## What's never counted
+
+- **Bots and crawlers**, including headless browsers, recognised from their browser details.
+- **Debug events**, sent with debug mode on. They only appear on the Debug page.
+- **Visits from domains your live key doesn't allow.** See [Live and development keys](/docs/install/keys).
+- **Events that break the format rules**, such as a custom event name that's too long.
+- **Visitors with Do Not Track or Global Privacy Control on**, unless you've chosen to count them.
+- **Visitors who haven't given consent**, if you ask for it.
+
+Production and development visits are always kept apart.
+
+## Time
+
+- We timestamp every event when it reaches us, so a visitor's wrong clock can't move it.
+- Days start at midnight in your website's timezone. For the few timezones that are a half or quarter hour off (India, Nepal, parts of Australia and Canada), day edges are rounded to the nearest hour.
+
+## Visitors
+
+A visitor means "probably the same browser, on the same website, on the same day."
+
+Without cookies, we tell visitors apart with a scrambled (hashed) combination of a random value that changes every day, your website, the visitor's IP address and their browser details. Only the result is kept; the IP address and browser details are not. Because the daily value changes:
+
+- Someone who visits on Monday and on Tuesday counts as **two visitors** across those two days. Over longer ranges, the visitor count is therefore an upper limit.
+- Two people on the same network with exactly the same browser, on the same day, may count as one. This is rare.
+- Switching networks during the day (Wi-Fi to mobile data) makes a new visitor.
+
+With [identified mode](/docs/track/identified-mode), visitors you identify are counted once across days.
+
+**Visitors** in a report is the number of different visitors whose visit **started** in the period.
+
+## Visits
+
+A visit (also called a session) is a run of activity from one visitor with **no gap longer than 30 minutes**.
+
+- A new visit starts when the visitor's previous activity was more than 30 minutes ago.
+- Without identified mode, a visit also ends at midnight UTC, because the visitor's ID changes then.
+- A visit belongs to the period in which it **started**.
+
+**Visit length** is the time between the first and last event of a visit. A visit with one event lasts **0 seconds**: we don't know how long someone read a single page, so we don't guess. The average includes those 0-second visits.
+
+**Bounce**: a visit with exactly one page view and no custom events. **Bounce rate** is bounced visits divided by all visits.
+
+## Page views
+
+A page view is counted:
+
+- when a page loads,
+- when a single-page app changes to a different address,
+- when someone reloads a page.
+
+Addresses are cleaned up before they're stored:
+
+- The part after `#` is removed, and so is a trailing slash (except on the home page `/`).
+- **Query strings are removed**, because they often contain email addresses, tokens or search terms. Campaign tags (`utm_*`, `ref`) are read first. To keep specific query parameters, list them under **Query parameters to keep** on the website's **Settings** page.
+
+**Entry page**: the first page of a visit. **Exit page**: the last.
+
+## Sources
+
+Each visit gets one source, from its first page view. The first rule that applies wins:
+
+1. The `utm_source` tag in the address.
+2. The `ref` or `source` tag in the address.
+3. The site the visitor came from, if it's a different website. Well-known sites are grouped under one name: every Google domain becomes **Google**, and the same goes for Bing, DuckDuckGo, Facebook, X (Twitter), LinkedIn, Reddit, YouTube, Hacker News, GitHub, ChatGPT, Claude, Perplexity and others.
+4. Otherwise **Direct / None**.
+
+Moving between pages of your own site never changes the source. We keep only the referring site's name, not the full address of the page that linked to you.
+
+## Location and devices
+
+- **Country** comes from the visitor's IP address when the event arrives. We don't store the IP address, and we don't record city or region. Countries we can't tell (some VPNs, Tor) show as **Unknown**.
+- **Browser** and **operating system** come from the browser's details, kept as name and major version (for example `Chrome 142`). The full browser details aren't stored.
+- **Device** comes from screen width: **Mobile** under 576 pixels, **Tablet** from 576 to 991, **Desktop** from 992.
+
+## Custom events
+
+- **Count**: how many times the event arrived.
+- **Visitors**: how many different visitors sent it.
+- **Properties**: shown on the Events page with their most common values.
+
+## Comparisons
+
+Each headline number is compared with the period just before, of the same length. A range that runs up to now is compared with the same amount of elapsed time. Bounce rate changes are in percentage points; the rest in percent.
+
+## When numbers can change
+
+Every 10 minutes (when new events have arrived), the last 26 hours are recalculated from the raw events. That window covers any visit that could still be going on. Older periods are closed: their numbers don't change.
+
+**Right now** reads the raw events directly, so it may briefly differ from the hourly totals until the next update.

@@ -1,0 +1,73 @@
+export const metadata = { title: "Asking for consent" };
+
+# Asking for consent
+
+<Lead>whosLooking doesn't use cookies, so many sites don't need a consent banner for it. If yours does, the script can show one, or wait for your own.</Lead>
+
+<Note>Whether you need consent depends on the laws that apply to your site and how you use the data. This page explains the options; it isn't legal advice.</Note>
+
+## Option 1: the built-in banner
+
+Add `data-consent="banner"` to the script tag:
+
+<ScriptTag extra='data-consent="banner"' />
+
+A small card appears in a corner of the page asking **Count your visit?**, with **No thanks** and **Allow** buttons side by side at the same size.
+
+- Until the visitor selects **Allow**, nothing is sent: no page views, no events.
+- If they select **No thanks**, nothing is ever sent.
+- Their answer is remembered in their browser, so they're only asked once.
+
+You can also turn it on from your website's **Install** page: tick **Ask visitors for consent first** and copy the snippet again.
+
+### Change the text and colours
+
+| Attribute | Default |
+|---|---|
+| `data-consent-title` | Count your visit? |
+| `data-consent-text` | This site uses privacy-friendly analytics to see which pages are useful. No cookies, nothing that identifies you. |
+| `data-consent-accept` | Allow |
+| `data-consent-decline` | No thanks |
+| `data-consent-policy` | No link. A URL (`https://…` or `/…`) adds a **Privacy policy** link. |
+| `data-consent-position` | `bottom-right`. Or `bottom-left`, `bottom`. |
+| `data-consent-theme` | `auto` (follows the visitor's light or dark mode). Or `light`, `dark`. |
+| `data-consent-accent` | The **Allow** button's colour. |
+| `data-consent-accent-text` | The **Allow** button's text colour. |
+
+The banner is drawn in its own isolated area, so your site's CSS can't break it, and it uses your site's font.
+
+With the npm package, pass the same settings as `consentBanner`: `title`, `text`, `accept`, `decline`, `policyUrl`, `position`, `theme`, `accent` and `accentText`.
+
+### Let visitors change their mind
+
+Add a "Privacy settings" link anywhere on your site that opens the banner again:
+
+```html
+<a href="#" onclick="whosLooking.showConsent(); return false;">Privacy settings</a>
+```
+
+## Option 2: your own consent tool
+
+If you already have a cookie banner or consent tool, add `data-consent="required"` to the script tag. Nothing is sent until your code reports the visitor's choice:
+
+```js
+// When the visitor accepts analytics:
+whosLooking.consent(true);
+
+// When they decline:
+whosLooking.consent(false);
+```
+
+The choice is remembered in the same way as with the built-in banner.
+
+## What's stored in the visitor's browser
+
+One value in `localStorage`, called `whoslooking_consent`, holding `"granted"` or `"denied"`. It's never sent to us, and it's the same for everyone who gave the same answer, so it can't identify anyone.
+
+## Do Not Track and Global Privacy Control
+
+Visitors whose browser sends **Do Not Track** or **Global Privacy Control** are never asked and never counted. To count them anyway, add `data-dnt="false"` (or `respectDnt: false` with npm).
+
+## How consent affects your numbers
+
+With consent on, your reports count only visitors who selected **Allow**, so they're lower than your real traffic. Keep that in mind when comparing with other tools.

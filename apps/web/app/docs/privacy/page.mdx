@@ -1,0 +1,54 @@
+export const metadata = { title: "Privacy" };
+
+# Privacy
+
+<Lead>We collect what's needed to count visits and nothing that identifies a person. This page lists exactly what that is.</Lead>
+
+## What we store for each page view
+
+- The page address, cleaned up: no `#` part, and no query string except campaign tags and parameters you choose to keep.
+- The page title.
+- The name of the site the visitor came from (for example `news.ycombinator.com`), not the full address of the linking page.
+- Campaign tags from the address (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `ref`).
+- The visitor's country.
+- Browser and operating system name and major version (for example `Firefox 141`, `macOS 15`).
+- Screen width, to tell mobile, tablet and desktop apart.
+- The time we received it.
+- A daily visitor ID: a scrambled value that can't be traced back (see below).
+
+Custom events also store their name and the properties you send.
+
+## What we never store
+
+- **IP addresses.** They're used for a moment to work out the country and the daily visitor ID, then discarded.
+- **Full browser details** (the user agent string).
+- **Cookies.** The script doesn't set any, and it stores nothing in the visitor's browser unless you [ask for consent](/docs/track/consent) (then only the answer) or a browser is set to [ignore its own visits](/docs/track/ignore-your-visits).
+- **Cross-site profiles.** The same person gets unrelated IDs on different websites.
+
+## How the daily visitor ID works
+
+```text
+visitor ID = hash(daily secret + website + IP address + browser details)
+```
+
+The daily secret is a random value that changes every day (UTC) and is **deleted after 48 hours**. Once it's gone, nobody, including us, can link a visitor ID to an IP address, or link one day's visitor to another day's.
+
+The trade-off is that someone who visits on two days counts as two visitors. [How we count](/docs/reports/how-we-count#visitors) explains the effect on your numbers.
+
+## Respecting visitors' choices
+
+- Visitors with **Do Not Track** or **Global Privacy Control** turned on aren't counted, unless you choose otherwise.
+- You can [ask for consent](/docs/track/consent) before anything is sent.
+- [Identified mode](/docs/track/identified-mode) is off by default. Turning it on is your decision, and your responsibility where consent is needed.
+
+## Do I need a cookie banner?
+
+whosLooking sets no cookies and stores nothing that identifies a visitor, so many sites use it without one. Whether you need consent depends on the laws that apply to you and on what else your site does. If you're unsure, ask someone who knows the law where you operate, or turn on the [consent banner](/docs/track/consent).
+
+## Who handles the data
+
+- **Cloudflare** receives tracking requests and works out each visitor's country.
+- **Neon** hosts the database where events and reports are stored.
+- **Resend** sends account emails (confirmations, password resets, usage warnings).
+
+How long each kind of data is kept, and how to delete it, is on [Keeping and deleting data](/docs/data).

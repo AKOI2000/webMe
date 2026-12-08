@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import nextEnv from "@next/env";
 import { parse } from "dotenv";
+import createMDX from "@next/mdx";
 
 // Next only reads .env files inside apps/web. Our shared .env lives at the
 // monorepo root, so load it here. Values already set in the real environment
@@ -20,7 +21,8 @@ try {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
+  // Docs pages are written in MDX (app/docs/**/page.mdx).
+  pageExtensions: ["js", "jsx", "md", "mdx"],
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
@@ -30,4 +32,13 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// Plugins are named as strings so Turbopack can load them. remark-gfm adds
+// tables; rehype-slug gives every heading an id, so the docs can link to it.
+const withMDX = createMDX({
+  options: {
+    remarkPlugins: ["remark-gfm"],
+    rehypePlugins: ["rehype-slug"],
+  },
+});
+
+export default withMDX(nextConfig);

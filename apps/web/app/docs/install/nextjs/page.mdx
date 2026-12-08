@@ -1,0 +1,55 @@
+export const metadata = { title: "Next.js" };
+
+# Next.js
+
+<Lead>Add the script once in your root layout and every page is counted, including page changes made by Next.js's router.</Lead>
+
+## App Router
+
+Open `app/layout.js` (or `app/layout.tsx`) and add the `Script` component from `next/script` inside `<body>`:
+
+<NextLayout />
+
+Replace `pk_live_YOUR_KEY` with the key from your website's **Install** page, or copy the ready-made version from that page's **Next.js** tab.
+
+- `strategy="afterInteractive"` loads the script after the page becomes interactive, so it never delays your content.
+- Page changes through `<Link>` and `router.push()` are counted automatically. You don't need a route-change listener.
+
+## Pages Router
+
+Put the same `<Script>` element in `pages/_app.js`, next to `<Component {...pageProps} />`:
+
+<NextPagesApp />
+
+## Using different keys for development and production
+
+Keep the key in an environment variable so local development uses your development key and your deployed site uses the live key:
+
+```bash
+# .env.local (your computer)
+NEXT_PUBLIC_WHOSLOOKING_KEY=pk_test_YOUR_DEVELOPMENT_KEY
+```
+
+Set `NEXT_PUBLIC_WHOSLOOKING_KEY` to your live key in your hosting provider's settings, then use it in the layout:
+
+<NextEnvScript />
+
+Site keys are public, so the `NEXT_PUBLIC_` prefix is fine here. See [Live and development keys](/docs/install/keys).
+
+## Custom events
+
+The script adds `window.whosLooking`. Call it from a client component, for example in a click handler:
+
+```jsx
+"use client";
+
+export function SignupButton() {
+  return (
+    <button onClick={() => window.whosLooking?.track("signup", { plan: "pro" })}>
+      Sign up
+    </button>
+  );
+}
+```
+
+The `?.` skips the call if the script hasn't loaded yet or was blocked. If you'd rather import functions, use the [npm package](/docs/install/npm). More in [Custom events](/docs/track/custom-events).

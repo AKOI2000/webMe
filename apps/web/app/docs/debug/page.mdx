@@ -1,0 +1,62 @@
+export const metadata = { title: "Debugging" };
+
+# Debugging
+
+<Lead>Debug mode shows you every event as it's sent and what we answered, without adding anything to your reports. Use it to check a new install or a new custom event.</Lead>
+
+## Turn on debug mode
+
+Add `data-debug` to the script tag:
+
+<ScriptTag extra="data-debug" />
+
+With the npm package, pass `debug: true` to `init`.
+
+Debug events are stored like any other event, but they **never count** in your reports. You can safely turn debug mode on for your live site while you test, then remove it.
+
+## Watch the browser console
+
+Open your site, then open the browser console (`F12`, or `Cmd + Option + J` on a Mac). Each event is logged with a `[whosLooking]` label, followed by our reply.
+
+You can also ask the script why it isn't sending anything. Run:
+
+```js
+whosLooking.blocked()
+```
+
+| Answer | What it means |
+|---|---|
+| `""` (empty) | It's sending normally. |
+| `"waiting for consent"` | You ask for consent and the visitor hasn't answered yet. |
+| `"consent denied"` | The visitor selected **No thanks** (or your code called `consent(false)`). |
+| `"Do Not Track is on"` | The browser sends Do Not Track or Global Privacy Control. See [Asking for consent](/docs/track/consent#do-not-track-and-global-privacy-control). |
+| `"excluded by localStorage whoslooking_ignore"` | This browser is set to ignore your own visits. See [Ignoring your own visits](/docs/track/ignore-your-visits). |
+
+## The Debug page
+
+Each website has a **Debug** page in the dashboard with two parts.
+
+### Incoming events
+
+The last 24 hours of events, newest first. New ones appear within a few seconds.
+
+- **Debug / All**: only debug events, or every event.
+- **Both / Production / Development**: which key the events came in with.
+- **Pause**: stops new events from appearing while you read.
+
+### Turned away
+
+Events we refused in the last 7 days, grouped by reason, with the domain or the first thing that was wrong:
+
+| Reason | What happened | What to do |
+|---|---|---|
+| **Domain not allowed** | The live key was used on a domain that isn't your website's domain, one of its subdomains, or an extra domain. | Use the development key there, or add the domain under **Extra domains** in **Settings**. |
+| **Revoked key** | The key is no longer valid. | Copy the current key from the **Install** page. |
+| **Invalid event** | The event broke a format rule (for example, an event name over 64 characters). | Read the detail shown, and see [Custom events](/docs/track/custom-events#rules-for-names-and-properties). |
+| **Filtered as a bot** | The browser looked like a bot, crawler or headless browser. | Nothing, if it is one. Automated tests in headless browsers are filtered on purpose. |
+| **Rate limited** | Too many requests in one minute. | See [Errors and rate limits](/docs/api/errors). Real sites don't reach this. |
+| **Monthly limit reached** | Your workspace used its events for the month. | See [Free plan and limits](/docs/limits). |
+
+Events sent with a key that doesn't exist aren't listed, because they don't belong to any website.
+
+If something still doesn't work, go through [Troubleshooting](/docs/debug/troubleshooting).

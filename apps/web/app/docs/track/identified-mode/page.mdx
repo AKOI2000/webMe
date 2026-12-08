@@ -1,0 +1,45 @@
+export const metadata = { title: "Identified mode" };
+
+# Identified mode
+
+<Lead>By default a visitor gets a new anonymous ID every day. Identified mode lets you send your own ID instead, so someone who comes back on another day is counted once.</Lead>
+
+## When to use it
+
+Use it if counting returning visitors matters to you and you already identify people, for example signed-in users of your app.
+
+If you don't need that, leave it off. The default is more private and usually needs no consent banner.
+
+<Warning title="You're responsible for consent">With identified mode you send an ID that can follow someone across days. Where the law requires it, ask for consent before you send it (see [Asking for consent](/docs/track/consent)).</Warning>
+
+## Turn it on
+
+<Steps>
+  <Step title="Switch it on for your website">
+    On the website's **Settings** page, tick **Identified mode** and select **Save changes**.
+  </Step>
+  <Step title="Send an ID from your site">
+    Once you know who the visitor is (for example after they sign in), call `identify`:
+
+    ```js
+    whosLooking.identify("user_42");
+    ```
+
+    With the npm package: `import { identify } from "@whoslooking/sdk"`.
+  </Step>
+</Steps>
+
+Visitors you don't call `identify` for are still counted with the daily anonymous ID.
+
+## What to use as the ID
+
+Use something stable that isn't personal information on its own, such as your database's user ID or a random value you store in a first-party cookie. Don't use email addresses or names.
+
+IDs can be up to 128 characters. We scramble (hash) them before storing them, so the original ID isn't kept.
+
+## What changes in your reports
+
+- **Visitors** counts each ID once across the whole date range, not once per day.
+- **Visits** can carry on past midnight.
+
+If you turn identified mode off again, `identify` calls are ignored and the daily anonymous ID is used.

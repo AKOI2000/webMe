@@ -1,0 +1,28 @@
+export const metadata = { title: "Live and development keys" };
+
+# Live and development keys
+
+<Lead>Every website has two site keys, so test visits from your own computer never mix with your real numbers.</Lead>
+
+## The two keys
+
+| Key | Starts with | Use it on | Where its visits go |
+|---|---|---|---|
+| Live | `pk_live_` | Your real website | Your reports (**Production**) |
+| Development | `pk_test_` | `localhost`, staging and preview builds | Kept apart (**Development**) |
+
+Both are on your website's **Install** page. The Reports, Events and Debug pages have a **Production** / **Development** switch, so you can still look at your test visits.
+
+## Which addresses each key works from
+
+- The **live key** is accepted only from your website's domain and its subdomains. If your website is `example.com`, visits from `example.com`, `www.example.com` and `blog.example.com` all count.
+- To use the live key on other domains too, add them under **Extra domains** on the website's **Settings** page, one per line (up to 20).
+- The **development key** works from any address, including `localhost`.
+
+Visits sent with the live key from any other address are refused and listed on the Debug page as **Domain not allowed**. This stops other people from copying your key and filling your reports with fake visits.
+
+## Are keys secret?
+
+No. Site keys appear in your page's HTML, so anyone can see them. That's expected: a site key can only send visits to your website, from your domains. It can't read your reports.
+
+To read your numbers from code, you use a separate **secret API key** that never goes in a web page. See [Stats API](/docs/api).

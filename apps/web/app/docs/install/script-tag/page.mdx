@@ -1,0 +1,70 @@
+export const metadata = { title: "Script tag (any website)" };
+
+# Script tag
+
+<Lead>One line of HTML works on any website: hand-written HTML, WordPress, Webflow, a static site generator, or an app built with React, Vue or Svelte.</Lead>
+
+## Add the script
+
+Copy the snippet from your website's **Install** page (it has your key in it) and paste it inside the `<head>` of every page:
+
+<ScriptTag />
+
+- `defer` loads the script without slowing your page down.
+- `data-key` tells us which website the visit belongs to. Use your **live key** (`pk_live_…`) on your real site and your **development key** (`pk_test_…`) on `localhost` and preview builds. See [Live and development keys](/docs/install/keys).
+
+Once it's on your site, every page view is counted. You don't need to write any JavaScript.
+
+<Tip>Most sites have one file that every page shares: a layout, a template, a theme header or a "custom code in head" setting. Put the script there and it's on every page.</Tip>
+
+## Single-page apps
+
+If your site changes pages without a full reload (React Router, Vue Router, SvelteKit, Next.js and similar), the script notices each page change and counts it as a page view. It only counts a change when the address actually changes, so re-opening the same page doesn't count twice.
+
+## Options
+
+Add these attributes to the same `<script>` tag to change how it behaves.
+
+| Attribute | What it does |
+|---|---|
+| `data-key` | Required. Your website's site key. |
+| `data-debug` | Logs every event and our reply in the browser console. Debug events never appear in reports. See [Debugging](/docs/debug). |
+| `data-auto="false"` | Stops automatic page views. Send them yourself with `whosLooking.pageview()`. |
+| `data-consent="banner"` | Shows a small consent banner and sends nothing until the visitor selects **Allow**. See [Asking for consent](/docs/track/consent). |
+| `data-consent="required"` | Sends nothing until your own code calls `whosLooking.consent(true)`. Use this with your own cookie banner. |
+| `data-dnt="false"` | Counts visitors who have **Do Not Track** or **Global Privacy Control** turned on. By default they're not counted. |
+| `data-api` | Sends events to a different address. You only need this if you proxy the endpoint through your own domain. |
+
+For example, to turn on debugging while you test:
+
+<ScriptTag extra="data-debug" />
+
+## Calling the script from your code
+
+The script adds a `window.whosLooking` object with these functions:
+
+| Function | What it does |
+|---|---|
+| `whosLooking.track(name, props)` | Records a custom event. See [Custom events](/docs/track/custom-events). |
+| `whosLooking.pageview()` | Records a page view yourself (with `data-auto="false"`). |
+| `whosLooking.identify(id)` | Sends your own visitor ID. Only works with [identified mode](/docs/track/identified-mode) on. |
+| `whosLooking.consent(true)` | Records the visitor's consent choice (`true` or `false`). |
+| `whosLooking.showConsent()` | Opens the consent banner again, for a "Privacy settings" link. |
+| `whosLooking.blocked()` | Says why nothing is being sent, or `""` if it's sending. Handy when debugging. |
+
+### Calling it before the script has loaded
+
+Because the script loads with `defer`, `window.whosLooking` may not exist yet when your own code runs. Queue calls like this and they're sent once the script loads:
+
+```html
+<script>
+  window.whosLooking = window.whosLooking || { q: [] };
+  whosLooking.q.push(["track", ["signup", { plan: "pro" }]]);
+</script>
+```
+
+## Next steps
+
+- [Track custom events](/docs/track/custom-events) like sign-ups and purchases.
+- Using Next.js? The [Next.js guide](/docs/install/nextjs) shows the layout file to edit.
+- Bundling your app? The [npm package](/docs/install/npm) gives you the same functions as imports.

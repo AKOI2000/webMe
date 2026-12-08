@@ -1,0 +1,56 @@
+export const metadata = { title: "Quick start" };
+
+# Quick start
+
+<Lead>Add your website, put the script on it, and watch your first visit arrive. It takes about five minutes.</Lead>
+
+## Before you start
+
+You need a whosLooking account and access to your website's code, or to a place where you can add HTML to every page (a theme setting or a site builder's "custom code" field).
+
+<Note>If you signed up with an email and password, confirm your email first: we send you a link when you sign up. You can look around before that, but you can't add a website until it's confirmed. Accounts made with GitHub or Google are already confirmed.</Note>
+
+## Set up your website
+
+<Steps>
+  <Step title="Add your website">
+    In the dashboard, select **Add website** and fill in:
+
+    - **Name**: anything that helps you recognise it. Only you see it.
+    - **Domain**: the address of your live site without `https://`, for example `example.com`. Visits from its subdomains (like `blog.example.com`) count too.
+    - **Timezone**: reports start each day at midnight in this timezone.
+
+    You're taken to the website's **Install** page.
+  </Step>
+  <Step title="Copy the snippet">
+    The Install page shows a line of HTML with your website's key already in it. Choose **HTML** for any website, or **Next.js** if your site uses it, then select **Copy**.
+  </Step>
+  <Step title="Add it to every page">
+    Paste the line inside the `<head>` of every page. On most sites that's one shared layout or template file. It looks like this, with your own key:
+
+    <ScriptTag />
+
+    Then publish your site as you normally would.
+  </Step>
+  <Step title="Open your site">
+    Visit your website in a browser. The Install page says **Waiting for your first visit** until a visit arrives, then updates by itself. You don't need to refresh it.
+  </Step>
+</Steps>
+
+That's it. Page views are counted automatically from now on, including page changes in single-page apps.
+
+## What happens next
+
+- **Right now**, on the Reports page, shows visitors from the last five minutes as soon as they arrive.
+- The other numbers and lists are updated **every 10 minutes**. The Reports page says when they were last updated.
+
+<Tip>Testing on your own computer first? Use the **development key** on `localhost`. Its visits are kept apart from your real reports. See [Live and development keys](/docs/install/keys).</Tip>
+
+## Next steps
+
+<Cards>
+  <Card href="/docs/track/custom-events" title="Track custom events" icon="click">Count sign-ups, purchases and clicks.</Card>
+  <Card href="/docs/reports" title="Read your reports" icon="chart">What every number means.</Card>
+</Cards>
+
+If no visit shows up after a few minutes, follow [Troubleshooting](/docs/debug/troubleshooting).

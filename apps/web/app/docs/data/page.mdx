@@ -1,0 +1,42 @@
+export const metadata = { title: "Keeping and deleting data" };
+
+# Keeping and deleting data
+
+<Lead>Raw events are kept for 30 days; the totals your reports use are kept as long as the website exists. You can delete any of it yourself, at any time.</Lead>
+
+## How long things are kept
+
+| Data | Kept for |
+|---|---|
+| **Raw events** (each page view and custom event) | 30 days, then deleted automatically |
+| **Totals** (visits and hourly counts behind your reports) | As long as the website exists |
+| **Daily secret** behind visitor IDs | 48 hours |
+| **Turned-away counts** on the Debug page | 30 days |
+
+Totals are what Reports, the chart and the stats API read, so long date ranges keep working after the raw events are gone.
+
+Some pages read raw events, so they only cover the last 30 days: the **Events** page and its property breakdowns, the **Debug** page, and **Right now**.
+
+## Delete collected data, keep the website
+
+On the website's **Settings** page, under **Delete collected data**:
+
+1. Choose **Development data**, **Production data** or **All data**.
+2. Type the website's domain to confirm.
+3. Select the delete button.
+
+This removes raw events, visits, totals and turned-away counts for what you chose. The website, its keys and its settings stay, and tracking carries on. Events already counted toward this month's usage stay counted.
+
+<Tip>Testing filled your development reports with noise? Delete just the **Development data**.</Tip>
+
+## Delete a website
+
+On the website's **Settings** page, under **Delete website**, type the domain and confirm. The website, its keys, its settings and all its data are deleted at once. Remove the script from your site afterwards: events sent with deleted keys are refused.
+
+## Delete your account
+
+On the **Account** page (from the menu under your name), under **Delete account**, type your email address and confirm.
+
+This deletes your account and every workspace only you belong to, with all their websites and data. If you own a workspace other people also use, you're asked to remove them first, so you don't delete their websites.
+
+<Warning>Deleting can't be undone. There's no backup we can restore from.</Warning>

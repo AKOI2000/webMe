@@ -1,0 +1,412 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// What MDX renders in the docs: headings, text, lists, code, tables, notes, steps.
+// mdx-components.js puts these classes on the elements.
+
+.h1 {
+  font-size: 34px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+
+  @include respond(sm) {
+    font-size: var(--text-2xl);
+  }
+}
+
+// The first paragraph after the title: what the page is for, in one or two sentences.
+.lead {
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.h2,
+.h3 {
+  position: relative;
+  scroll-margin-top: 80px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+
+  &:hover .anchor,
+  .anchor:focus-visible {
+    opacity: 1;
+  }
+}
+
+.h2 {
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-xl);
+  line-height: 1.3;
+}
+
+.h3 {
+  margin-top: var(--space-8);
+  font-size: var(--text-lg);
+  line-height: 1.35;
+}
+
+// A heading straight after the title doesn't need the rule above it.
+.h1 + .lead + .h2,
+.h1 + .h2 {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.anchor {
+  margin-left: var(--space-2);
+  color: var(--muted);
+  font-weight: 400;
+  opacity: 0;
+  transition: opacity var(--dur-micro) ease;
+  border-radius: var(--radius-chip);
+  @include focus-ring;
+
+  @media (hover: none) {
+    display: none;
+  }
+}
+
+.p {
+  margin-top: var(--space-4);
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.a {
+  color: var(--foreground);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  border-radius: var(--radius-chip);
+  transition: text-decoration-color var(--dur-micro) ease;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      text-decoration-color: var(--accent);
+    }
+  }
+}
+
+.ul,
+.ol {
+  margin-top: var(--space-4);
+  padding-left: var(--space-6);
+  line-height: 1.7;
+
+  li + li {
+    margin-top: var(--space-2);
+  }
+
+  li > .ul,
+  li > .ol {
+    margin-top: var(--space-2);
+  }
+
+  li::marker {
+    color: var(--muted);
+  }
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.hr {
+  margin: var(--space-10) 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+
+// Inline code: a quiet chip. Code blocks are styled separately below.
+.code {
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-chip);
+  background: var(--surface-sunken);
+  font-family: var(--font-code);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+}
+
+// ── Code blocks ───────────────────────────────────────────
+
+.block {
+  margin-top: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-sunken);
+  overflow: hidden;
+}
+
+.blockHead {
+  min-height: 40px;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.pre {
+  margin: 0;
+  padding: var(--space-4);
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  line-height: 1.65;
+  tab-size: 2;
+
+  code {
+    font: inherit;
+  }
+
+  &[data-wrap] {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.copy {
+  @include button-base(30px);
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled) {
+      color: var(--foreground);
+      background: var(--surface);
+      border-color: var(--border);
+    }
+  }
+
+  &[data-copied] {
+    color: var(--ok);
+  }
+}
+
+// ── Tables ────────────────────────────────────────────────
+
+.tableWrap {
+  margin-top: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: var(--surface-sunken);
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  tr + tr td,
+  tbody tr td {
+    border-top: 1px solid var(--border);
+  }
+
+  // Keys, attributes and codes in the first column stay on one line.
+  td:first-child {
+    white-space: nowrap;
+  }
+}
+
+// ── Notes ─────────────────────────────────────────────────
+
+.callout {
+  margin-top: var(--space-6);
+  padding: var(--space-4);
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  line-height: 1.6;
+
+  > svg {
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+  }
+
+  // Paragraphs inside a note sit tight.
+  .p:first-child {
+    margin-top: 0;
+  }
+
+  &[data-tone="note"] {
+    border-color: color-mix(in oklab, var(--cool) 30%, var(--border));
+    background: var(--cool-soft);
+
+    > svg {
+      color: var(--cool);
+    }
+  }
+
+  &[data-tone="warning"] {
+    border-color: color-mix(in oklab, var(--danger) 30%, var(--border));
+    background: var(--danger-soft);
+
+    > svg {
+      color: var(--danger);
+    }
+  }
+
+  &[data-tone="tip"] {
+    border-color: color-mix(in oklab, var(--ok) 30%, var(--border));
+    background: var(--ok-soft);
+
+    > svg {
+      color: var(--ok);
+    }
+  }
+}
+
+.calloutTitle {
+  font-weight: 700;
+}
+
+// ── Steps ─────────────────────────────────────────────────
+// A real sequence (do this, then this), so it's numbered.
+
+.steps {
+  margin-top: var(--space-6);
+  list-style: none;
+  counter-reset: step;
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  position: relative;
+  padding: 0 0 var(--space-8) var(--space-12);
+  counter-increment: step;
+
+  // The rail joining one step to the next.
+  &::after {
+    content: "";
+    position: absolute;
+    left: 15px;
+    top: 36px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--border);
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+
+    &::after {
+      display: none;
+    }
+  }
+
+  &::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--border-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    font-family: var(--font-code);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  > .p:first-of-type,
+  > .h3:first-child {
+    margin-top: 0;
+  }
+}
+
+.stepTitle {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+// ── Cards (links to other pages) ──────────────────────────
+
+.cards {
+  margin-top: var(--space-6);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+
+  @include respond(sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.card {
+  @include panel;
+  padding: var(--space-4);
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: var(--space-1) var(--space-3);
+  transition: border-color var(--dur-micro) ease;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--field-edge);
+    }
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    color: var(--muted);
+    grid-row: span 2;
+  }
+}
+
+.cardTitle {
+  font-weight: 700;
+}
+
+.cardText {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}

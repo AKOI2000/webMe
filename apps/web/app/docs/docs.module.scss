@@ -1,0 +1,355 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// Docs: the same Console system as the dashboard, set for reading.
+// Three columns on wide screens (sections, the page, "On this page"), one on phones.
+
+.shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+// ── Top bar ───────────────────────────────────────────────
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.barInner {
+  width: 100%;
+  max-width: 1280px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  @include respond(sm) {
+    padding: 0 var(--space-4);
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  border-radius: var(--radius);
+  @include focus-ring(4px);
+}
+
+.logo {
+  width: 24px;
+  height: 24px;
+}
+
+.section {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  margin-right: auto;
+}
+
+.barLink {
+  height: 32px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: color var(--dur-micro) ease;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+
+  @include respond(sm) {
+    display: none;
+  }
+}
+
+.barAction {
+  @include button-primary(32px);
+}
+
+// ── Columns ───────────────────────────────────────────────
+
+.body {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  gap: var(--space-12);
+
+  @include lgrespond(xl) {
+    grid-template-columns: 232px minmax(0, 1fr) 200px;
+  }
+
+  @include respond(mdl) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    padding: 0 var(--space-4);
+  }
+}
+
+// ── Sidebar ───────────────────────────────────────────────
+
+.sidebar {
+  position: sticky;
+  top: 56px;
+  align-self: start;
+  max-height: calc(100dvh - 56px);
+  overflow-y: auto;
+  padding: var(--space-8) 0 var(--space-10);
+
+  @include respond(mdl) {
+    display: none;
+  }
+}
+
+// Phones and narrow tablets: the same sections behind one button.
+.mobileNav {
+  display: none;
+  border-bottom: 1px solid var(--border);
+  margin: 0 calc(-1 * var(--space-4));
+  padding: 0 var(--space-4);
+
+  @include respond(mdl) {
+    display: block;
+    margin-bottom: var(--space-6);
+  }
+
+  summary {
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    list-style: none;
+    cursor: pointer;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    border-radius: var(--radius);
+    @include focus-ring(-2px);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    svg {
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+  }
+
+  &[open] summary svg {
+    transform: rotate(90deg);
+  }
+
+  .groups {
+    padding-bottom: var(--space-4);
+  }
+}
+
+.summaryMuted {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.groupTitle {
+  margin-bottom: var(--space-2);
+  padding: 0 var(--space-3);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.groupList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+}
+
+.navItem {
+  position: relative;
+  display: block;
+  padding: 6px var(--space-3);
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  transition: color var(--dur-micro) ease, background-color var(--dur-micro) ease;
+  @include focus-ring(-2px);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+      background: var(--surface-sunken);
+    }
+  }
+
+  // The current page: a person's place, so it wears amber.
+  &[aria-current="page"] {
+    color: var(--foreground);
+    font-weight: 600;
+    background: var(--accent-soft);
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
+}
+
+// ── Article ───────────────────────────────────────────────
+
+.main {
+  min-width: 0;
+  padding: var(--space-10) 0 var(--space-12);
+
+  @include respond(mdl) {
+    padding-top: 0;
+  }
+}
+
+.article {
+  max-width: 720px;
+}
+
+// ── On this page ──────────────────────────────────────────
+
+.toc {
+  display: none;
+
+  @include lgrespond(xl) {
+    display: block;
+    position: sticky;
+    top: 56px;
+    align-self: start;
+    padding: var(--space-10) 0;
+  }
+}
+
+.tocTitle {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.tocList {
+  list-style: none;
+  border-left: 1px solid var(--border);
+
+  a {
+    display: block;
+    margin-left: -1px;
+    padding: 4px var(--space-3);
+    border-left: 1px solid transparent;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    line-height: 1.4;
+    transition: color var(--dur-micro) ease;
+    @include focus-ring(-2px);
+
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        color: var(--foreground);
+      }
+    }
+
+    &[aria-current="true"] {
+      color: var(--foreground);
+      border-left-color: var(--accent);
+    }
+  }
+}
+
+// ── Previous / next ───────────────────────────────────────
+
+.pager {
+  max-width: 720px;
+  margin-top: var(--space-12);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include respond(sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pagerLink {
+  @include panel;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  transition: border-color var(--dur-micro) ease;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      border-color: var(--field-edge);
+    }
+  }
+
+  &[data-dir="next"] {
+    grid-column: 2;
+    text-align: right;
+    align-items: flex-end;
+
+    @include respond(sm) {
+      grid-column: 1;
+    }
+  }
+}
+
+.pagerDir {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
+  font-size: var(--text-sm);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.pagerTitle {
+  font-weight: 600;
+}
+

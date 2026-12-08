@@ -1,0 +1,46 @@
+export const metadata = { title: "Free plan and limits" };
+
+# Free plan and limits
+
+<Lead>whosLooking is free. Each workspace can store 50,000 events a month across all its websites.</Lead>
+
+## What's included
+
+| | Limit |
+|---|---|
+| Events | 50,000 a month per workspace |
+| Websites | Up to 5 per workspace |
+| Raw event history | 30 days (reports themselves are kept as long as the website exists) |
+| Secret API keys | Up to 10 per website |
+| Stats API | 120 requests a minute per key |
+
+## What counts as an event
+
+Every page view and every custom event is one event. That includes development and debug events: they're stored like any other, even though they don't appear in your production reports.
+
+Events that are refused (bots, wrong domain, invalid format) don't count.
+
+Months follow UTC: the count resets at midnight UTC on the 1st.
+
+<Tip>A rough guide: a site with 50,000 events a month gets about 1,600 page views a day, for example 500 visitors a day reading three pages each.</Tip>
+
+## Seeing your usage
+
+The **Websites** page shows how many events your workspace has used this month and when the count resets.
+
+## When you get close
+
+- **At 80%**, every dashboard page shows a warning, and the workspace's owners get an email.
+- **At 100%**, new events are refused until the 1st of next month. The dashboard shows a red banner, owners get a second email, and the **Debug** page lists refused events as **Monthly limit reached**.
+
+Each email is sent at most once a month. We check usage about once a minute, so a workspace can go slightly past the limit before events are refused.
+
+Nothing you've already collected is deleted, and your reports keep working.
+
+## Paused workspaces
+
+An administrator can pause a workspace, for example if it's sending far more events than expected. While paused, new events are refused and the dashboard says so.
+
+## Other limits that protect the service
+
+Tracking requests are limited to 600 a minute from one IP address and 6,000 a minute for one site key. Real websites stay far below this; it stops floods, not traffic.

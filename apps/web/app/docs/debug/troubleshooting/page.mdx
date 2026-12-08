@@ -1,0 +1,82 @@
+export const metadata = { title: "Troubleshooting" };
+
+# Troubleshooting
+
+<Lead>Most problems are one of a handful of things. Work down this page in order: each check takes under a minute.</Lead>
+
+## No visits are showing up
+
+<Steps>
+  <Step title="Check the right place">
+    **Right now** on the Reports page and the **Debug** page show visits within seconds. The other numbers update every 10 minutes, so a brand-new visit may not be in them yet.
+
+    Also check the **Production / Development** switch: visits from your development key only show under **Development**.
+  </Step>
+  <Step title="Check the script is on the page">
+    Open your site, right-click and choose **View page source**, and search for `t.js`. If it isn't there, the script wasn't added, or your site hasn't been published since you added it. Cached pages can also hide a recent change: try a private window.
+  </Step>
+  <Step title="Check the script is sending">
+    Open the browser console and run `whosLooking.blocked()`. An empty answer (`""`) means it's sending. Any other answer says why not: see the table on [Debugging](/docs/debug#watch-the-browser-console).
+
+    If you get `whosLooking is not defined`, the script didn't load. Look for a red error about `t.js` in the console. Ad blockers and some privacy extensions block analytics scripts, so try with them turned off.
+  </Step>
+  <Step title="Check what we answered">
+    Add `data-debug` to the script tag and reload. The console shows our reply to each event. Then open the website's **Debug** page: refused events are listed under **Turned away**, with the reason.
+  </Step>
+  <Step title="Check the key and domain">
+    Compare the `data-key` on your page with the keys on your website's **Install** page. A live key (`pk_live_`) only works on your website's domain and its subdomains; on `localhost` use the development key (`pk_test_`).
+  </Step>
+</Steps>
+
+## Common problems
+
+### "Domain not allowed" on the Debug page
+
+You're using the live key on an address that isn't your website's domain. Use the development key on `localhost` and preview builds, or add the address under **Extra domains** on the **Settings** page.
+
+### My own visits don't show up
+
+Check that your browser doesn't send Do Not Track or Global Privacy Control, that you haven't set it to [ignore your visits](/docs/track/ignore-your-visits), and that no extension blocks the script. `whosLooking.blocked()` tells you which.
+
+### Page changes in my single-page app aren't counted
+
+The script counts a page change only when the address changes. If your app swaps views without changing the address, send page views yourself with `whosLooking.pageview()`.
+
+### My numbers are lower than another tool's
+
+That's common and usually expected:
+
+- We filter out bots and headless browsers.
+- We don't count visitors with Do Not Track on, or who declined consent if you ask for it.
+- Some visitors' ad blockers block analytics.
+- Each tool defines visits and visitors differently. See [How we count](/docs/reports/how-we-count).
+
+### A custom event doesn't appear
+
+Turn on debug mode and trigger it. If it's listed under **Turned away** as **Invalid event**, the detail says what's wrong (often the name: up to 64 characters, letters, numbers, spaces and `_ . : / -`). See [Custom events](/docs/track/custom-events#rules-for-names-and-properties).
+
+### I can't add a website
+
+- **Confirm your email first.** Accounts made with an email and password need a confirmed email to add websites. Use **Resend email** on the banner if you can't find the message.
+- **A workspace can have up to 5 websites.** Delete one you no longer need from its **Settings** page.
+
+### Everything stopped being counted
+
+Your workspace may have reached its monthly limit, or an administrator may have paused it. The dashboard shows a banner when this happens, and the **Debug** page lists refused events as **Monthly limit reached**. See [Free plan and limits](/docs/limits).
+
+## Error codes
+
+When we refuse something, the reply has an `error` code and a `message` that says what to fix. You'll see these in the console with debug mode on.
+
+| Code | Meaning |
+|---|---|
+| `unknown_key` | The site key doesn't exist. Copy it again from the **Install** page. |
+| `revoked_key` | The site key was replaced. Use the current one. |
+| `domain_not_allowed` | The live key was used on a domain it doesn't allow. |
+| `usage_limit_reached` | The workspace has used its events for this month, or is paused. |
+| `invalid_payload` | An event doesn't match the expected format. The message says which part. |
+| `invalid_json` | The request body isn't valid JSON (only if you send events yourself). |
+| `payload_too_large` | The request is over 64 KB. |
+| `too_many_keys` | One request carried events for more than 5 site keys. |
+| `rate_limited` | Too many requests in a minute. Wait a minute and try again. |
+| `internal_error` | Something went wrong on our side. The event wasn't saved. |

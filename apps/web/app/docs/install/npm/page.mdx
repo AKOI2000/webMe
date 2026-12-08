@@ -1,0 +1,52 @@
+export const metadata = { title: "npm package" };
+
+# npm package
+
+<Lead>If you bundle your JavaScript, install the package and call its functions instead of adding a script tag. It does the same job as the script tag.</Lead>
+
+## Install
+
+```bash
+npm install @whoslooking/sdk
+```
+
+## Start it once
+
+Call `init` once, as early as possible in your app (for example in your entry file or root component):
+
+<NpmInit />
+
+Page views are counted from then on, including page changes in single-page apps.
+
+`init` does nothing during server rendering, so it's safe to import in frameworks that render on the server. Call it in code that runs in the browser.
+
+## Functions
+
+```js
+import { track, pageview, identify, consent, showConsent } from "@whoslooking/sdk";
+
+track("signup", { plan: "pro" }); // a custom event
+pageview();                       // a page view, when automatic ones are off
+identify("user_42");              // your own visitor ID (identified mode only)
+consent(true);                    // the visitor's consent choice
+showConsent();                    // open the consent banner again
+```
+
+## Options
+
+| Option | What it does |
+|---|---|
+| `key` | Required. Your website's site key. |
+| `endpoint` | Required. Where events are sent. Copy it from the example above. |
+| `debug` | `true` logs every event and our reply in the browser console. Debug events never appear in reports. |
+| `auto` | `false` stops automatic page views. Call `pageview()` yourself. |
+| `respectDnt` | `false` counts visitors who have Do Not Track or Global Privacy Control on. By default they're not counted. |
+| `consent` | `"banner"` shows the built-in consent banner; `"required"` waits for your own `consent(true)` call. |
+| `consentBanner` | The banner's text and colours. See [Asking for consent](/docs/track/consent). |
+
+For example, with the consent banner:
+
+<NpmInit extra={`consent: "banner",
+  consentBanner: { policyUrl: "/privacy" },`} />
+
+The banner's code is loaded only when you use it, so it doesn't add to your bundle otherwise.
