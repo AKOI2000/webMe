@@ -77,10 +77,10 @@ export default function Home() {
       <main>
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={`${styles.container} ${styles.heroGrid}`}>
+            <h1 id="hero-title" className={styles.title} data-hero-title>
+              <span>See who&apos;s looking.</span> <span>Never who they are.</span>
+            </h1>
             <div className={styles.heroText} data-hero-text>
-              <h1 id="hero-title" className={styles.title} data-hero-title>
-                See who&apos;s looking. Never who they are.
-              </h1>
               <p className={styles.lead}>Cookie-free website analytics you install with one line of code.</p>
               <div className={styles.actions}>
                 <Link href="/sign-up" className={styles.primary}>

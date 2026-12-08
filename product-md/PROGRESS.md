@@ -48,6 +48,16 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-08: Shared public nav, curtain across sections, bigger hero
+
+- **Public nav** (`app/_public/PublicNav.js`): one top bar for the home page, the docs and the sign-in pages.
+  - **Wide screens:** the wordmark, then Docs, Quick start, Stats API, Privacy and Free plan, then Sign in and one action (Start free on the home page, Open dashboard in the docs). The current section gets a short amber rule. The bar is clear at the top of the page and turns solid with a rule once you scroll.
+  - **Under 1024px:** just the wordmark and a round menu button, with no action in the bar. The menu is a full-screen sheet that drops from under the bar: large links rise in one by one, with Sign in and the action at the foot. Escape closes it and returns focus, the page behind can't scroll, and following a link closes it.
+  - **Sign-in pages:** a compact version beside the form (wordmark, Docs, and Sign in or Create an account).
+- **Curtain everywhere public:** the curtain now handles links itself. Any plain click that moves between the home page, the docs, the sign-in pages or the dashboard covers and lifts, including "back to home". Moves within the docs stay instant, since people make those often. The hero's line reveal and the docs page entrance wait for the curtain to lift, so they're seen.
+- **Hero:** the headline now spans the full width at up to 116px, on two lines ("See who's looking." / "Never who they are."), with each sentence as its own line. Under it, the sentence and buttons sit on five columns beside the live panel on seven. On phones it stacks: headline, sentence, buttons, panel.
+- **Tested:** lint and build are clean. Nav and curtain checks pass 18/18 (every crossing covers the full screen and lifts; docs to docs has no curtain; the hero plays after the curtain; the phone menu opens, closes with Escape and closes on navigation; no sideways scrolling on /, /docs, /sign-in and /sign-up). Landing checks pass 22/22.
+
 ### 2026-12-08: Landing: headline reveal and page transition
 
 - **Headline reveal:** the hero headline is split into lines with GSAP SplitText, each line behind its own mask. The lines rise in turn (1.15s, slightly tilted, settling flat), then the sentence and buttons come out of a soft blur, then the live panel. The split waits for the fonts so the lines are measured right, keeps room under the baseline so descenders aren't cut, and is undone when the reveal ends, leaving the plain headline in the page.

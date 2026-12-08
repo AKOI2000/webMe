@@ -1,6 +1,6 @@
 /* Hallmark · shape: Workbench · genre: modern-minimal · theme: brand · redesign: full
- * paper: oklch(14.5% 0 0) · accent: oklch(82% 0.15 80) · display: Open Sans 800 · body: Open Sans · hero: Stage · nav: shared public bar (app/_public), clears on scroll, full sheet on phones · footer: mast · signature: the one line of code, and visits arriving because of it
- * axes: black/sans-heavy/amber · posture: Stage · contrast: pass · fold: pass · v2.0.0 */
+ * paper: oklch(14.5% 0 0) · accent: oklch(82% 0.15 80) · display: Open Sans 800 · body: Open Sans · hero: Ledge-split (headline across 12 columns, the live panel under it on 7) · nav: shared public bar (app/_public), clears on scroll, full sheet on phones · footer: mast · signature: the one line of code, and visits arriving because of it
+ * axes: black/sans-heavy/amber · posture: Ledge-split · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, sections were one head-over-panel skeleton repeated; now a switcher, a showcase, a ledger, rows and a band */
 /* Hallmark · waive 39b · the copy control sits inside a code header (app chrome): 36px drawn, 44px hit target on touch */
 /* Hallmark · waive 77 · the privacy ledger is a Rows composition (head on 4 columns, rows on 8): its mass is the rows, not a visual */
@@ -47,6 +47,7 @@
 
   // Hidden only between first paint and the hero's entrance (see page.js).
   &[data-motion] .demo,
+  &[data-motion] .title,
   &[data-motion] .heroText > * {
     visibility: hidden;
   }
@@ -135,63 +136,78 @@
   }
 }
 
-// ── Hero: Stage. Text on five columns, the live panel on seven, filling the screen ──
+// ── Hero: the headline across the full width, set big on two lines; under it the
+// sentence and actions on five columns beside the live panel on seven ──
 
 .hero {
   min-height: calc(100svh - var(--bar-h));
-  padding: var(--space-10) 0 var(--space-12);
+  padding: var(--space-12) 0 var(--space-12);
   display: flex;
   align-items: center;
 
   @include respond(lg) {
     min-height: 0;
-    padding: var(--space-12) 0 80px;
+    padding: var(--space-10) 0 80px;
   }
 }
 
 .heroGrid {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: 72px;
+  gap: var(--space-12) 72px;
   align-items: center;
 
   @include respond(lg) {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-12);
+    gap: var(--space-10);
   }
 }
 
+// Two sentences, two lines: each its own block, so the break is the writer's,
+// not the window's (on a phone each still wraps where it must).
+.title {
+  grid-column: 1 / -1;
+  font-size: clamp(46px, 7.6vw, 116px);
+  line-height: 0.94;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  overflow-wrap: break-word;
+  min-width: 0;
+
+  span {
+    display: block;
+    text-wrap: balance;
+  }
+
+  @include respond(sm) {
+    letter-spacing: -0.045em;
+  }
+}
+
+// Reads straight on from the headline: top of its column, level with the panel.
 .heroText {
+  align-self: start;
+  padding-top: var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-6);
-}
+  gap: var(--space-8);
 
-.title {
-  font-size: clamp(44px, 5.6vw, 80px);
-  line-height: 0.98;
-  font-weight: 800;
-  letter-spacing: -0.045em;
-  text-wrap: balance;
-  overflow-wrap: break-word;
-  min-width: 0;
-}
-
-.lead {
-  max-width: 30ch;
-  color: var(--ink-2);
-  font-size: var(--text-xl);
-  line-height: 1.45;
-  text-wrap: pretty;
-
-  @include respond(sm) {
-    font-size: var(--text-lg);
+  @include respond(lg) {
+    padding-top: 0;
   }
 }
 
+.lead {
+  max-width: 26ch;
+  color: var(--ink-2);
+  font-size: clamp(20px, 1.9vw, 26px);
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-wrap: pretty;
+}
+
 .actions {
-  margin-top: var(--space-2);
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
