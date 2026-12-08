@@ -48,6 +48,21 @@ Rule from the spec: **don't expand the dashboard until the pipeline is correct.*
 
 The step-by-step checklist lives in [STEPS.md](./STEPS.md).
 
+### 2026-12-08: Phase 9.2: landing page
+
+- **Done:** a new home page (`app/page.js`, `app/landing.module.scss`, `app/_landing/`), in the same Console system as the dashboard and docs.
+  - **Hero:** "See who's looking. Never who they are." with one sentence, **Start free** and **Read the quick start**. Beside it, the signature: a live panel with the one-line script (the key in cool blue) and a "Right now" list of visits.
+  - **One line, wherever you build:** tabs for HTML, EJS, React (Vite) and Next.js, each with the file, the exact line (real script address), a copy button and a link to its guide. Arrow keys move between tabs.
+  - **Numbers you can explain:** a still of the Reports page (tiles, 14-day chart, top pages and sources) drawn from example numbers, labelled as an example, linking to How we count.
+  - **Private by default:** what we store and what we never store, linking to Privacy.
+  - **Count what matters to you:** custom events and the stats API, with snippets and guide links.
+  - **Free to start:** the real limits (50,000 events a month, 5 websites, 30 days of raw events, reports kept, 10 API keys per website).
+  - Footer links: Docs, Privacy, Free plan, Sign in.
+- **Motion (GSAP):** one intro on load, at the docs' unhurried pace: the headline, sentence and buttons rise in, then the panel, the script line being written, the visits, and the count climbing. After that, a new example visit slides in every 4.2s, only while the panel is on screen and the tab is visible. Reduced motion: no movement, no arrivals. The same pre-paint guard as the docs (shown after 3s if the intro never runs; with JavaScript off it all shows).
+- **Honesty:** no invented metrics, testimonials or logos; every example is labelled "Example data".
+- **Tested:** lint and build clean (home page static); every link returns 200; browser checks 10/10 (intro plays and finishes, visits arrive with 4 rows kept, tabs by click and arrow key, copy, reduced motion, no-JS, no sideways scroll on a phone, no page errors). Screens checked light/dark at 1440px and 390px.
+- **Next:** 9.3: a Docs link in the dashboard and "Learn more" links from each screen, the setup checklist, and React/EJS tabs on the website's Install page.
+
 ### 2026-12-08: Docs: a guide per setup, and GSAP motion
 
 - **Setup guides (asked for: "differentiate Next.js and HTML… React, Next, actual HTML or EJS"):** the Install section now starts with **Choose your setup** (a card per stack, plus "not sure how your site is built?" hints from file extensions and `package.json`), then one guide each: **Plain HTML and site builders** (full `index.html` example, where to paste in WordPress/Webflow/Squarespace/Wix/Ghost), **Server templates** (EJS + Express step by step with `app.locals` and a head partial; the same line for Handlebars, Pug, PHP, Django, Rails, Laravel), **React** (Vite's `%VITE_WHOSLOOKING_KEY%` in `index.html` with `.env.development`/`.env.production`; CRA's `%REACT_APP_…%`), **Next.js** and **npm package**, each saying who it's for. The old script tag page is now **Script tag options**, the shared reference. New `<IngestCode>` puts the real script address into any snippet.

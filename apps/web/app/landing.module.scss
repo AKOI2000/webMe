@@ -1,0 +1,818 @@
+@use "mixin" as *;
+@use "controls" as *;
+
+// The landing page. Same Console system as the dashboard and docs: graphite or
+// paper, amber for what a person does, cool blue for what the system measured.
+// One loud thing (the hero's live panel); everything else stays quiet.
+
+.page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  // Hidden only between first paint and the hero's entrance (see page.js).
+  &[data-motion] .demo,
+  &[data-motion] .heroText > * {
+    visibility: hidden;
+  }
+}
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+
+  @include respond(sm) {
+    padding: 0 var(--space-4);
+  }
+}
+
+// ── Top bar ───────────────────────────────────────────────
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.barInner {
+  height: 60px;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.brand {
+  margin-right: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  border-radius: var(--radius);
+  @include focus-ring(4px);
+}
+
+.logo {
+  width: 24px;
+  height: 24px;
+}
+
+.barLink {
+  height: 36px;
+  padding: 0 var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: color var(--dur-micro) ease;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      color: var(--foreground);
+    }
+  }
+
+  &[data-hide-sm] {
+    @include respond(sm) {
+      display: none;
+    }
+  }
+}
+
+.barAction {
+  @include button-primary(36px);
+  margin-left: var(--space-2);
+}
+
+// ── Buttons ───────────────────────────────────────────────
+
+.primary {
+  @include button-primary(44px);
+  padding: 0 var(--space-5);
+  font-size: var(--text-md);
+}
+
+.secondary {
+  @include button-base(44px);
+  padding: 0 var(--space-5);
+  font-size: var(--text-md);
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, var(--accent) 70%, transparent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  border-radius: var(--radius-chip);
+  transition: text-decoration-color var(--dur-micro) ease;
+  @include focus-ring;
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      text-decoration-color: var(--accent);
+    }
+  }
+}
+
+// ── Hero ──────────────────────────────────────────────────
+
+.hero {
+  padding: 88px 0 104px;
+
+  @include respond(md) {
+    padding: var(--space-12) 0 72px;
+  }
+}
+
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 64px;
+  align-items: center;
+
+  @include respond(lg) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+  }
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+}
+
+.title {
+  font-size: clamp(40px, 5.4vw, 64px);
+  line-height: 1.04;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.lead {
+  max-width: 34ch;
+  color: var(--ink-2);
+  font-size: var(--text-xl);
+  line-height: 1.45;
+  text-wrap: pretty;
+
+  @include respond(sm) {
+    font-size: var(--text-lg);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+// ── The live panel (hero signature) ───────────────────────
+
+.demo {
+  @include panel;
+  overflow: hidden;
+  box-shadow: 0 24px 48px -32px color-mix(in oklab, var(--foreground) 45%, transparent);
+}
+
+.demoHead {
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-code);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.snippet {
+  padding: var(--space-5) var(--space-4);
+  background: var(--surface-sunken);
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+
+  // A block, so the reveal's clip covers every wrapped line.
+  code {
+    display: block;
+  }
+}
+
+.tag {
+  color: var(--muted);
+}
+
+.key {
+  color: var(--cool);
+}
+
+.liveHead {
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.liveLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+// A real state indicator (the panel is receiving), so it pulses, gently.
+.pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--ok) 50%, transparent);
+  animation: pulse 2.4s ease-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes pulse {
+  70% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.count {
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  color: var(--muted);
+
+  strong {
+    color: var(--cool);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    margin-right: var(--space-1);
+  }
+}
+
+// Four rows show; a fifth waits above while a new visit slides in.
+.rows {
+  --row: 48px;
+  position: relative;
+  height: calc(var(--row) * 4);
+  margin: 0 var(--space-2) var(--space-2);
+  list-style: none;
+  overflow: hidden;
+}
+
+.row {
+  height: var(--row);
+  padding: 0 var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 7.5rem 5.5rem 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+
+  &:first-child {
+    border-top-color: transparent;
+  }
+
+  @include respond(sm) {
+    grid-template-columns: minmax(0, 1fr) 6rem 2.5rem;
+
+    .country {
+      display: none;
+    }
+  }
+}
+
+.path {
+  font-family: var(--font-code);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source,
+.country {
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.when {
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.demoFoot {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+// ── Sections ──────────────────────────────────────────────
+
+.section {
+  padding: 96px 0;
+  border-top: 1px solid var(--border);
+
+  @include respond(md) {
+    padding: 64px 0;
+  }
+}
+
+.sectionHead {
+  max-width: 640px;
+  margin-bottom: var(--space-10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.h2 {
+  font-size: clamp(28px, 3.4vw, 40px);
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.sub {
+  color: var(--ink-2);
+  font-size: var(--text-lg);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+// ── Setup tabs ────────────────────────────────────────────
+
+.setup {
+  @include panel;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.tab {
+  @include button-base(36px);
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+
+  &[aria-selected="true"] {
+    color: var(--foreground);
+    background: var(--accent-soft);
+    border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+}
+
+.setupBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+
+  @include respond(mdl) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.setupText {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  border-right: 1px solid var(--border);
+  line-height: 1.6;
+
+  @include respond(mdl) {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+.setupTitle {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.setupWhere {
+  color: var(--ink-2);
+}
+
+.code {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface-sunken);
+}
+
+.codeHead {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+}
+
+.copy {
+  @include button-base(30px);
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+
+  &[data-copied] {
+    color: var(--ok);
+  }
+}
+
+.pre {
+  margin: 0;
+  padding: var(--space-5) var(--space-4);
+  overflow-x: auto;
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  mark {
+    background: none;
+    color: var(--cool);
+  }
+}
+
+// ── Report preview ────────────────────────────────────────
+
+.report {
+  @include panel;
+  padding: var(--space-6);
+  display: grid;
+  gap: var(--space-6);
+
+  @include respond(sm) {
+    padding: var(--space-4);
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+
+  @include respond(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tileLabel {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.tileValue {
+  font-family: var(--font-code);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+
+.chart {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.area {
+  fill: color-mix(in oklab, var(--accent) 12%, transparent);
+}
+
+.line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.axis {
+  fill: var(--muted);
+  font-size: 12px;
+  font-family: var(--font-body);
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+
+  @include respond(md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.listTitle {
+  margin-bottom: var(--space-2);
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.list {
+  list-style: none;
+}
+
+.listRow {
+  position: relative;
+  height: 36px;
+  padding: 0 var(--space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+  isolation: isolate;
+
+  & + & {
+    margin-top: 2px;
+  }
+
+  // The bar: share of the top row, drawn behind the text.
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--share) * 100%);
+    border-radius: var(--radius-chip);
+    background: var(--cool-soft);
+    z-index: -1;
+  }
+
+  span:last-child {
+    font-family: var(--font-code);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.reportFoot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+// ── Privacy ───────────────────────────────────────────────
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include respond(md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.factCol {
+  @include panel;
+  padding: var(--space-6);
+
+  h3 {
+    margin-bottom: var(--space-4);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-lg);
+
+    svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  &[data-tone="keep"] h3 svg {
+    color: var(--ok);
+  }
+
+  &[data-tone="never"] h3 svg {
+    color: var(--danger);
+  }
+
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    line-height: 1.5;
+  }
+
+  li {
+    padding-left: var(--space-4);
+    border-left: 2px solid var(--border);
+  }
+}
+
+.after {
+  margin-top: var(--space-6);
+}
+
+// ── Developers ────────────────────────────────────────────
+
+.devGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+
+  @include respond(mdl) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.devCard {
+  @include panel;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.devText {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  line-height: 1.6;
+
+  h3 {
+    font-size: var(--text-lg);
+  }
+
+  p {
+    color: var(--ink-2);
+  }
+}
+
+.devCard .code {
+  margin-top: auto;
+  border-top: 1px solid var(--border);
+}
+
+// ── Free plan ─────────────────────────────────────────────
+
+.plan {
+  @include panel;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+
+  @include respond(md) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.planIntro {
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  border-right: 1px solid var(--border);
+
+  @include respond(md) {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-6);
+  }
+}
+
+.price {
+  font-size: clamp(40px, 5vw, 56px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.planList {
+  list-style: none;
+  padding: var(--space-4) var(--space-8);
+
+  @include respond(md) {
+    padding: var(--space-2) var(--space-6);
+  }
+
+  li {
+    min-height: 56px;
+    padding: var(--space-3) 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+
+    & + li {
+      border-top: 1px solid var(--border);
+    }
+
+    span:first-child {
+      color: var(--ink-2);
+    }
+
+    strong {
+      font-family: var(--font-code);
+      font-weight: 600;
+      text-align: right;
+    }
+  }
+}
+
+// ── Footer ────────────────────────────────────────────────
+
+.footer {
+  margin-top: auto;
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border);
+}
+
+.footerInner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+
+.footerLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  list-style: none;
+}
